@@ -1,0 +1,2608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027冬·东京北海道行程助手</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
+    :root {
+      --bg-snow: #f3f6fa;
+      --indigo-jp: #1b365d;
+      --amber-friend: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #e6ecf3;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--bg-snow);
+      position: relative;
+      padding-bottom: 84px;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+    }
+    .no-scrollbar {
+      -webkit-overflow-scrolling: touch;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .timeline-line::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 24px;
+      bottom: 12px;
+      width: 2px;
+      background: #cbd5e1;
+    }
+    .friend-glow {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #f59e0b;
+    }
+    .toast {
+      position: fixed;
+      bottom: 88px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-[#1b365d] text-white px-4 pt-3 pb-3 shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base font-bold tracking-tight">❄️ 2027 东京·北海道冬之旅</span>
+            <span id="header-friend-badge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-400 text-slate-900">朋友同行</span>
+          </div>
+          <p class="text-[11px] text-sky-200 mt-0.5" id="header-subtitle">2027.02.07 – 02.28 · 共22天</p>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-auth-unlock" onclick="openAuthModal()" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-2 py-1.5 rounded-lg flex items-center gap-1">
+            <span id="auth-btn-label">🔐 登录</span>
+          </button>
+          <button id="btn-ai-settings" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-2 py-1.5 rounded-lg flex items-center gap-1 relative">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+            <span>AI</span>
+            <span id="ai-key-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400"></span>
+          </button>
+          <button id="btn-jump-today" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-2 py-1.5 rounded-lg flex items-center gap-1">
+            <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+            <span id="btn-jump-label">Day 1</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="px-3.5 pt-3 space-y-3.5"></main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur border-t border-slate-200 z-40 px-2 py-1.5 flex justify-around items-center shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
+      <button data-tab="itinerary" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-[#1b365d] font-semibold transition">
+        <i data-lucide="map-pin" class="w-5 h-5"></i>
+        <span class="text-[11px]">每日行程</span>
+      </button>
+      <button data-tab="bookings" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-400 font-medium transition">
+        <i data-lucide="ticket" class="w-5 h-5"></i>
+        <span class="text-[11px]">票务酒店</span>
+      </button>
+      <button data-tab="transit" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-400 font-medium transition">
+        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        <span class="text-[11px]">交通预警</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Auth Unlock Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-[440px] rounded-2xl p-4 shadow-2xl border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center text-sm">🔐</span>
+          <h3 class="text-sm font-bold text-slate-900">登录解锁预约号与会员号</h3>
+        </div>
+        <button id="btn-close-auth-modal" type="button" onclick="closeAuthModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="auth-modal-body" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- AI Settings Modal -->
+  <div id="ai-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-[440px] rounded-2xl p-4 shadow-2xl border border-slate-200 space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-indigo-50 text-[#1b365d] flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i></span>
+          <h3 class="text-sm font-bold text-slate-900">Gemini AI 助手设置</h3>
+        </div>
+        <button id="btn-close-ai-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p class="text-[11px] text-slate-600 leading-relaxed bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+        🔒 您的 API Key 仅保存在当前浏览器的 <code class="font-mono bg-white px-1 rounded">localStorage</code> 本地存储中，绝不会硬编码或上传至任何第三方服务器，仅在您点击 AI 按钮时直接请求 Google Gemini 官方接口。
+      </p>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-semibold text-slate-700" for="input-gemini-key">Gemini API Key</label>
+        <div class="flex gap-1.5">
+          <input id="input-gemini-key" type="password" placeholder="粘贴您的 AIza... 密钥" class="flex-1 text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" />
+          <button id="btn-toggle-key-vis" type="button" class="text-xs px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">显示</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-semibold text-slate-700" for="select-gemini-model">模型选择</label>
+        <select id="select-gemini-model" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (推荐 · 默认轻量高速)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash (均衡全能)</option>
+          <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (深度推理)</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="btn-clear-ai-key" type="button" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 transition">
+          清除密钥
+        </button>
+        <button id="btn-save-ai-key" type="button" class="flex-1 text-xs font-semibold bg-[#1b365d] text-white px-4 py-2 rounded-xl hover:bg-[#152a49] active:scale-95 transition">
+          保存设置
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Replan Modal -->
+  <div id="replan-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2.5">
+    <div class="bg-white w-full max-w-[460px] max-h-[88vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="sticky top-0 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between z-10">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-indigo-50 text-[#1b365d] flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i></span>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">AI 分析调整当日后续行程</h3>
+            <p id="replan-subtitle" class="text-[10px] text-slate-500"></p>
+          </div>
+        </div>
+        <button id="btn-close-replan-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3.5 text-xs">
+        <!-- Current Time & Location -->
+        <div class="grid grid-cols-5 gap-2">
+          <div class="col-span-2 space-y-1">
+            <label class="block text-[11px] font-semibold text-slate-700" for="replan-time">当前时间</label>
+            <input id="replan-time" type="time" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" />
+          </div>
+          <div class="col-span-3 space-y-1">
+            <div class="flex items-center justify-between">
+              <label class="block text-[11px] font-semibold text-slate-700" for="replan-location">当前位置</label>
+              <button id="btn-relocate" type="button" onclick="locateForReplan()" class="text-[10px] text-blue-600 font-semibold hover:underline">📍 重新定位</button>
+            </div>
+            <input id="replan-location" type="text" placeholder="定位中或手动输入地点..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" />
+          </div>
+        </div>
+        <div id="replan-geo-hint" class="text-[10px] text-slate-500 -mt-2"></div>
+
+        <!-- Hard Commitments -->
+        <div id="replan-hard-box" class="rounded-xl p-2.5 bg-rose-50 border border-rose-200 space-y-1"></div>
+
+        <!-- Planned Spots Status -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-800">当天规划景点/活动状态</div>
+          <div id="replan-spots-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Extra Spots -->
+        <div class="space-y-1">
+          <label class="block text-[11px] font-bold text-slate-800" for="replan-extra-spots">追加更多想去景点 / 餐饮 / 购物</label>
+          <input id="replan-extra-spots" type="text" placeholder="例如：想顺便喝杯咖啡、去买六花亭、吃汤咖喱..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" />
+        </div>
+
+        <!-- Generate Button -->
+        <button id="btn-run-replan" type="button" onclick="runAiReplan()" class="w-full text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition disabled:opacity-60">
+          <span>✨ 生成后续行程调整方案</span>
+        </button>
+
+        <!-- Result Slot -->
+        <div id="replan-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">已复制到剪贴板</div>
+
+  <script>
+    // ==============================
+    // 1. GROUNDED DATA MODEL
+    // ==============================
+    const CITIES = {
+      Tokyo: { name: '东京', lat: 35.6762, lon: 139.6503, febAvg: { max: 10, min: 2, snow: 2, wind: 14, desc: '晴间多云，干冷舒适' } },
+      Fuji: { name: '富士山/河口湖', lat: 35.4982, lon: 138.7686, febAvg: { max: 5, min: -5, snow: 8, wind: 18, desc: '晴冷多风，可见雪顶富士' } },
+      Hakodate: { name: '函馆', lat: 41.7687, lon: 140.7288, febAvg: { max: 1, min: -6, snow: 35, wind: 24, desc: '海风凛冽，偶有阵雪' } },
+      Toya: { name: '洞爷湖', lat: 42.5641, lon: 140.8226, febAvg: { max: 0, min: -7, snow: 42, wind: 19, desc: '湖畔降雪，早晚冰冻' } },
+      Noboribetsu: { name: '登别', lat: 42.4952, lon: 141.1422, febAvg: { max: -1, min: -8, snow: 48, wind: 18, desc: '温泉谷飘雪，路面湿滑' } },
+      Sapporo: { name: '札幌', lat: 43.0618, lon: 141.3545, febAvg: { max: -1, min: -7, snow: 65, wind: 16, desc: '典型雪国晴雪交替' } },
+      Otaru: { name: '小樽', lat: 43.1907, lon: 140.9947, febAvg: { max: -1, min: -7, snow: 70, wind: 20, desc: '海港多雪，运河积雪深' } },
+      Asahikawa: { name: '旭川', lat: 43.7706, lon: 142.3650, febAvg: { max: -3, min: -12, snow: 58, wind: 13, desc: '严寒粉雪，极寒防冻' } },
+      BieiFurano: { name: '美瑛·富良野', lat: 43.5897, lon: 142.4675, febAvg: { max: -4, min: -14, snow: 62, wind: 14, desc: '深雪晴冷，日落后极寒' } },
+      Akan: { name: '阿寒湖', lat: 43.4331, lon: 144.0989, febAvg: { max: -4, min: -15, snow: 45, wind: 15, desc: '湖面冰封，干冷零下' } },
+      Abashiri: { name: '网走', lat: 44.0206, lon: 144.2735, febAvg: { max: -3, min: -11, snow: 40, wind: 26, desc: '鄂霍次克海强风，流冰季' } },
+      Shiretoko: { name: '知床(宇登吕)', lat: 44.0672, lon: 144.9882, febAvg: { max: -4, min: -12, snow: 50, wind: 28, desc: '强北风伴吹雪，注意道路封锁' } },
+      Kushiro: { name: '钏路', lat: 42.9849, lon: 144.3814, febAvg: { max: 0, min: -9, snow: 22, wind: 21, desc: '道东晴冷，少雪但风大' } }
+    };
+
+    const HOTELS = [
+      {
+        id: 'h-hakodate',
+        city: '函馆',
+        cityKey: 'Hakodate',
+        name: '富楼GRANTIA函馆站前店 (Hotel Route Inn Grantia Hakodate Ekimae)',
+        checkIn: '2027-02-11',
+        checkOut: '2027-02-13',
+        nights: 2,
+        roomType: '双床房 吸烟',
+        jpy: null,
+        cad: 230.80,
+        status: '已订',
+        cancelDeadline: '2027-02-06',
+        link: 'https://trip.com',
+        linkLabel: 'trip.com',
+        note: '注意确认是否为吸烟房需求；紧邻JR函馆站，方便2/13一早乘北斗号。'
+      },
+      {
+        id: 'h-toya',
+        city: '洞爷湖',
+        cityKey: 'Toya',
+        name: '洞爷太阳皇宫度假村及水疗中心 (Toya Sun Palace Resort & Spa)',
+        checkIn: '2027-02-13',
+        checkOut: '2027-02-14',
+        nights: 1,
+        roomType: '湖景双床房 带早晚餐',
+        jpy: 26596,
+        cad: 241.78,
+        status: '已订',
+        cancelDeadline: '2027-02-07',
+        link: 'https://book.granbellhotel.com/my-account/reservations?code=0194df9d-12ba-7fd0-b7c5-32cab7c02363',
+        linkLabel: 'Granbell 预订详情',
+        note: '含自助早晚餐及露天温泉，可预约酒店免费接驳巴士或从洞爷站乘道南巴士。'
+      },
+      {
+        id: 'h-noboribetsu',
+        city: '登别',
+        cityKey: 'Noboribetsu',
+        name: '第一滝本馆 (Dai-ichi Takimotokan)',
+        checkIn: '2027-02-14',
+        checkOut: '2027-02-15',
+        nights: 1,
+        roomType: '双床房 带早晚餐',
+        jpy: null,
+        cad: 408.00,
+        status: '已预付',
+        cancelDeadline: '2027-02-05',
+        link: 'https://www.489pro-x.com/en/takimotokan/dai-ichi-takimotokan/member/',
+        linkLabel: '官网会员订单',
+        hasSecret: true,
+        secretLabel: 'LoginID',
+        note: '紧邻地狱谷，拥有35个浴池的温泉大浴场。'
+      },
+      {
+        id: 'h-sapporo',
+        city: '札幌',
+        cityKey: 'Sapporo',
+        name: '札幌蒙特利埃德尔霍夫酒店 (Hotel Monterey Edelhof Sapporo)',
+        checkIn: '2027-02-15',
+        checkOut: '2027-02-18',
+        nights: 3,
+        roomType: '标准双床房',
+        jpy: null,
+        cad: 467.16,
+        status: '已订',
+        cancelDeadline: '2027-02-10',
+        link: 'https://trip.com',
+        linkLabel: 'trip.com',
+        note: '连住3晚（含2/17小樽一日游），距JR札幌站南口步行约7分钟。'
+      },
+      {
+        id: 'h-asahikawa',
+        city: '旭川',
+        cityKey: 'Asahikawa',
+        name: '富楼GRAND酒店旭川站前店 (Hotel Route Inn Grand Asahikawa Ekimae)',
+        checkIn: '2027-02-18',
+        checkOut: '2027-02-20',
+        nights: 2,
+        roomType: '标准双床房',
+        jpy: null,
+        cad: 318.66,
+        status: '已预付',
+        cancelDeadline: '2027-02-15',
+        link: 'https://trip.com',
+        linkLabel: 'trip.com',
+        note: 'JR旭川站正对面，2/20早上07:50乘SUNRISE巴士就在站前乘车，极其方便。'
+      },
+      {
+        id: 'h-akan',
+        city: '阿寒湖',
+        cityKey: 'Akan',
+        name: '新阿寒酒店 (New Akan Hotel)',
+        checkIn: '2027-02-20',
+        checkOut: '2027-02-21',
+        nights: 1,
+        roomType: '双床房 湖景 带早晚餐',
+        jpy: null,
+        cad: 320.39,
+        status: '已预付',
+        cancelDeadline: '2027-02-16',
+        link: 'https://trip.com',
+        linkLabel: 'trip.com',
+        note: '湖景房可观阿寒湖冰上嘉年华烟花；2/21早09:50左右观光巴士可在酒店门口上车。'
+      },
+      {
+        id: 'h-abashiri',
+        city: '网走',
+        cityKey: 'Abashiri',
+        name: '东横INN 北海道鄂霍次克网走站前 (Toyoko Inn)',
+        checkIn: '2027-02-21',
+        checkOut: '2027-02-23',
+        nights: 2,
+        roomType: '单人房 × 2',
+        jpy: 41370,
+        cad: 376.09,
+        status: '已订',
+        cancelDeadline: '2027-02-20',
+        link: 'https://www.toyoko-inn.com',
+        linkLabel: 'toyoko-inn.com',
+        warningNote: '注意23日的也定了，如果行程未被影响需要缩短',
+        note: '⚠️ 注意23日的也定了，如果行程未被影响需要缩短！最晚2/20前根据天气和破冰船情况决定是否缩减。'
+      },
+      {
+        id: 'h-shiretoko',
+        city: '知床',
+        cityKey: 'Shiretoko',
+        name: '知床第一酒店 (Shiretoko Daiichi Hotel)',
+        checkIn: '2027-02-23',
+        checkOut: '2027-02-24',
+        nights: 1,
+        roomType: '双床房 带早晚餐',
+        jpy: 36576,
+        cad: 332.51,
+        status: '已预付',
+        cancelDeadline: '2027-02-20',
+        link: 'https://shiretoko-1.com?tripla_booking_widget_open=%2Fmy-account%2Freservations',
+        linkLabel: '知床第一官网订单',
+        warningNote: '注意24日的也定了，如果行程未被影响需要缩短',
+        note: '⚠️ 注意24日的也定了，如果行程未被影响需要缩短！2/24早09:35知床机场巴士可在本酒店上车直达女满别机场。'
+      },
+      {
+        id: 'h-kushiro',
+        city: '钏路',
+        cityKey: 'Kushiro',
+        name: '钏路王子酒店 (Kushiro Prince Hotel)',
+        checkIn: '2027-02-24',
+        checkOut: '2027-02-26',
+        nights: 2,
+        roomType: '单人房',
+        jpy: 14004,
+        cad: 127.31,
+        status: '已订',
+        cancelDeadline: '2027-02-21',
+        link: 'https://rsv.seibuprince.com/reservation-list',
+        linkLabel: 'Seibu Prince 会员',
+        hasSecret: true,
+        secretLabel: '会员号',
+        note: '朋友2/24离队飞回，此处为单人连住2晚。'
+      }
+    ];
+
+    const TICKETS = [
+      {
+        id: 't-jr-toya',
+        date: '2027-02-13',
+        time: '早晨',
+        title: '函馆 → 洞爷 JR特急折扣 (えきねっと早鸟)',
+        openDate: '2027-01-13',
+        status: '待开售',
+        jpy: null,
+        cancelDeadline: null,
+        link: 'https://www.eki-net.com/personal/top/index',
+        linkLabel: 'JR Eki-net',
+        note: '已更新与行程一致为 2027-02-13 乘车，提前1个月（2027-01-13）开售早鸟折扣票。'
+      },
+      {
+        id: 't-jr-noboribetsu',
+        date: '2027-02-15',
+        time: '早晨',
+        title: '札幌 → 登别 JR特急折扣 (えきねっと)',
+        openDate: '2027-01-15',
+        status: '待开售',
+        jpy: null,
+        cancelDeadline: null,
+        link: 'https://www.eki-net.com/personal/top/index',
+        linkLabel: 'JR Eki-net',
+        note: '表格登记为 2027-02-15 早晨（开售 2027-01-15）；温馨提示：行程表 2/14 入住登别、2/15 下午登别→札幌，抢票时请核对实际乘车方向与日期。'
+      },
+      {
+        id: 't-jr-asahikawa',
+        date: '2027-02-18',
+        time: '早晨',
+        title: '札幌 → 旭川 JR特急折扣 (丁香/神威号)',
+        openDate: '2027-01-18',
+        status: '待开售',
+        jpy: null,
+        cancelDeadline: null,
+        link: 'https://www.eki-net.com/personal/top/index',
+        linkLabel: 'JR Eki-net',
+        note: '已更新为 2027-02-18 早晨出发（开售 2027-01-18），刚好衔接当天一大早赴旭川游玩企鹅散步！'
+      },
+      {
+        id: 't-sunrise-bus',
+        date: '2027-02-20',
+        time: '时间待定 (07:50参考)',
+        title: 'SUNRISE 旭川钏路号 (旭川 → 阿寒湖)',
+        openDate: '2027-12-19 (注意应为2026-12-19)',
+        status: '待预订',
+        jpy: 13400,
+        cancelDeadline: null,
+        link: 'https://www.kosokubus.com/_tw/?page=bus_list',
+        linkLabel: 'Kosokubus 高速巴士',
+        note: '2027-02-20 乘车（约07:50旭川站发→13:13抵阿寒湖）；表格开售日写2027-12-19（通常为提前2个月即2026-12-19左右开放）。'
+      },
+      {
+        id: 't-kushiro-shiretoko',
+        date: '2027-02-21',
+        time: '09:30',
+        title: '钏路知床号 观光巴士 (阿寒湖 → 网走)',
+        openDate: '10月下旬',
+        status: '已预付',
+        jpy: 12000,
+        cancelDeadline: '2027-02-20',
+        hasSecret: true,
+        secretLabel: '预约号码',
+        link: 'https://www.kosokubus.com/',
+        linkLabel: 'Kosokubus 订单',
+        note: '约09:45阿寒湖巴士中心发车，途经摩周湖第一展望台、美幌峠，15:05抵网走破冰船码头。'
+      },
+      {
+        id: 't-aurora',
+        date: '2027-02-22',
+        time: '15:30',
+        title: '网走流冰观光破冰船极光号 (Aurora)',
+        openDate: '2026-11-01',
+        status: '已预付',
+        jpy: 14000,
+        cancelDeadline: null,
+        link: 'https://www.ms-aurora.com/abashiri/en/',
+        linkLabel: 'Aurora 极光号官网',
+        note: '已预付 ¥14,000！2027-02-22 15:30 班次（航程约1小时，提前20分钟在流冰街道码头换票）。'
+      },
+      {
+        id: 't-icewalk',
+        date: '2027-02-24',
+        time: '08:30',
+        title: '知床流冰漫步 (Shiretoko Drift Ice Walk)',
+        openDate: '2026-11-15',
+        status: '已预付',
+        jpy: 18000,
+        cancelDeadline: '2027-02-22',
+        hasSecret: true,
+        secretLabel: '预约番号',
+        link: 'https://drift-ice.com',
+        linkLabel: '流冰漫步官网',
+        note: '约1.5小时干式潜水服体验，请按集合通知提前抵达宇登吕指定集合点（2/24下午朋友去女满别机场、你去钏路）。'
+      },
+      {
+        id: 't-canoe',
+        date: '2027-02-25',
+        time: '早晨',
+        title: '钏路湿原冬季独木舟 (暂定)',
+        openDate: '提前1-2个月预约',
+        status: '待预订',
+        jpy: null,
+        cancelDeadline: null,
+        link: 'https://www.kushiro-lakeakan.com/zh-hans/',
+        linkLabel: '钏路阿寒湖观光信息',
+        note: '因2/25无SL冬季湿原号运行，暂定早晨体验独木舟（通常含市区酒店接送）。'
+      },
+      {
+        id: 't-sl',
+        date: '2027-02-26',
+        time: '早晨 (11:05发)',
+        title: 'SL冬季湿原号蒸汽火车 (钏路 → 标茶 · 暂定)',
+        openDate: '2027-01-19',
+        status: '待开售',
+        jpy: null,
+        cancelDeadline: null,
+        link: 'https://www.eki-net.com/personal/top/index',
+        linkLabel: 'JR Eki-net',
+        note: '2/26确定运行！11:05钏路发→12:35标茶到，14:00返→15:42回钏路；晚上飞回东京。'
+      }
+    ];
+
+    const DAYS = [
+      {
+        date: '2027-02-07', weekday: '周日', title: '抵达东京', cityKey: 'Tokyo', friend: false,
+        departTime: '视航班落地时间而定',
+        hotelName: '东京住宿 (待定/自订)',
+        notes: '从温哥华跨洋飞抵东京羽田/成田机场，办理入境、领取Wi-Fi/eSIM、购买Suica/PASMO西瓜卡并办理酒店入住。',
+        timeline: [
+          { time: '下午', title: '抵达东京机场 & 入境手续', detail: '提前填好 Visit Japan Web，领取行李并开通日本流量。', type: 'flight', tag: '硬性节点', isHard: true },
+          { time: '傍晚', transitFromPrev: '🚆 成田 Skyliner/N’EX 或 羽田单轨/京急线 · 约 35–55 分钟', title: '前往东京市区酒店办理入住', detail: '直达市区地铁站后步行入住，整理随身物品。', type: 'hotel', tag: '现场购票' },
+          { time: '19:30', transitFromPrev: '🚶 酒店周边步行 · 约 5 分钟', title: '附近晚餐与便利店补给', detail: '简单吃拉面或居酒屋，购买次日早餐与发热贴，早点休息倒时差。', type: 'food' }
+        ],
+        nearby: ['便利店热饮与发热贴补给', '酒店周边商店街夜游']
+      },
+      {
+        date: '2027-02-08', weekday: '周一', title: '东京调时差 · 浅草与晴空塔', cityKey: 'Tokyo', friend: false,
+        departTime: '09:30 从酒店出发',
+        hotelName: '东京住宿',
+        notes: '刚到日本第一天别排太满，以户外阳光散步帮助倒时差为主。',
+        timeline: [
+          { time: '09:30', transitFromPrev: '🚇 东京地铁银座线/浅草线 · 约 15–25 分钟', title: '浅草寺 & 仲见世通', detail: '清晨人潮较少，参拜雷门、求签并品尝现烤人形烧。', type: 'spot', tag: '免门票' },
+          { time: '12:00', transitFromPrev: '🚶 步行 · 约 4 分钟', title: '浅草百年天妇罗或寿喜烧午餐', detail: '推荐大黑家天妇罗或浅草今半午间套餐。', type: 'food' },
+          { time: '14:00', transitFromPrev: '🚇 东武晴空塔线(1站·2分) 或 🚶 隅田川步行 · 约 20 分钟', title: '东京晴空塔 & 墨田水族馆', detail: '登展望台俯瞰东京冬日全景，晴朗可见远方富士山。', type: 'spot', tag: '现场购票' },
+          { time: '18:30', transitFromPrev: '🚇 半藏门线/丸之内线 · 约 20 分钟', title: '银座 / 东京站一番街晚餐', detail: '享用晚餐并顺便熟悉东京站 JR 窗口位置。', type: 'food' }
+        ],
+        nearby: ['隅田公园冬日散步', '东京站拉面街']
+      },
+      {
+        date: '2027-02-09', weekday: '周二', title: '东京调时差 · 明治神宫与涩谷', cityKey: 'Tokyo', friend: false,
+        departTime: '09:30 从酒店出发',
+        hotelName: '东京住宿',
+        notes: '可顺便在新宿/涩谷户外用品店（Montbell、Ishii Sports）检查北海道极寒防滑鞋套与保暖装备。',
+        timeline: [
+          { time: '09:30', transitFromPrev: '🚆 JR 山手线至原宿站 · 约 15–20 分钟', title: '明治神宫森林步道', detail: '冬季清晨森林空气清新，安静散步调整作息。', type: 'spot', tag: '免门票' },
+          { time: '12:00', transitFromPrev: '🚶 步行 · 约 6 分钟', title: '原宿 / 表参道午餐与咖啡', detail: '逛表参道、竹下通，推荐特色乌冬面或日式洋食。', type: 'food' },
+          { time: '14:30', transitFromPrev: '🚆 JR 山手线(1站) · 约 3 分钟', title: '新宿 / 涩谷 Montbell 采购冬季装备', detail: '添置北海道适用的冰爪鞋套、防水手套与羽绒内胆。', type: 'spot' },
+          { time: '17:30', transitFromPrev: '🚶 涩谷站旁步行 · 约 3 分钟', title: 'SHIBUYA SKY 日落夜景', detail: '俯瞰东京冬夜全景，需提前1个月官网抢日落时段门票。', type: 'spot', tag: '需预约' }
+        ],
+        nearby: ['代代木公园', '新宿回忆横丁宵夜']
+      },
+      {
+        date: '2027-02-10', weekday: '周三', title: '富士山一日游', cityKey: 'Fuji', friend: false,
+        departTime: '07:30 新宿站集合/发车',
+        hotelName: '东京住宿',
+        notes: '2月河口湖气温常在零下，湖边风大请穿防风羽绒；出发前晚确认天气，若云层厚可灵活调整。',
+        timeline: [
+          { time: '07:30', title: 'JR 特急富士回游 (新宿 → 河口湖)', detail: '07:30 新宿发车 → 09:26 抵达河口湖站（或乘高速巴士）。', type: 'transit', tag: '需预约', isHard: true },
+          { time: '10:00', transitFromPrev: '🚆 富士急行线至下吉田站(15分) + 🚶 步行 10 分钟', title: '新仓山浅间公园 (五重塔与富士山)', detail: '上午顺光拍摄富士山最佳机位，需爬398级台阶。', type: 'spot', tag: '免门票' },
+          { time: '12:30', transitFromPrev: '🚆 富士急行线返河口湖站 · 约 15 分钟', title: '河口湖名物馎饦面午餐', detail: '在不动茶屋喝热腾腾的南瓜味噌宽面暖身。', type: 'food' },
+          { time: '14:00', transitFromPrev: '🚌 河口湖周游红线巴士 · 约 10 分钟', title: '天上山公园缆车', detail: '登顶俯瞰河口湖与富士山全景。', type: 'spot', tag: '现场购票' },
+          { time: '15:30', transitFromPrev: '🚌 河口湖周游红线巴士 · 约 20 分钟', title: '大石公园富士雪景', detail: '湖畔远眺雪顶富士，随后乘末班红线巴士返回河口湖站。', type: 'spot', tag: '免门票' },
+          { time: '17:30', transitFromPrev: '🚌 周游红线巴士回站 · 约 25 分钟', title: '返回东京市区', detail: '乘JR或高速巴士返新宿，整理行李准备次日飞往函馆。', type: 'transit', tag: '需预约' }
+        ],
+        nearby: ['忍野八海', '罗森河口湖站前店打卡']
+      },
+      {
+        date: '2027-02-11', weekday: '周四', title: '前往函馆 · 函馆接朋友机', cityKey: 'Hakodate', friend: true,
+        departTime: '08:00 前往羽田机场',
+        hotelName: '富楼GRANTIA函馆站前店 (Day 1/2)',
+        notes: '⭐ 今日起进入【朋友同行】阶段！先确认朋友飞抵函馆机场(HKD)的航班时刻；酒店最晚可退日已于2/6截止。',
+        timeline: [
+          { time: '09:30', title: '东京羽田 → 函馆机场 (飞行约1h20m)', detail: '早班机飞抵北海道，俯瞰津轻海峡雪景。', type: 'flight', tag: '硬性节点', isHard: true },
+          { time: '12:00', transitFromPrev: '🚌 帝产机场接驳巴士(¥500) · 约 20 分钟', title: '前往函馆站前酒店寄存行李', detail: '抵达 JR 函馆站旁富楼 GRANTIA 酒店先行寄存行李。', type: 'hotel', tag: '已订' },
+          { time: '下午', transitFromPrev: '🚌 往返函馆机场巴士 · 单程约 20 分钟', title: '函馆机场接朋友机 & 汇合', detail: '接到朋友后一同返回函馆站前酒店办理入住。', type: 'friend', tag: '硬性节点', isHard: true },
+          { time: '16:30', transitFromPrev: '🚋 函馆市电 2/5 路至「十字街」(¥210) · 约 6 分钟', title: '金森红砖仓库雪景漫步', detail: '逛海湾红砖仓库群与特色伴手礼小店。', type: 'spot', tag: '免门票' },
+          { time: '17:30', transitFromPrev: '🚶 经八幡坂步行上山(10分) + 🚡 缆车(5分)', title: '八幡坂 & 函馆山缆车夜景', detail: '世界三大夜景之一，山顶风极大务必戴帽手套。', type: 'spot', tag: '现场购票' },
+          { time: '19:30', transitFromPrev: '🚶 步行至海湾店 · 约 5 分钟', title: '幸运小丑汉堡 / 盐味拉面晚餐', detail: '品尝函馆限定中华炸鸡汉堡，餐后乘市电回酒店。', type: 'food' }
+        ],
+        nearby: ['函馆大门横丁屋台村']
+      },
+      {
+        date: '2027-02-12', weekday: '周五', title: '函馆市区经典一日游', cityKey: 'Hakodate', friend: true,
+        departTime: '08:00 酒店出发',
+        hotelName: '富楼GRANTIA函馆站前店 (Day 2/2)',
+        notes: '购买「函馆市电1日乘车券(¥600)」畅游市区；所有非相邻景点均已拆分为独立时段并附电车指引。',
+        timeline: [
+          { time: '08:00', transitFromPrev: '🚶 酒店步行 · 约 3 分钟', title: '函馆朝市海鲜早餐', detail: '体验现钓活乌贼、海胆盖饭及夕张哈密瓜切块。', type: 'food' },
+          { time: '10:00', transitFromPrev: '🚋 函馆市电 2/5 路至「五稜郭公园前」(17分) + 🚶 10 分钟', title: '五稜郭公园 & 五稜郭塔', detail: '登塔俯瞰白雪覆盖的五角星护城河全景。', type: 'spot', tag: '现场购票' },
+          { time: '12:30', transitFromPrev: '🚶 五稜郭周边步行 · 约 5 分钟', title: '五稜郭周边回转寿司 / 汤咖喱午餐', detail: '推荐根室花丸、函太郎回转寿司或小丑汉堡。', type: 'food' },
+          { time: '14:00', transitFromPrev: '🚋 函馆市电至「汤之川」(15分) + 🚶 12 分钟', title: '函馆市热带植物园 (猴子泡温泉)', detail: '冬季限定观看日本猕猴惬意泡温泉。', type: 'spot', tag: '现场购票' },
+          { time: '16:15', transitFromPrev: '🚋 函馆市电 2/5 路至「末广町」· 约 32 分钟', title: '元町教堂群 & 旧函馆区公会堂', detail: '漫步欧风雪坡街道，欣赏黄昏亮灯建筑。', type: 'spot', tag: '免门票' },
+          { time: '18:30', transitFromPrev: '🚋 函馆市电回函馆站 · 约 10 分钟', title: '函馆湾成吉思汗烤肉晚餐', detail: '餐后回酒店整理行李，备好明早 JR 特急。', type: 'food' }
+        ],
+        nearby: ['立待岬冬日海景']
+      },
+      {
+        date: '2027-02-13', weekday: '周六', title: '前往洞爷湖 · 湖畔温泉', cityKey: 'Toya', friend: true,
+        departTime: '08:30 退房前往JR函馆站',
+        hotelName: '洞爷太阳皇宫度假村及水疗中心 (1晚·含早晚餐)',
+        notes: 'JR特急北斗5号(08:56发→10:49到)或北斗7号(10:05发→11:58到)，1/13起可在Eki-net抢早鸟折扣票；洞爷当地巴士低频，注意衔接。',
+        timeline: [
+          { time: '08:56', transitFromPrev: '🚶 酒店步行至JR函馆站 · 约 3 分钟', title: 'JR 特急北斗5号 (函馆 → 洞爷)', detail: '08:56 发车 → 10:49 抵 JR 洞爷站（备选北斗7号 10:05→11:58）。', type: 'transit', tag: '需预约', isHard: true },
+          { time: '11:15', transitFromPrev: '🚌 道南巴士「洞爷湖温泉」线(¥340·低频) · 约 15 分钟', title: '洞爷湖温泉街午餐 & 手汤散步', detail: '在温泉巴士总站附近享用扇贝定食或拉面。', type: 'food' },
+          { time: '13:30', transitFromPrev: '🚌 道南巴士(约15分·低频) 或 🚕 打车(¥1,800) · 约 10 分钟', title: '有珠山缆车 & 昭和新山', detail: '登有珠山俯瞰洞爷湖与火山口雪景。', type: 'spot', tag: '现场购票' },
+          { time: '15:30', transitFromPrev: '🚕 酒店接驳或打车 · 约 5 分钟', title: '入住 洞爷太阳皇宫度假村', detail: '享受湖景大浴场与无边际露天温泉。', type: 'hotel', tag: '已订' },
+          { time: '18:00', transitFromPrev: '🚶 酒店内用餐 + 温泉街步行 · 约 5 分钟', title: '酒店自助晚餐 & 冬季彩灯隧道', detail: '含早晚餐请勿错过用餐时段，餐后赏彩灯隧道。', type: 'food', tag: '硬性节点', isHard: true }
+        ],
+        nearby: ['昭和新山熊牧场', '洞爷湖汽船冬日游览']
+      },
+      {
+        date: '2027-02-14', weekday: '周日', title: '一早前往登别 · 地狱谷与温泉', cityKey: 'Noboribetsu', friend: true,
+        departTime: '08:40 乘巴士前往JR洞爷站',
+        hotelName: '第一滝本馆 (1晚·含早晚餐)',
+        notes: 'JR北斗3号(09:34洞爷→10:15登别)或北斗5号(10:49→11:29)；登别温泉街内全靠步行，去伊达时代村/熊牧场则需巴士或缆车。',
+        timeline: [
+          { time: '09:34', transitFromPrev: '🚌 道南巴士至JR洞爷站 · 约 15 分钟', title: 'JR 特急北斗3号 (洞爷 → 登别)', detail: '09:34 洞爷发车 → 10:15 抵达 JR 登别站。', type: 'transit', tag: '需预约', isHard: true },
+          { time: '11:30', transitFromPrev: '🚌 道南巴士至登别温泉(15分) + 🚶 步行 5 分钟', title: '登别地狱谷雪景木栈道', detail: '白雪覆盖的硫磺火山口烟雾缭绕，注意路面防滑。', type: 'spot', tag: '免门票' },
+          { time: '12:45', transitFromPrev: '🚶 步行 · 约 3 分钟', title: '极乐通商店街午餐', detail: '推荐「味之大王」地狱拉面或登别温泉市场海鲜。', type: 'food' },
+          { time: '14:00', transitFromPrev: '🚶 森林雪道步行 · 约 20 分钟', title: '大汤沼川天然足汤徒步', detail: '在冰天雪地里享受林间天然温泉溪流足汤。', type: 'spot', tag: '免门票' },
+          { time: '15:30', transitFromPrev: '🚶 步行回温泉街 · 约 15 分钟', title: '入住 第一滝本馆 · 温泉大浴场 & 晚餐', detail: '体验35个浴池泡汤，18:30前准备享用酒店含早晚餐。', type: 'hotel', tag: '已预付', isHard: true }
+        ],
+        nearby: ['登别熊牧场(缆车直达)', '泉源公园间歇泉(步行3分)']
+      },
+      {
+        date: '2027-02-15', weekday: '周一', title: '上午登别补逛 · 下午前往札幌', cityKey: 'Sapporo', friend: true,
+        departTime: '10:00 退房，14:00 乘巴士去JR站',
+        hotelName: '札幌蒙特利埃德尔霍夫酒店 (Day 1/3)',
+        notes: 'JR北斗11号(14:49登别→16:03札幌)或北斗13号(16:10→17:30)；注：票务表登记了2/15的札幌→登别折扣票，抢票时核对好乘车方向。',
+        timeline: [
+          { time: '09:30', transitFromPrev: '🚶 步行5分至山麓站 + 🚡 缆车', title: '登别熊牧场 / 温泉街伴手礼', detail: '乘缆车登顶看北海道棕熊与俱多乐湖雪景。', type: 'spot', tag: '现场购票' },
+          { time: '14:49', transitFromPrev: '🚌 道南巴士回JR登别站 · 约 15 分钟', title: 'JR 特急北斗11号 (登别 → 札幌)', detail: '14:49 发车 → 16:03 抵 JR 札幌站（或乘14:00高速温泉号巴士）。', type: 'transit', tag: '需预约', isHard: true },
+          { time: '16:30', transitFromPrev: '🚶 JR札幌站南口步行(7分) 或 地下通道21号口(2分)', title: '入住 札幌蒙特利埃德尔霍夫酒店', detail: '连住3晚，先办理入住放好行李并稍作休息。', type: 'hotel', tag: '已订' },
+          { time: '18:30', transitFromPrev: '🚇 地铁南北线「札幌→薄野」(¥210) · 约 4 分钟', title: '薄野 & 狸小路晚餐：成吉思汗烤肉/汤咖喱', detail: '推荐达摩成吉思汗烤肉或 GARAKU 汤咖喱。', type: 'food' }
+        ],
+        nearby: ['JR Tower T38 展望台夜景', '札幌拉面共和国']
+      },
+      {
+        date: '2027-02-16', weekday: '周二', title: '札幌市区深度游', cityKey: 'Sapporo', friend: true,
+        departTime: '09:00 酒店出发',
+        hotelName: '札幌蒙特利埃德尔霍夫酒店 (Day 2/3)',
+        notes: '市区交通以地铁南北线/东西线为主（¥210-290/次，刷Suica），Chi-Ka-Ho地下通道贯通札幌站至薄野。',
+        timeline: [
+          { time: '09:15', transitFromPrev: '🚶 酒店步行 · 约 8 分钟', title: '北海道厅旧本厅舍 & 札幌时计台', detail: '红砖欧风建筑与雪景相映，市区经典地标打卡。', type: 'spot', tag: '免门票' },
+          { time: '10:30', transitFromPrev: '🚶 步行 · 约 5 分钟', title: '大通公园 & 札幌电视塔', detail: '漫步雪后大通公园，登塔俯瞰城市中轴线。', type: 'spot', tag: '现场购票' },
+          { time: '12:00', transitFromPrev: '🚶 穿过创成川步行 · 约 8 分钟', title: '二条市场海鲜午餐', detail: '品尝现烤帝王蟹脚、海胆鲑鱼籽丼。', type: 'food' },
+          { time: '14:00', transitFromPrev: '🚇 地铁东西线「大通→宫之泽」(16分) + 🚶 7 分钟', title: '白色恋人公园', detail: '参观巧克力工厂与冬日庭园亮灯。', type: 'spot', tag: '现场购票' },
+          { time: '17:30', transitFromPrev: '🚇 东西线回大通 + 🚋 札幌市电至「缆车入口」· 约 30 分钟', title: '藻岩山缆车俯瞰札幌夜景', detail: '新日本三大夜景之一，山顶风大注意保暖。', type: 'spot', tag: '现场购票' },
+          { time: '19:45', transitFromPrev: '🚋 札幌市电回薄野 · 约 15 分钟', title: '薄野味噌拉面晚餐', detail: '品尝「すみれ」或「信玄」热腾腾味噌拉面。', type: 'food' }
+        ],
+        nearby: ['北海道神宫(东西线圆山公园站)', '大丸百货伴手礼']
+      },
+      {
+        date: '2027-02-17', weekday: '周三', title: '小樽一日游', cityKey: 'Otaru', friend: true,
+        departTime: '09:00 JR札幌站出发',
+        hotelName: '札幌蒙特利埃德尔霍夫酒店 (Day 3/3)',
+        notes: 'JR快速Airport号札幌↔小樽约35分钟（每15分一班，¥750），坐右侧靠海座位。',
+        timeline: [
+          { time: '09:10', transitFromPrev: '🚶 酒店步行至JR札幌站 · 约 7 分钟', title: 'JR 快速 Airport 号 (札幌 → 小樽)', detail: '沿途经过朝里站海岸线，雪海同框绝美。', type: 'transit', tag: '现场购票' },
+          { time: '10:00', transitFromPrev: '🚶 小樽站左转步行 · 约 1 分钟', title: '三角市场早午餐', detail: '现选雪蟹、帆立贝与海鲜丼，早到避开长队。', type: 'food' },
+          { time: '11:30', transitFromPrev: '🚶 步行至运河(10分) + 沿堺町通逛街', title: '小樽运河 & 堺町通商店街', detail: '逛北一硝子、八音盒堂，品尝 LeTAO 双层芝士蛋糕。', type: 'spot', tag: '免门票' },
+          { time: '15:30', transitFromPrev: '🚌 小樽站4号台乘中央巴士9路(¥240) · 约 17 分钟', title: '天狗山缆车俯瞰小樽港日落', detail: '《情书》取景地，俯瞰雪城与港口蓝调时刻。', type: 'spot', tag: '现场购票' },
+          { time: '17:30', transitFromPrev: '🚌 中央巴士9路回运河/站前 · 约 17 分钟', title: '小樽运河煤气灯夜景 & 政寿司晚餐', detail: '夜晚运河亮灯拍照最美，餐后乘 JR 返回札幌。', type: 'food' }
+        ],
+        nearby: ['船见坂雪坡', '手宫线旧铁道雪道']
+      },
+      {
+        date: '2027-02-18', weekday: '周四', title: '一大早前往旭川 · 旭山动物园企鹅散步', cityKey: 'Asahikawa', friend: true,
+        departTime: '07:40 退房步行至JR札幌站',
+        hotelName: '富楼GRAND酒店旭川站前店 (Day 1/2)',
+        notes: 'JR特急丁香5号(08:00札幌→09:25旭川)可精准赶上11:00第一场企鹅散步；已将动物园、拉面村、买物公园拆分为独立时段。',
+        timeline: [
+          { time: '08:00', transitFromPrev: '🚶 酒店步行至JR札幌站 · 约 7 分钟', title: 'JR 特急丁香5号 (札幌 → 旭川)', detail: '08:00 发车 → 09:25 抵 JR 旭川站，出站对面酒店先放行李。', type: 'transit', tag: '需预约', isHard: true },
+          { time: '10:30', transitFromPrev: '🚌 旭川站6号台乘 41/47 路巴士(¥500) · 约 40 分钟', title: '旭山动物园 · 11:00 企鹅散步', detail: '冬季营业10:30–15:30，11:00 王企鹅雪道巡游（重要时段勿迟到）。', type: 'spot', tag: '现场购票', isHard: true },
+          { time: '14:00', transitFromPrev: '🚕 动物园打车(约¥2,000·10分) 或 🚌 巴士转JR', title: '旭川拉面村午餐', detail: '品尝梅光轩、青叶或山头火正宗旭川酱油拉面。', type: 'food' },
+          { time: '16:15', transitFromPrev: '🚆 JR 石北线或巴士返旭川站 · 约 15 分钟', title: '旭川平和通买物公园逛街', detail: '出站步行逛日本最早雪国步行街与永旺百货。', type: 'spot', tag: '免门票' },
+          { time: '18:30', transitFromPrev: '🚶 买物公园步行 · 约 5 分钟', title: '大黑屋成吉思汗烤肉晚餐', detail: '超人气炭火烤羊肉，建议早点排队取号。', type: 'food' }
+        ],
+        nearby: ['雪之美术馆外观', '男山酒造资料馆']
+      },
+      {
+        date: '2027-02-19', weekday: '周五', title: '美瑛 · 富良野一日游 (白鬚瀑布 & 精灵露台)', cityKey: 'BieiFurano', friend: true,
+        departTime: '08:30 JR旭川站出发',
+        hotelName: '富楼GRAND酒店旭川站前店 (Day 2/2)',
+        notes: '美瑛白金线巴士与JR富良野线冬季班次较少（低频），已将白鬚瀑布、青池、富良野市区、精灵露台逐一拆开并标明巴士衔接！',
+        timeline: [
+          { time: '08:40', title: 'JR 富良野线 (旭川 → 美瑛)', detail: '低频区间车约 08:40 发车，33 分钟抵达美瑛站（¥640）。', type: 'transit', tag: '现场购票' },
+          { time: '10:34', transitFromPrev: '🚌 道北巴士 39/42 路白金线(¥900·低频) · 约 26 分钟', title: '白鬚瀑布 (白金温泉)', detail: '下车步行3分钟上蓝河大桥赏冰蓝瀑布与蒸汽雾凇。', type: 'spot', tag: '免门票' },
+          { time: '11:45', transitFromPrev: '🚌 道北巴士返程1站 · 约 4 分钟', title: '白金青池冬季雪原', detail: '打卡雪覆枯木奇景，随后乘巴士回美瑛站用午餐。', type: 'spot', tag: '免门票' },
+          { time: '14:30', transitFromPrev: '🚌 道北巴士回美瑛站 · 约 22 分钟', title: 'JR 富良野线 (美瑛 → 富良野)', detail: '低频 JR 约 38 分钟抵达富良野站。', type: 'transit', tag: '现场购票' },
+          { time: '15:30', transitFromPrev: '🚶 富良野站步行 · 约 7 分钟', title: '富良野 Marche 农产市集', detail: '逛北海道芝士甜品与特色伴手礼（营业至18:00）。', type: 'spot', tag: '免门票' },
+          { time: '17:00', transitFromPrev: '🚌 富良野站 17:00 滑雪巴士(¥500) · 约 17 分钟', title: '精灵露台 (Ningle Terrace) 森林点灯', detail: '漫步雪夜森林亮灯小木屋手工艺村（12:00–20:45）。', type: 'spot', tag: '免门票' },
+          { time: '19:30', transitFromPrev: '🚌 19:00/20:00 酒店接驳回富良野站 · 约 20 分钟', title: '乘末班 JR / 薰衣草号返旭川', detail: '返回旭川站前酒店，准备明早 07:50 长途巴士。', type: 'transit', tag: '现场购票' }
+        ],
+        nearby: ['美瑛四季彩之丘雪地摩托', '富良野唯我独尊咖喱']
+      },
+      {
+        date: '2027-02-20', weekday: '周六', title: '早乘旭川阿寒湖线巴士 · 阿寒湖冰上嘉年华', cityKey: 'Akan', friend: true,
+        departTime: '07:20 退房步行至旭川站前巴士站',
+        hotelName: '新阿寒酒店 (1晚·湖景带早晚餐)',
+        notes: 'SUNRISE 旭川钏路号 (¥13,400) 07:50 旭川站发→13:13 抵阿寒湖；阿寒湖温泉街紧凑，全程步行可达！今天也是东横INN与知床第一酒店最晚可退日。',
+        timeline: [
+          { time: '07:50', transitFromPrev: '🚶 酒店过马路至旭川站前巴士站 · 约 2 分钟', title: 'SUNRISE 旭川钏路号 (旭川 → 阿寒湖)', detail: '每日仅2班，经层云峡、北见休息，13:13 抵阿寒湖巴士中心。', type: 'transit', tag: '需预约', isHard: true },
+          { time: '13:30', transitFromPrev: '🚶 温泉街步行 · 约 3 分钟', title: '阿寒湖温泉街红鳟鱼午餐', detail: '品尝阿寒湖特色红鳟鱼料理与热汤。', type: 'food' },
+          { time: '14:30', transitFromPrev: '🚶 步行 · 约 5 分钟', title: '阿伊努村落 (Ainu Kotan)', detail: '逛原住民木雕手工艺街与传统剧院。', type: 'spot', tag: '免门票' },
+          { time: '15:30', transitFromPrev: '🚶 步行回湖畔 · 约 5 分钟', title: '入住 新阿寒酒店 & 湖景晚餐', detail: '体验顶楼天空温泉；18:00–19:30前享用地道含早晚餐。', type: 'hotel', tag: '已预付', isHard: true },
+          { time: '19:30', transitFromPrev: '🚶 下楼步行至冰面会场 · 约 5 分钟', title: '阿寒湖冰上嘉年华 (冬华美) & 烟花', detail: '冰封湖面体验冰上活动与约 20:10 燃放的极寒烟花。', type: 'spot', tag: '现场购票' }
+        ],
+        nearby: ['冰上香蕉船/冰钓']
+      },
+      {
+        date: '2027-02-21', weekday: '周日', title: '09:30 钏路知床号观光巴士 → 网走', cityKey: 'Abashiri', friend: true,
+        departTime: '09:30 酒店门口/阿寒湖巴士中心候车',
+        hotelName: '东横INN 网走站前 (Day 1/2 · 单人房×2)',
+        notes: '已预付「钏路知床号」(预约号登录后可在票务页查看)；今日为钏路王子酒店最晚可退日。注：破冰船已安排于明日2/22 15:30。',
+        timeline: [
+          { time: '09:45', title: '钏路知床号观光巴士 (阿寒湖 → 网走)', detail: '09:50–10:00 可于新阿寒酒店门口上车（预约号登录后可在票务页查看）。', type: 'transit', tag: '已预付', isHard: true },
+          { time: '11:25', title: '摩周湖第一展望台 (随车停靠 30 分)', detail: '欣赏冬季神秘蓝冰与雾凇交织的「雾之摩周湖」。', type: 'spot', tag: '随车景点' },
+          { time: '12:45', title: '美幌峠展望台 (随车停靠 60 分·午餐)', detail: '俯瞰屈斜路湖全景并享用当地热食午餐。', type: 'spot', tag: '随车景点' },
+          { time: '15:00', transitFromPrev: '🚶 网走站下车步行 · 约 2 分钟', title: '抵达网走 · 入住东横INN网走站前', detail: '连住2晚，办理入住并稍作休整。', type: 'hotel', tag: '已订' },
+          { time: '18:00', transitFromPrev: '🚶 站前步行 · 约 8 分钟', title: '网走市区海鲜炉端烧 / 毛蟹晚餐', detail: '品尝鄂霍次克海鲜与毛蟹火锅。', type: 'food' }
+        ],
+        nearby: ['道之驿 流冰街道网走', '女满别童话之丘(沿途车窗)']
+      },
+      {
+        date: '2027-02-22', weekday: '周一', title: '网走市区 · 博物馆网走监狱 & 15:30破冰船', cityKey: 'Abashiri', friend: true,
+        departTime: '09:30 酒店出发',
+        hotelName: '东横INN 网走站前 (Day 2/2 · 单人房×2)',
+        notes: '网走破冰船已预付(¥14,000)为今日【15:30】班次！网走市内观光巴士班次较少(约1-1.5小时一班)，已将监狱、流冰馆、破冰船拆分为独立站点。',
+        timeline: [
+          { time: '09:45', transitFromPrev: '🚌 网走观光设施巡游巴士(¥250·低频) · 约 10 分钟 (或打车¥1,100)', title: '博物馆 网走监狱', detail: '参观日本唯一保存完整的木造百年监狱建筑群。', type: 'spot', tag: '现场购票' },
+          { time: '11:45', transitFromPrev: '🚶 博物馆入口旁步行 · 约 1 分钟', title: '监狱食堂特色定食午餐', detail: '体验还原狱中餐食的烤青花鱼/秋刀鱼定食。', type: 'food' },
+          { time: '13:00', transitFromPrev: '🚌 同线观光巴士上天都山(7分) 或 🚕 打车(¥800·5分)', title: '天都山 鄂霍次克流冰馆', detail: '体验零下15度流冰室与360度展望台。', type: 'spot', tag: '现场购票' },
+          { time: '15:30', transitFromPrev: '🚌 下山观光巴士直达码头(15分) 或 🚕 打车(¥1,300·10分)', title: '网走流冰破冰船「极光号」(15:30班次)', detail: '务必提前20分钟到流冰街道码头换票登船，海上破冰观流冰！', type: 'spot', tag: '已预付', isHard: true },
+          { time: '17:30', transitFromPrev: '🚌 网走巴士或打车回站前 · 约 10 分钟', title: '网走站前晚餐 & 确认23日住宿', detail: '餐后整理行李，备好明早 09:50 流冰物语号。', type: 'food' }
+        ],
+        nearby: ['JR北滨站', '能取岬悬崖流冰景']
+      },
+      {
+        date: '2027-02-23', weekday: '周二', title: '乘流冰物语号赴知床 · 知床自然中心徒步', cityKey: 'Shiretoko', friend: true,
+        departTime: '09:20 退房步行至JR网走站',
+        hotelName: '知床第一酒店 (1晚·带早晚餐)',
+        notes: '流冰物语号1号 09:50 网走发 → 10:41 知床斜里到；斜里↔宇登吕巴士冬季每日仅4-5班（低频），请务必赶上12:00班次！',
+        timeline: [
+          { time: '09:50', transitFromPrev: '🚶 东横INN步行至JR网走站 · 约 2 分钟', title: 'JR 流冰物语号1号 (网走 → 知床斜里)', detail: '09:50 发 → 10:41 到，北滨站停靠11分钟，紧贴流冰海岸线行驶！', type: 'transit', tag: '需预约', isHard: true },
+          { time: '11:00', transitFromPrev: '🚶 车站周边步行 · 约 2 分钟', title: '知床斜里站前午餐', detail: '先去斜里巴士总站购票，并在站前享用海鲜定食或拉面。', type: 'food' },
+          { time: '12:00', transitFromPrev: '🚶 斜里站步行至巴士总站 · 约 2 分钟', title: '斜里巴士知床线 (斜里 → 知床自然中心)', detail: '低频巴士12:00发 → 12:50 经宇登吕 → 13:10 抵自然中心。', type: 'transit', tag: '现场购票', isHard: true },
+          { time: '13:15', title: '知床自然中心雪地徒步 (Furepe瀑布)', detail: '租借雪鞋往返徒步约1小时，观断崖冰瀑与鄂霍次克海流冰。', type: 'spot', tag: '现场购票' },
+          { time: '15:30', transitFromPrev: '🚌 14:20 自然中心返程巴士(10分) 或 酒店接驳', title: '入住 知床第一酒店 & 自助晚餐', detail: '泡温泉赏流冰日落，18:00–19:30前享用地道海鲜自助晚餐。', type: 'hotel', tag: '已预付', isHard: true }
+        ],
+        nearby: ['双美瀑布 (Oshinkoshin Falls)', '哥斯拉岩冬季奇石']
+      },
+      {
+        date: '2027-02-24', weekday: '周三', title: '上午流冰漫步 · 下午你去钏路 / 朋友飞女满别', cityKey: 'Shiretoko', friend: true,
+        departTime: '08:00 退房，08:30 流冰漫步集合',
+        hotelName: '钏路王子酒店 (Day 1/2)',
+        notes: '⭐ 朋友同行最后一天！08:30 流冰漫步(预约号登录后可在票务页查看)；宇登吕机场巴士与斜里返程巴士均极低频，务必卡点！',
+        timeline: [
+          { time: '08:30', transitFromPrev: '🚐 宇登吕向导酒店接送 · 约 10 分钟', title: '知床流冰漫步 (约1.5小时)', detail: '穿干式防寒服踏上漂浮流冰体验冰海漂浮（预约号登录后可在票务页查看）！', type: 'spot', tag: '已预付', isHard: true },
+          { time: '12:20', transitFromPrev: '🚶 返回宇登吕温泉巴士总站', title: '【朋友】知床机场巴士 → 女满别机场', detail: '每日仅2班！12:20 宇登吕发 → 14:34 抵女满别机场(MMB)飞返。', type: 'friend', tag: '硬性节点', isHard: true },
+          { time: '14:30', title: '【你】斜里巴士 (宇登吕 → 知床斜里站)', detail: '下午仅14:30/17:20两班，14:30发 → 15:20 抵斜里巴士总站。', type: 'transit', tag: '现场购票', isHard: true },
+          { time: '16:06', transitFromPrev: '🚶 斜里巴士总站步行至JR站 · 约 2 分钟', title: 'JR 钏网本线 (知床斜里 → 钏路)', detail: '16:06 发车 → 约 18:25 抵 JR 钏路站，穿越冬日湿原。', type: 'transit', tag: '现场购票', isHard: true },
+          { time: '18:50', transitFromPrev: '🚶 JR钏路站步行(10分) 或 🚕 打车(¥700·3分)', title: '入住 钏路王子酒店', detail: '办理单人连住2晚入住手续（会员号登录后可在票务页查看）。', type: 'hotel', tag: '已订' },
+          { time: '19:30', transitFromPrev: '🚶 酒店步行至币舞桥畔 · 约 6 分钟', title: '炉端烧炼瓦晚餐 & 币舞桥夜景', detail: '品尝现烤秋刀鱼与道东炉端烧。', type: 'food' }
+        ],
+        nearby: ['钏路渔人码头 MOO']
+      },
+      {
+        date: '2027-02-25', weekday: '周四', title: '钏路湿原一日游 · 早晨独木舟 (暂定方案)', cityKey: 'Kushiro', friend: false,
+        departTime: '07:30 酒店大堂集合/出发',
+        hotelName: '钏路王子酒店 (Day 2/2)',
+        tentative: true,
+        notes: '⏳【暂定方案】因 2月25日「SL冬季湿原号」停驶不运行，故今日暂定为早晨体验钏路湿原独木舟；若改去湿原展望台/塘路，可乘低频JR普通列车。',
+        timeline: [
+          { time: '08:00', transitFromPrev: '🚐 独木舟向导酒店接送(预约时确认) · 约 35 分钟', title: '钏路湿原冬季独木舟体验', detail: '在雾气缭绕的钏路川顺流而下，近距离观察丹顶鹤栖息地。', type: 'spot', tag: '暂定 · 需预约', isHard: true },
+          { time: '12:00', transitFromPrev: '🚆 JR 钏网线普通车(约25分·低频·买纸质票)', title: '细冈展望台 / 塘路湖雪原 (备选)', detail: '俯瞰日本最大湿原冬季蜿蜒冰河景观。', type: 'spot', tag: '暂定' },
+          { time: '14:30', transitFromPrev: '🚌 阿寒巴士「鹤居线」· 约 55 分钟', title: '阿寒国际丹顶鹤中心 / 鹤居村', detail: '2月正是丹顶鹤冬季求偶舞的最佳观赏期。', type: 'spot', tag: '现场购票' },
+          { time: '17:30', transitFromPrev: '🚌 阿寒巴士返钏路市区 · 约 55 分钟', title: '钏路市区居酒屋晚餐', detail: '在末广町或 MOO 享用晚餐，准备明日一早乘 SL 湿原号。', type: 'food' }
+        ],
+        nearby: ['丹顶鹤自然公园', '钏路和商市场(营业至17:00)']
+      },
+      {
+        date: '2027-02-26', weekday: '周五', title: 'SL冬季湿原号 · 晚上钏路飞回东京 (暂定)', cityKey: 'Kushiro', friend: false,
+        departTime: '09:00 退房 / 10:30 赴JR钏路站',
+        hotelName: '东京住宿 (待定/自订)',
+        tentative: true,
+        notes: '⏳【暂定方案】2027-02-26「SL冬季湿原号」确定运行！暂定早晨乘SL前往标茶，下午返钏路后乘晚班机飞回东京（请选18:00后钏路KUH→羽田HND航班）。',
+        timeline: [
+          { time: '09:00', transitFromPrev: '🚶 王子酒店步行(10分) 或 🚕 打车(3分) · 先存行李于JR站', title: '钏路和商市场「胜手丼」早餐', detail: '紧邻 JR 钏路站，自选海鲜配米饭体验渔市文化。', type: 'food' },
+          { time: '11:05', transitFromPrev: '🚶 步行至JR钏路站 · 约 3 分钟', title: 'SL 冬季湿原号蒸汽火车 (钏路 → 标茶)', detail: '全席指定席(1/19开售)！11:05发→12:35到，车内煤炉烤鱿鱼。', type: 'transit', tag: '暂定 · 需预约', isHard: true },
+          { time: '14:00', title: 'SL 冬季湿原号返程 (标茶 → 钏路)', detail: '14:00 标茶发 → 15:42 返抵 JR 钏路站取回行李。', type: 'transit', tag: '暂定 · 需预约', isHard: true },
+          { time: '16:30', transitFromPrev: '🚌 钏路站前乘阿寒巴士机场接驳线(¥950) · 约 45 分钟', title: '钏路机场(KUH) → 飞返东京羽田(HND)', detail: '乘晚班机返回东京并入住市区酒店。', type: 'flight', tag: '硬性节点', isHard: true }
+        ],
+        nearby: ['湿原号车厢明信片盖章', '标茶站雪景散步']
+      },
+      {
+        date: '2027-02-27', weekday: '周六', title: '东京休整 · 采购伴手礼', cityKey: 'Tokyo', friend: false,
+        departTime: '10:00 睡到自然醒',
+        hotelName: '东京住宿',
+        notes: '连续两周北海道冰雪跋涉后的休整日，适合安排温泉/按摩、免税购物与美食收尾。',
+        timeline: [
+          { time: '10:30', transitFromPrev: '🚇 东京地铁银座线/丸之内线 · 约 15 分钟', title: '银座 / 日本桥百货轻松逛街', detail: '补齐药妆、日本茶叶、清酒与未买够的伴手礼。', type: 'spot' },
+          { time: '13:00', transitFromPrev: '🚶 银座/日本桥步行 · 约 5 分钟', title: '东京特色午餐：鳗鱼饭或高级寿司', detail: '犒劳自己近三周的旅途。', type: 'food' },
+          { time: '16:00', transitFromPrev: '🚇 地铁返回酒店 · 约 15 分钟', title: '回酒店打包行李称重', detail: '检查托运行李重量与退税单据，备好返程登机物品。', type: 'hotel' }
+        ],
+        nearby: ['东京中城/六本木散步', '皇居外苑']
+      },
+      {
+        date: '2027-02-28', weekday: '周日', title: '东京返回温哥华', cityKey: 'Tokyo', friend: false,
+        departTime: '视国际航班起飞时间提前3小时抵机场',
+        hotelName: '温暖的家 (温哥华)',
+        notes: '全部酒店总计 $2,695.39 CAD；确认随身携带护照、退税物品与所有北海道纪念品，祝一路顺风！',
+        timeline: [
+          { time: '上午', transitFromPrev: '🚆 机场快线或利木津巴士 · 约 35–60 分钟', title: '退房前往羽田 / 成田国际机场', detail: '提前3小时抵达办理登机与行李托运。', type: 'transit', tag: '硬性节点', isHard: true },
+          { time: '下午', title: '机场免税店最后采购 & 登机返温哥华', detail: '满载白色恋人、薯条三兄弟与冬日回忆飞返 YVR。', type: 'flight', tag: '硬性节点', isHard: true }
+        ],
+        nearby: ['机场日式拉面/抹茶甜品收尾']
+      }
+    ];
+
+    const CORRIDORS = [
+      { id: 'c-south', name: '道南线 (函馆–洞爷–登别–札幌)', lines: 'JR函馆本线 / 室兰本线 (特急北斗)', cityKey: 'Toya', roadNote: '函馆-室兰沿海路段冬季易遇强海风，道央道偶有雪盲限速。' },
+      { id: 'c-central', name: '道央线 (札幌–小樽–旭川–美瑛富良野)', lines: 'JR函馆本线 / 富良野线 / 道北白金线巴士', cityKey: 'BieiFurano', roadNote: '札幌-岩见泽-旭川为豪雪带，美瑛白金温泉山路冬季结冰且部分支线封路。' },
+      { id: 'c-cross', name: '道东横断 (旭川–阿寒湖–美幌峠)', lines: 'SUNRISE巴士 / 国道39·240·243号 (石北峠/美幌峠)', cityKey: 'Akan', roadNote: '翻越石北峠与美幌峠山路，暴风雪时极易封路（通行止），务必关注HDB路况。' },
+      { id: 'c-okhotsk', name: '鄂霍次克海线 (网走–知床斜里–宇登吕)', lines: 'JR钏网本线 (流冰物语号) / 国道334号', cityKey: 'Shiretoko', roadNote: '贴海路段吹雪强烈，JR钏网本线与宇登吕沿岸国道冬季停运/封路频率最高！' },
+      { id: 'c-kushiro', name: '道东湿原线 (知床斜里–钏路)', lines: 'JR钏网本线 (SL冬季湿原号) / 国道391号', cityKey: 'Kushiro', roadNote: '标茶-摩周段偶有鹿群闯入或大雪减速，整体较鄂霍次克海岸线稳定。' }
+    ];
+
+    // ==============================
+    // 2. STATE & STORAGE
+    // ==============================
+    const TRIP_START = '2027-02-07';
+    const TRIP_END = '2027-02-28';
+
+    function getDefaultDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const todayStr = `${y}-${m}-${d}`;
+      if (todayStr >= TRIP_START && todayStr <= TRIP_END) return todayStr;
+      return TRIP_START;
+    }
+
+    let state = {
+      activeTab: 'itinerary',
+      selectedDate: getDefaultDate(),
+      bookingFilter: 'all',
+      checkedItems: {},
+      weatherCache: {},
+      transitWeather: {},
+      transitUpdatedAt: null,
+      selectedDeadlineCheck: null,
+      geminiApiKey: '',
+      geminiModel: 'gemini-3.5-flash-lite',
+      aiDeadlineCache: {},
+      aiDeadlineLoading: false,
+      aiTransitAdvice: null,
+      aiTransitLoading: false,
+      pendingAiAction: null,
+      replanSpotStates: {},
+      replanLoading: false,
+      replanResult: null,
+      replanPreview: null,
+      replanFollowupOpen: false,
+      aiTimelines: {},
+      unlockedAuth: null
+    };
+
+    const ENCRYPTED_ACCOUNTS = [
+      {
+        "username": "9Kami",
+        "salt": "TyqpQpVlDMMz095yrBu44A==",
+        "iv": "2NQZW5XU/xP3qWVZ",
+        "ciphertext": "qtT4AjFL1Gy78n8iyJsGRJx1WNgZdZD5e4/FjAQfjq+LAyL/6OZ667DrT1Nv42+okHJSnQwTeW1UWrBRBXPfD/IP9AfISTshagdxNntjW1Y9lwL7i278fqL7z+gsdsuRmnznLiYChmhCCQ3/9Pax6fmZrXLVkBAnmB9HQ3opSuc5e27N0qIyXExcVDIIG8mnrCCEIAYN1xu8ppFJHwCUAGF7AXugJyZoj3dXL68A0rhdCoiZ8WkIK9jsXhfnCy37hdfYWofoiFBuB3QcOEEiKWwa4+ENeNnRi2MCOZMd47aErKCuWssQpqU15IrOveyuZOcg5+8YWS/8hmPVRPeaNcMDZmHR2r4yY4EFS5N/howJWiJlmJznpfc/vmVAko3XjcxqcmgSa1DSvAhXCmTKwA02gfmvcjt2/O/irzMHR5Ny7qyTlZdwT3u47IMRbxlpRoMI6cbvv5MWqZHFe7iANNbDRfhdNiAOAlJl/i9e6WlK4Liho+Q1SCDmVIERRBoucJLq7a+ESVP6jHt8Z2LGIA98jxQwppjaVM8fjZ+/0Qz9IGKiJfiDvPv80htr9iiSKecUX/qjgWZKfzDQUzS6oRc1tAIBlTDnqQyCZjOOWvI4Okqmtxv516vv2FlCCKfUoUXyvQ5eNzBgaokKey2bCO3xEh6ZWbR8vdmdp7KBQocHZII6X5sSSss5IaV379Y64pLDqFNQB08Y1eGNIBcaPGUCq7B1g9NZLZbx9DCKgDl7LcXXVRI4MnfiZl+Vak8Iopb3GVQYRGbTtY2ymcH7vmml1eHtrSY6UupbZFwU5I6YtsgFQcZ7fpDwqkK06KgAmEBkfxi0mR35/QtPexjoaNyXcNzW399GvtJRZnTA+FJQEKcrmfPcx4XSkAOF5Mpwl8eCAVKlvZEXM9DduQt25lQ1Fwn1B/fKXdldl4LUFqXRvzQEUr+aPban+y1RDCYxx7ShhHSQ+/NcBMwy9rI1SZ6RRz22ytpR2puAQIwgKCpb0SZQNE54Ju2jX6Btmk2ZaUsdsu6bjlVQ3KZALkc3XfcE/SjVJJ3X41dlH+y7aWaehgN0pcUuUuKPWpxy7kPuD3Xt7GrO+83/T7FsghGisNXdwGcA4LI4o4ILvQLS3NVWcHtf5eCgY4+PJOIpyToTFweUmyT7q6UBTsj0QuhtTYaFIX3wTOLegMBW"
+      }
+    ];
+    const AUTH_STORAGE_KEY = 'jp2027_unlocked_auth';
+    const AUTH_PBKDF2_ITERATIONS = 120000;
+
+    try {
+      const savedAuth = localStorage.getItem(AUTH_STORAGE_KEY);
+      if (savedAuth) {
+        const parsedAuth = JSON.parse(savedAuth);
+        if (parsedAuth && parsedAuth.username && parsedAuth.secrets) {
+          state.unlockedAuth = parsedAuth;
+        }
+      }
+    } catch (e) {}
+
+    try {
+      const saved = localStorage.getItem('jp2027_checked');
+      if (saved) state.checkedItems = JSON.parse(saved);
+      const savedKey = localStorage.getItem('jp2027_gemini_key');
+      if (savedKey) state.geminiApiKey = savedKey;
+      const VALID_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.1-pro-preview'];
+      const savedModel = localStorage.getItem('jp2027_gemini_model');
+      if (savedModel && VALID_MODELS.includes(savedModel)) {
+        state.geminiModel = savedModel;
+      } else if (savedModel) {
+        state.geminiModel = 'gemini-3.5-flash-lite';
+        localStorage.setItem('jp2027_gemini_model', 'gemini-3.5-flash-lite');
+      }
+    } catch (e) {}
+
+    function saveChecked() {
+      try {
+        localStorage.setItem('jp2027_checked', JSON.stringify(state.checkedItems));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`已复制: ${text}`)).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(`已复制: ${text}`); } catch (e) { showToast('复制失败，请手动长按'); }
+      document.body.removeChild(ta);
+    }
+
+    // ==============================
+    // 3. WEATHER & CANCELLATION LOGIC
+    // ==============================
+    function weatherCodeToText(code) {
+      if (code === 0) return { text: '晴朗', icon: '☀️' };
+      if (code <= 3) return { text: '多云/阴', icon: '⛅' };
+      if (code <= 48) return { text: '雾/冻雾', icon: '🌫️' };
+      if (code <= 67) return { text: '雨/冻雨', icon: '🌧️' };
+      if (code <= 77) return { text: '降雪', icon: '❄️' };
+      if (code <= 86) return { text: '阵雪/暴雪', icon: '🌨️' };
+      return { text: '强风雷暴', icon: '⛈️' };
+    }
+
+    function daysDiffFromToday(targetDateStr) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const target = new Date(targetDateStr + 'T00:00:00');
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    async function getWeatherForCityDate(cityKey, dateStr) {
+      const cacheKey = `${cityKey}_${dateStr}`;
+      if (state.weatherCache[cacheKey]) return state.weatherCache[cacheKey];
+
+      const city = CITIES[cityKey];
+      const diff = daysDiffFromToday(dateStr);
+
+      if (diff >= -2 && diff <= 15) {
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max&timezone=Asia%2FTokyo`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            const idx = data.daily.time.indexOf(dateStr);
+            if (idx !== -1) {
+              const wc = weatherCodeToText(data.daily.weather_code[idx]);
+              const result = {
+                source: 'live',
+                max: Math.round(data.daily.temperature_2m_max[idx]),
+                min: Math.round(data.daily.temperature_2m_min[idx]),
+                snow: data.daily.snowfall_sum[idx] ?? 0,
+                wind: Math.round(data.daily.wind_speed_10m_max[idx] ?? 0),
+                desc: wc.text,
+                icon: wc.icon
+              };
+              state.weatherCache[cacheKey] = result;
+              return result;
+            }
+          }
+        } catch (e) {}
+      }
+
+      const avg = city.febAvg;
+      const result = {
+        source: 'climate',
+        max: avg.max,
+        min: avg.min,
+        snow: avg.snow,
+        wind: avg.wind,
+        desc: avg.desc,
+        icon: avg.snow > 30 ? '❄️' : (avg.max <= 2 ? '🌤️' : '☀️')
+      };
+      state.weatherCache[cacheKey] = result;
+      return result;
+    }
+
+    async function fetchLiveCorridorWeather() {
+      const btn = document.getElementById('btn-refresh-transit');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span class="animate-spin inline-block">⏳</span> 刷新中...'; }
+      for (const c of CORRIDORS) {
+        const city = CITIES[c.cityKey];
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,weather_code,wind_speed_10m,snowfall&daily=temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max&timezone=Asia%2FTokyo&forecast_days=2`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const data = await res.json();
+            const cur = data.current || {};
+            const winds = data.daily?.wind_speed_10m_max || [cur.wind_speed_10m ?? 0];
+            const snows = data.daily?.snowfall_sum || [cur.snowfall ?? 0];
+            const mins = data.daily?.temperature_2m_min || [];
+            const maxs = data.daily?.temperature_2m_max || [];
+            const maxWind2d = Math.max(...winds.map(v => Number(v) || 0));
+            const sumSnow2d = snows.reduce((a, b) => a + (Number(b) || 0), 0);
+            const minTemp2d = mins.length ? Math.round(Math.min(...mins)) : '--';
+            const maxTemp2d = maxs.length ? Math.round(Math.max(...maxs)) : '--';
+            const wc = weatherCodeToText(cur.weather_code ?? 0);
+            let risk = 'normal';
+            if (maxWind2d >= 35 || sumSnow2d >= 20) risk = 'high';
+            else if (maxWind2d >= 22 || sumSnow2d >= 8) risk = 'warn';
+            state.transitWeather[c.id] = {
+              temp: cur.temperature_2m ?? '--',
+              min2d: minTemp2d,
+              max2d: maxTemp2d,
+              wind: Math.round(maxWind2d),
+              snow: sumSnow2d.toFixed(1),
+              desc: wc.text,
+              icon: wc.icon,
+              risk
+            };
+          }
+        } catch (e) {
+          state.transitWeather[c.id] = { temp: '--', min2d: city.febAvg.min, max2d: city.febAvg.max, wind: city.febAvg.wind, snow: '--', desc: '网络受限(冬季基线)', icon: '❄️', risk: 'warn' };
+        }
+      }
+      const now = new Date();
+      state.transitUpdatedAt = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      render();
+    }
+
+    function evaluateCancellationRisk(hotel, weather) {
+      const isEastHokkaido = ['Abashiri', 'Shiretoko', 'Akan', 'Kushiro'].includes(hotel.cityKey);
+      const highWind = weather.wind >= 25;
+      const heavySnow = weather.snow >= 10;
+      let level = 'keep';
+      let headline = '建议保留预订 · 天气风险可控';
+      let advice = `当前预报/气候显示 ${hotel.city} 最高 ${weather.max}°C / 最低 ${weather.min}°C，风速约 ${weather.wind} km/h，暂未触发极端暴雪封路阈值，可按原计划出行。`;
+
+      if (hotel.warningNote) {
+        level = 'action';
+        headline = '⚠️ 需主动调整/缩短天数！';
+        advice = `${hotel.warningNote}。由于 ${hotel.city} 冬季风速常达 ${weather.wind} km/h（${weather.desc}），若前序破冰船/JR未因暴风雪延误，务必在 ${hotel.cancelDeadline} 前操作缩短多余房晚，避免产生违约金！`;
+      } else if (isEastHokkaido && (highWind || heavySnow)) {
+        level = 'warn';
+        headline = '⚡ 关注道东强风降雪 · 保留灵活退改';
+        advice = `${hotel.city} 预报风速 ${weather.wind} km/h（${weather.desc}），可能影响流冰船出海或JR钏网线运行。建议在 ${hotel.cancelDeadline} 截止前48小时再复查一次16天精准预报。`;
+      }
+      return { level, headline, advice };
+    }
+
+    function updateAiKeyDot() {
+      const dot = document.getElementById('ai-key-dot');
+      if (!dot) return;
+      if (state.geminiApiKey) dot.classList.remove('hidden');
+      else dot.classList.add('hidden');
+    }
+
+    function openAiSettingsModal(pendingFn) {
+      state.pendingAiAction = typeof pendingFn === 'function' ? pendingFn : null;
+      const modal = document.getElementById('ai-settings-modal');
+      const input = document.getElementById('input-gemini-key');
+      const select = document.getElementById('select-gemini-model');
+      if (input) input.value = state.geminiApiKey || '';
+      if (select) select.value = state.geminiModel || 'gemini-3.5-flash-lite';
+      if (modal) modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeAiSettingsModal() {
+      const modal = document.getElementById('ai-settings-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatAiText(text) {
+      return escapeHtml(text)
+        .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+        .replace(/\n/g, '<br/>');
+    }
+
+    async function callGeminiApi(promptText, useSearchGrounding = false) {
+      const model = state.geminiModel || 'gemini-3.5-flash-lite';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+      const body = {
+        contents: [{ parts: [{ text: promptText }] }]
+      };
+      if (useSearchGrounding) {
+        body.tools = [{ google_search: {} }];
+      }
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = data?.error?.message || `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
+      const candidate = data?.candidates?.[0];
+      const text = (candidate?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+      const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+      const sources = chunks
+        .filter(c => c.web && c.web.uri)
+        .map(c => ({ title: c.web.title || c.web.uri, uri: c.web.uri }));
+      return { text, sources };
+    }
+
+    async function runAiDeadlineAdvice(deadlineDate) {
+      if (!state.geminiApiKey) {
+        openAiSettingsModal(() => runAiDeadlineAdvice(deadlineDate));
+        return;
+      }
+      const targets = HOTELS.filter(h => h.cancelDeadline === deadlineDate);
+      if (!targets.length) return;
+
+      state.aiDeadlineLoading = true;
+      renderDeadlineAdvisor(HOTELS.filter(h => h.cancelDeadline === state.selectedDate));
+
+      try {
+        const details = await Promise.all(targets.map(async h => {
+          const w = await getWeatherForCityDate(h.cityKey, h.checkIn);
+          return `酒店: ${h.name} (${h.city}) | 入住-退房: ${h.checkIn}~${h.checkOut} (${h.nights}晚) | 房型: ${h.roomType} | 价格: $${h.cad} CAD ${h.jpy ? '/ ¥' + h.jpy : ''} | 状态: ${h.status} | 最晚可退日: ${h.cancelDeadline} | 备注: ${h.note || '无'} | 天气数据(${w.source === 'live' ? 'Open-Meteo实时预报' : '2月历史气候参考'}): ${w.min}~${w.max}°C, ${w.desc}, 风速 ${w.wind} km/h, 降雪参考 ${w.snow} cm`;
+        }));
+
+        const prompt = `你是一位精通日本北海道冬季旅行的行程规划顾问。今天是酒店最晚免费退订截止日（${deadlineDate}），请根据以下酒店信息、用户备注以及Open-Meteo天气/气候数据，用中文给出简洁、可落地的决策建议（明确建议：保留原订 / 缩短房晚 / 退订改期，并说明原因）：\n\n${details.join('\n')}\n\n特别注意：如果涉及网走东横INN(2/23多订)或知床第一酒店(2/24多订)的缩短备注，或者网走破冰船/知床流冰漫步受强风停航或道东JR/封路影响的风险，请给出具体操作建议。控制在200字以内，重点加粗。`;
+
+        const result = await callGeminiApi(prompt, false);
+        state.aiDeadlineCache[deadlineDate] = { text: result.text, error: null, updatedAt: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) };
+      } catch (err) {
+        state.aiDeadlineCache[deadlineDate] = { text: null, error: err.message, updatedAt: null };
+      } finally {
+        state.aiDeadlineLoading = false;
+        renderDeadlineAdvisor(HOTELS.filter(h => h.cancelDeadline === state.selectedDate));
+      }
+    }
+
+    function parseAiCorridorStatuses(rawText) {
+      let cleanText = rawText || '';
+      let corridors = null;
+      const jsonMatch = cleanText.match(/```json\s*([\s\S]*?)```/i) || cleanText.match(/(\{[\s\S]*"corridors"[\s\S]*\})/);
+      if (jsonMatch) {
+        try {
+          const parsed = JSON.parse(jsonMatch[1]);
+          if (parsed && parsed.corridors) corridors = parsed.corridors;
+          cleanText = cleanText.replace(jsonMatch[0], '').trim();
+        } catch (e) {}
+      }
+      return { cleanText, corridors };
+    }
+
+    async function runAiTransitStatus() {
+      if (!state.geminiApiKey) {
+        openAiSettingsModal(() => runAiTransitStatus());
+        return;
+      }
+      state.aiTransitLoading = true;
+      render();
+
+      try {
+        if (!state.transitUpdatedAt) {
+          await fetchLiveCorridorWeather();
+        }
+        const now = new Date();
+        const todayStr = now.toISOString().slice(0, 10);
+        const tmr = new Date(now.getTime() + 86400000);
+        const tmrStr = tmr.toISOString().slice(0, 10);
+
+        const corridorSummary = CORRIDORS.map(c => {
+          const w = state.transitWeather[c.id];
+          const wStr = w ? `未来2天(今明)气温${w.min2d}~${w.max2d}°C, 最高阵风${w.wind}km/h, 累计降雪${w.snow}cm, Open-Meteo风雪风险:${w.risk}` : '暂无实时气象';
+          return `- [${c.id}] ${c.name} (${c.lines}): ${wStr}`;
+        }).join('\n');
+
+        const prompt = `JR北海道通常提前1-2天发布计划停运（計画運休）。请联网检索未来2天（${todayStr} 今天与 ${tmrStr} 明天）最新的「JR北海道 列車運行情報 (jrhokkaido.co.jp/webunkou)」和「北海道道路情報 (info-road.hdb.hkd.mlit.go.jp)」的停运、计划停运、延误或封路（通行止）消息，并结合以下 Open-Meteo 今明两日气象数据，给出：
+1) 一段简明中文汇总与出行建议（200字以内）。
+2) 在最后附上一个严格合法的 JSON 代码块（\`\`\`json ... \`\`\`），包含以下5个走廊ID各自的状态（status 只能为 "normal" | "caution" | "danger"）和一句极简中文实况原因（18字以内）：
+{"corridors":{"c-south":{"status":"normal","reason":"..."},"c-central":{"status":"normal","reason":"..."},"c-cross":{"status":"normal","reason":"..."},"c-okhotsk":{"status":"normal","reason":"..."},"c-kushiro":{"status":"normal","reason":"..."}}}
+
+走廊与气象参考：
+${corridorSummary}`;
+
+        let result;
+        let usedSearch = true;
+        let fallbackNote = null;
+        try {
+          result = await callGeminiApi(prompt, true);
+        } catch (searchErr) {
+          usedSearch = false;
+          fallbackNote = `Google Search 联网检索暂不可用 (${searchErr.message})，各路段保持“仅气象推理（未联网）”状态。`;
+          const fallbackPrompt = `当前无法联网搜索JR官网，请仅根据以下 Open-Meteo 今明两日（${todayStr}~${tmrStr}）北海道五大走廊气象数据，分析未来2天的停运/封路气象风险与备选建议（200字以内中文）：\n\n${corridorSummary}`;
+          result = await callGeminiApi(fallbackPrompt, false);
+        }
+
+        const parsed = usedSearch ? parseAiCorridorStatuses(result.text) : { cleanText: result.text, corridors: null };
+        state.aiTransitAdvice = {
+          text: parsed.cleanText,
+          corridors: parsed.corridors,
+          sources: result.sources || [],
+          usedSearch,
+          fallbackNote,
+          error: null,
+          updatedAt: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+        };
+      } catch (err) {
+        state.aiTransitAdvice = {
+          text: null,
+          corridors: null,
+          sources: [],
+          usedSearch: false,
+          fallbackNote: null,
+          error: err.message,
+          updatedAt: null
+        };
+      } finally {
+        state.aiTransitLoading = false;
+        render();
+      }
+    }
+
+    function getHardCommitmentsForDay(dayObj) {
+      const list = [];
+      TICKETS.filter(t => t.date === dayObj.date).forEach(t => {
+        list.push(`🎫 ${t.time} · ${t.title}${t.reservationNo ? ' (预约号:' + t.reservationNo + ')' : ''}${t.status === '已预付' ? ' [已预付]' : ''}`);
+      });
+      (dayObj.timeline || []).forEach(item => {
+        if (!item.isHard) return;
+        if (/寄存行李/.test(item.title)) return;
+        const dup = list.some(x => x.includes(item.time) && /^\d{2}:\d{2}/.test(item.time));
+        if (!dup) list.push(`🔒 ${item.time} · ${item.title}`);
+      });
+      HOTELS.filter(h => h.checkIn === dayObj.date && h.roomType.includes('早晚餐')).forEach(h => {
+        list.push(`🍽️ 18:00–19:30 前抵达用晚餐（${h.city}·${h.name.split(' (')[0]}，含早晚餐）`);
+      });
+      return list;
+    }
+
+    function openReplanModal() {
+      const dayObj = DAYS.find(d => d.date === state.selectedDate) || DAYS[0];
+      const city = CITIES[dayObj.cityKey];
+
+      document.getElementById('replan-subtitle').textContent = `${dayObj.date} ${dayObj.weekday} · ${city.name}`;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('replan-time').value = `${hh}:${mm}`;
+
+      // Initialize spot states for this day if not already set
+      if (!state.replanSpotStates[dayObj.date]) {
+        const init = {};
+        dayObj.timeline.forEach((item, i) => {
+          init[i] = 'want';
+        });
+        state.replanSpotStates[dayObj.date] = init;
+      }
+
+      // Render Hard Commitments
+      const hardList = getHardCommitmentsForDay(dayObj);
+      const hardBox = document.getElementById('replan-hard-box');
+      if (hardList.length) {
+        hardBox.innerHTML = `
+          <div class="text-[11px] font-bold text-rose-800">🔒 当日硬性安排（AI 将严格保护，确保不错过）</div>
+          <ul class="space-y-1 text-[11px] text-rose-950 list-disc pl-4">
+            ${hardList.map(h => `<li>${escapeHtml(h)}</li>`).join('')}
+          </ul>
+        `;
+      } else {
+        hardBox.innerHTML = `<div class="text-[11px] text-rose-800">🔒 今日暂无固定票务/含餐入住硬性约束，时间较灵活。</div>`;
+      }
+
+      renderReplanSpots(dayObj);
+      document.getElementById('replan-result').innerHTML = state.replanResult && state.replanResult.date === dayObj.date
+        ? renderReplanResultHtml(state.replanResult)
+        : '';
+
+      document.getElementById('replan-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+
+      // Auto-fetch GPS if location input is empty
+      const locInput = document.getElementById('replan-location');
+      if (!locInput.value.trim()) {
+        locateForReplan();
+      }
+    }
+
+    function closeReplanModal() {
+      document.getElementById('replan-modal').classList.add('hidden');
+    }
+
+    function locateForReplan() {
+      const dayObj = DAYS.find(d => d.date === state.selectedDate) || DAYS[0];
+      const city = CITIES[dayObj.cityKey];
+      const locInput = document.getElementById('replan-location');
+      const hint = document.getElementById('replan-geo-hint');
+
+      if (!navigator.geolocation) {
+        locInput.value = `${city.name}市区`;
+        hint.textContent = '浏览器不支持定位，已回退为当日城市，可手动修改。';
+        return;
+      }
+      hint.textContent = '正在获取 GPS 定位与地名...';
+      navigator.geolocation.getCurrentPosition(
+        async pos => {
+          const { latitude, longitude } = pos.coords;
+          try {
+            const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=zh`);
+            if (res.ok) {
+              const g = await res.json();
+              const parts = [g.principalSubdivision, g.city, g.locality].filter(Boolean);
+              locInput.value = parts.length ? parts.join(' ') : `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+              hint.textContent = '✅ 已通过 GPS 自动定位当前位置（可手动修改）。';
+              return;
+            }
+          } catch (e) {}
+          locInput.value = `${latitude.toFixed(4)}, ${longitude.toFixed(4)} (${city.name})`;
+          hint.textContent = '已获取坐标，可补充具体车站或景点名称。';
+        },
+        err => {
+          if (!locInput.value.trim()) locInput.value = `${city.name}市区`;
+          hint.textContent = `定位未授权或超时，已默认填入「${city.name}市区」，请按需手动修改。`;
+        },
+        { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
+      );
+    }
+
+    function setReplanSpotStatus(dateStr, idx, status) {
+      if (!state.replanSpotStates[dateStr]) state.replanSpotStates[dateStr] = {};
+      state.replanSpotStates[dateStr][idx] = status;
+      const dayObj = DAYS.find(d => d.date === dateStr);
+      if (dayObj) renderReplanSpots(dayObj);
+    }
+
+    function renderReplanSpots(dayObj) {
+      const container = document.getElementById('replan-spots-list');
+      const states = state.replanSpotStates[dayObj.date] || {};
+      container.innerHTML = dayObj.timeline.map((item, i) => {
+        const st = states[i] || 'want';
+        const btnCls = (val, activeColor) => st === val
+          ? `${activeColor} text-white font-bold shadow-sm`
+          : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+        return `
+          <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-200/80">
+            <div class="min-w-0 flex-1">
+              <div class="text-[10px] font-bold text-[#1b365d]">${item.time}</div>
+              <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(item.title)}</div>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button type="button" onclick="setReplanSpotStatus('${dayObj.date}', ${i}, 'done')" class="text-[10px] px-2 py-1 rounded-lg transition ${btnCls('done', 'bg-emerald-600')}">已去</button>
+              <button type="button" onclick="setReplanSpotStatus('${dayObj.date}', ${i}, 'want')" class="text-[10px] px-2 py-1 rounded-lg transition ${btnCls('want', 'bg-[#1b365d]')}">想去</button>
+              <button type="button" onclick="setReplanSpotStatus('${dayObj.date}', ${i}, 'skip')" class="text-[10px] px-2 py-1 rounded-lg transition ${btnCls('skip', 'bg-slate-500')}">不去</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReplanResultHtml(res) {
+      if (!res) return '';
+      if (res.error) {
+        return `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">⚠️ AI 生成失败：${escapeHtml(res.error)}</div>`;
+      }
+      const preview = state.replanPreview;
+      if (!preview || preview.date !== res.date || !Array.isArray(preview.timeline)) {
+        return `
+          <div class="p-3 rounded-xl bg-indigo-50/90 border border-indigo-200 text-xs text-slate-800 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-indigo-900">
+              <span>✨ AI 后续行程建议</span>
+              <span class="font-normal text-indigo-500">${res.updatedAt || ''}</span>
+            </div>
+            <div class="leading-relaxed">${formatAiText(res.text)}</div>
+          </div>
+        `;
+      }
+
+      const dayObj = DAYS.find(d => d.date === preview.date) || DAYS[0];
+      const spotStates = state.replanSpotStates[preview.date] || {};
+      const statusLabel = st => st === 'done'
+        ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">已去</span>'
+        : (st === 'skip'
+          ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 line-through">不去</span>'
+          : '<span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-700">想去</span>');
+
+      return `
+        <div class="space-y-3 pt-1">
+          <!-- Rationale -->
+          <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950">
+            <div class="flex items-center justify-between text-[11px] font-bold text-indigo-900 mb-0.5">
+              <span>✨ AI 调度思路 (${preview.updatedAt})</span>
+            </div>
+            <p class="leading-relaxed">${escapeHtml(preview.summary)}</p>
+          </div>
+
+          <!-- Comparison: Old vs New -->
+          <div class="space-y-2.5">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+              <div class="text-[11px] font-bold text-slate-600 mb-1.5">📋 旧行程（原定当日安排）</div>
+              <div class="space-y-1">
+                ${dayObj.timeline.map((item, i) => `
+                  <div class="flex items-center justify-between gap-2 text-[11px] py-0.5 border-b border-slate-200/60 last:border-0">
+                    <div class="truncate ${spotStates[i] === 'skip' ? 'line-through text-slate-400' : 'text-slate-700'}">
+                      <span class="font-semibold text-slate-500">${escapeHtml(item.time)}</span> ${escapeHtml(item.title)}
+                    </div>
+                    ${statusLabel(spotStates[i] || 'want')}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="rounded-xl border-2 border-indigo-300 bg-white p-2.5 shadow-sm">
+              <div class="text-[11px] font-bold text-indigo-900 mb-2">🆕 新行程（AI 两级时间轴 · 待确认）</div>
+              <div class="space-y-1.5">
+                ${preview.timeline.map(item => `
+                  ${item.transitFromPrev ? `
+                    <div class="pl-3 py-0.5">
+                      <span class="inline-block text-[10px] text-slate-500 bg-slate-100 border border-slate-200 rounded-full px-2 py-0.5">${escapeHtml(item.transitFromPrev)}</span>
+                    </div>
+                  ` : ''}
+                  <div class="p-2 rounded-lg bg-indigo-50/40 border border-indigo-100">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-[11px] font-bold text-[#1b365d]">${escapeHtml(item.time)}</span>
+                      ${renderTagBadge(item.tag, item.isHard)}
+                    </div>
+                    <div class="text-xs font-bold text-slate-900 mt-0.5">${escapeHtml(item.title)}</div>
+                    <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(item.detail)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Follow-up Input Box -->
+          <div id="replan-followup-box" class="${state.replanFollowupOpen ? '' : 'hidden'} p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+            <label class="block text-[11px] font-bold text-amber-900" for="replan-followup-input">💬 输入追问 / 修改要求</label>
+            <input id="replan-followup-input" type="text" placeholder="例如：把晚饭改到19点、删掉某景点、改坐下一班巴士…" class="w-full text-xs bg-white border border-amber-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="button" onclick="runAiReplan(true)" class="w-full text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white py-2 px-3 rounded-xl transition">
+              🔄 按追问重新生成
+            </button>
+          </div>
+
+          <!-- 3 Action Buttons -->
+          <div class="grid grid-cols-3 gap-1.5 pt-1">
+            <button type="button" onclick="applyAiReplan()" class="text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-2 rounded-xl transition shadow-sm">
+              ✅ 替换主时间轴
+            </button>
+            <button type="button" onclick="toggleReplanFollowup()" class="text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 py-2.5 px-2 rounded-xl transition">
+              💬 追问/重生成
+            </button>
+            <button type="button" onclick="cancelAiReplan()" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 px-2 rounded-xl transition">
+              ✕ 取消更改
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyAiReplan() {
+      if (!state.replanPreview) return;
+      const p = state.replanPreview;
+      state.aiTimelines[p.date] = {
+        summary: p.summary,
+        timeline: p.timeline,
+        updatedAt: p.updatedAt
+      };
+      state.replanPreview = null;
+      state.replanFollowupOpen = false;
+      closeReplanModal();
+      showToast('✅ 已替换为主时间轴');
+      render();
+    }
+
+    function toggleReplanFollowup() {
+      state.replanFollowupOpen = !state.replanFollowupOpen;
+      const box = document.getElementById('replan-followup-box');
+      if (box) {
+        box.classList.toggle('hidden', !state.replanFollowupOpen);
+        if (state.replanFollowupOpen) {
+          const inp = document.getElementById('replan-followup-input');
+          if (inp) inp.focus();
+        }
+      }
+    }
+
+    function cancelAiReplan() {
+      state.replanPreview = null;
+      state.replanFollowupOpen = false;
+      closeReplanModal();
+      showToast('已取消更改，保留原定行程');
+    }
+
+    async function runAiReplan(isFollowup = false) {
+      if (!state.geminiApiKey) {
+        openAiSettingsModal(() => runAiReplan(isFollowup));
+        return;
+      }
+      const dayObj = DAYS.find(d => d.date === state.selectedDate) || DAYS[0];
+      const city = CITIES[dayObj.cityKey];
+      const curTime = document.getElementById('replan-time').value || '12:00';
+      const curLoc = document.getElementById('replan-location').value.trim() || `${city.name}市区`;
+      const extraSpots = document.getElementById('replan-extra-spots').value.trim();
+      const followupText = isFollowup ? (document.getElementById('replan-followup-input')?.value.trim() || '') : '';
+      const states = state.replanSpotStates[dayObj.date] || {};
+
+      const doneList = [];
+      const wantList = [];
+      const skipList = [];
+      dayObj.timeline.forEach((item, i) => {
+        const st = states[i] || 'want';
+        const label = `${item.time} ${item.title}`;
+        if (st === 'done') doneList.push(label);
+        else if (st === 'skip') skipList.push(label);
+        else wantList.push(label);
+      });
+
+      const hardList = getHardCommitmentsForDay(dayObj);
+      const weather = await getWeatherForCityDate(dayObj.cityKey, dayObj.date);
+
+      const btn = document.getElementById('btn-run-replan');
+      const resBox = document.getElementById('replan-result');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Gemini 正在计算步行/冬季交通耗时并生成对比...</span>';
+
+      try {
+        let prevContext = '';
+        if (isFollowup && state.replanPreview && followupText) {
+          prevContext = `\n- 【上一版 AI 方案】：${JSON.stringify(state.replanPreview.timeline)}\n- 【用户追问修改要求】：${followupText}（请严格按用户追问调整上一版方案！）`;
+        }
+
+        const prompt = `你是一位经验丰富的日本北海道冬季旅行实时调度专家。请根据我此刻的真实时间与位置，重新规划【今天剩余时间】的后续行程：
+- 日期与城市：${dayObj.date} (${dayObj.weekday}) · ${city.name}
+- 当前时间：${curTime}
+- 当前位置：${curLoc}
+- 当地天气：${weather.min}~${weather.max}°C，${weather.desc}，风速 ${weather.wind} km/h
+- 已去过的景点：${doneList.length ? doneList.join('、') : '无'}
+- 仍想去的原计划项目：${wantList.length ? wantList.join('、') : '无'}
+- 决定不去的项目：${skipList.length ? skipList.join('、') : '无'}
+- 临时追加想去：${extraSpots || '无'}
+- 【当日硬性安排（必须严格遵守，绝不能错过）】：
+${hardList.length ? hardList.map(h => '  * ' + h).join('\n') : '  * 无固定票务硬性时间'}${prevContext}
+
+请务必只返回一个合法的 JSON 代码块（\`\`\`json ... \`\`\`），采用“两级时间轴”结构：一级为景点/活动/重要跨城交通主节点，二级为到达该节点前的城内短途交通连接。格式如下：
+{
+  "summary": "1-2句简明调度说明（如舍弃了什么以保住硬性安排、或如何响应追问）",
+  "timeline": [
+    {
+      "time": "14:15",
+      "transitFromPrev": "🚋 函馆市电 2/5 路 · 约 15 分钟",
+      "title": "项目名称",
+      "type": "spot",
+      "tag": "现场购票",
+      "detail": "简短一句话简介与冬季注意提示",
+      "isHard": false
+    }
+  ]
+}
+注意：type 只能为 "transit" | "flight" | "spot" | "food" | "hotel" | "friend"；tag 可选 "已预付" | "已预约" | "需预约" | "现场购票" | "免门票" | "硬性节点" | ""；transitFromPrev 若为第一条或无需城内换乘可留空 ""；所有硬性安排 isHard 设为 true；从 ${curTime} 之后开始按时间先后排列！`;
+
+        const result = await callGeminiApi(prompt, false);
+        const jsonMatch = result.text.match(/```json\s*([\s\S]*?)```/i) || result.text.match(/(\{[\s\S]*"timeline"[\s\S]*\})/);
+        const nowTime = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        if (jsonMatch) {
+          const parsed = JSON.parse(jsonMatch[1]);
+          if (parsed && Array.isArray(parsed.timeline) && parsed.timeline.length > 0) {
+            const normalizedTimeline = parsed.timeline.map(it => ({
+              time: it.time || '后续',
+              transitFromPrev: it.transitFromPrev || it.transit || '',
+              title: it.title || '行程安排',
+              type: ['transit','flight','spot','food','hotel','friend'].includes(it.type) ? it.type : 'spot',
+              tag: it.tag || '',
+              detail: it.detail || '',
+              isHard: !!it.isHard
+            }));
+            state.replanPreview = {
+              date: dayObj.date,
+              summary: parsed.summary || '已根据当前位置与时间重新规划后续行程',
+              timeline: normalizedTimeline,
+              updatedAt: nowTime
+            };
+            state.replanResult = { date: dayObj.date, text: state.replanPreview.summary, error: null, updatedAt: nowTime };
+            resBox.innerHTML = renderReplanResultHtml(state.replanResult);
+            return;
+          }
+        }
+        state.replanPreview = null;
+        state.replanResult = { date: dayObj.date, text: result.text, error: null, updatedAt: nowTime };
+        resBox.innerHTML = renderReplanResultHtml(state.replanResult);
+      } catch (err) {
+        state.replanResult = { date: dayObj.date, text: null, error: err.message, updatedAt: null };
+        resBox.innerHTML = renderReplanResultHtml(state.replanResult);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>✨ 生成后续行程调整方案</span>';
+      }
+    }
+
+    function scrollActiveDateIntoView() {
+      const strip = document.getElementById('date-strip');
+      if (!strip) return;
+      const activeBtn = strip.querySelector(`button[data-date="${state.selectedDate}"]`);
+      if (activeBtn) {
+        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    // ==============================
+    // 4. RENDERING
+    // ==============================
+    function render() {
+      const main = document.getElementById('main-content');
+      const dayObj = DAYS.find(d => d.date === state.selectedDate) || DAYS[0];
+
+      updateAiKeyDot();
+      const headerBadge = document.getElementById('header-friend-badge');
+      const jumpBtnLabel = document.getElementById('btn-jump-label');
+      if (state.activeTab === 'itinerary' && dayObj.friend) {
+        headerBadge.classList.remove('hidden');
+      } else {
+        headerBadge.classList.add('hidden');
+      }
+      const defDate = getDefaultDate();
+      jumpBtnLabel.textContent = defDate === TRIP_START ? '回到Day 1' : '回到今日';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('text-[#1b365d]', isActive);
+        btn.classList.toggle('font-semibold', isActive);
+        btn.classList.toggle('bg-sky-50', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+        btn.classList.toggle('font-medium', !isActive);
+      });
+
+      if (state.activeTab === 'itinerary') {
+        renderItinerary(main, dayObj);
+        requestAnimationFrame(scrollActiveDateIntoView);
+      } else if (state.activeTab === 'bookings') {
+        renderBookings(main);
+      } else {
+        renderTransit(main);
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderTagBadge(tag, isHard) {
+      let pills = '';
+      if (tag) {
+        let cls = 'bg-slate-100 text-slate-600';
+        if (tag.includes('已预付')) cls = 'bg-emerald-100 text-emerald-800';
+        else if (tag.includes('已订') || tag.includes('已预约')) cls = 'bg-sky-100 text-sky-800';
+        else if (tag.includes('需预约')) cls = 'bg-amber-100 text-amber-800';
+        else if (tag.includes('暂定')) cls = 'bg-violet-100 text-violet-800';
+        else if (tag.includes('硬性')) cls = 'bg-rose-100 text-rose-700';
+        pills += `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${cls}">${escapeHtml(tag)}</span>`;
+      }
+      if (isHard && (!tag || !tag.includes('硬性'))) {
+        pills += `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">🔒 硬性</span>`;
+      }
+      return pills;
+    }
+
+    function renderItinerary(container, dayObj) {
+      const idx = DAYS.findIndex(d => d.date === dayObj.date);
+      const tomorrowObj = idx < DAYS.length - 1 ? DAYS[idx + 1] : null;
+      const city = CITIES[dayObj.cityKey];
+
+      const matchingDeadlines = HOTELS.filter(h => h.cancelDeadline === dayObj.date);
+
+      const datePillsHtml = DAYS.map((d, i) => {
+        const active = d.date === dayObj.date;
+        const mDay = d.date.slice(5).replace('-', '/');
+        const hasDeadline = HOTELS.some(h => h.cancelDeadline === d.date);
+        let cls = 'bg-white border-slate-200 text-slate-700';
+        if (d.friend && !active) cls = 'bg-amber-50 border-amber-300 text-amber-900';
+        if (active) cls = d.friend ? 'bg-amber-500 border-amber-600 text-white shadow-md scale-[1.03]' : 'bg-[#1b365d] border-[#1b365d] text-white shadow-md scale-[1.03]';
+        return `
+          <button data-date="${d.date}" onclick="selectDate('${d.date}')" class="shrink-0 flex flex-col items-center px-3 py-2 rounded-2xl border transition ${cls} relative">
+            ${hasDeadline ? '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-white" title="酒店退订截止日"></span>' : ''}
+            <span class="text-[10px] opacity-80">D${i + 1} · ${d.weekday}</span>
+            <span class="text-xs font-bold mt-0.5">${mDay}</span>
+            <span class="text-[10px] truncate max-w-[46px] mt-0.5 ${active ? 'text-white/90' : (d.friend ? 'text-amber-700 font-medium' : 'text-slate-500')}">${CITIES[d.cityKey].name.split('/')[0].split('·')[0]}</span>
+          </button>
+        `;
+      }).join('');
+
+      const dropdownOptions = DAYS.map((d, i) => `
+        <option value="${d.date}" ${d.date === dayObj.date ? 'selected' : ''}>
+          Day ${i + 1} (${d.date} ${d.weekday}) - ${CITIES[d.cityKey].name} ${d.friend ? '★朋友同行' : ''}${d.tentative ? ' [暂定]' : ''}
+        </option>
+      `).join('');
+
+      container.innerHTML = `
+        <!-- Date Selector -->
+        <section class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <select id="date-dropdown" onchange="selectDate(this.value)" class="w-full text-xs font-medium bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#1b365d]">
+              ${dropdownOptions}
+            </select>
+          </div>
+          <div id="date-strip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 pt-1">
+            ${datePillsHtml}
+          </div>
+        </section>
+
+        <!-- Hotel Cancellation Deadline Advisor (hidden automatically if no refundable hotels remain) -->
+        <section id="deadline-advisor-slot"></section>
+
+        <!-- Top Summary Card -->
+        <section class="rounded-2xl p-4 shadow-sm border ${dayObj.friend ? 'friend-glow border-amber-300' : 'bg-white border-slate-200'}">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${dayObj.friend ? 'bg-amber-500 text-white' : 'bg-[#1b365d] text-white'}">Day ${idx + 1}</span>
+                <span class="text-xs font-medium text-slate-500">${dayObj.date} ${dayObj.weekday}</span>
+                ${dayObj.friend ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">👥 朋友同行</span>' : ''}
+                ${dayObj.tentative ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200">⏳ 暂定/待定方案</span>' : ''}
+              </div>
+              <h1 class="text-lg font-bold text-slate-900 mt-1.5 leading-snug">${dayObj.title}</h1>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-3 text-xs">
+            <div class="bg-white/80 rounded-xl p-2.5 border border-slate-200/70">
+              <div class="text-slate-400 text-[10px] flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> 建议出发时间</div>
+              <div class="font-semibold text-slate-800 mt-0.5">${dayObj.departTime}</div>
+            </div>
+            <div class="bg-white/80 rounded-xl p-2.5 border border-slate-200/70">
+              <div class="text-slate-400 text-[10px] flex items-center gap-1"><i data-lucide="bed-double" class="w-3 h-3"></i> 当晚住宿</div>
+              <div class="font-semibold text-slate-800 mt-0.5 line-clamp-2">${dayObj.hotelName}</div>
+            </div>
+          </div>
+
+          <!-- Weather Box -->
+          <div id="today-weather-box" class="mt-2.5 bg-sky-50/90 border border-sky-200/80 rounded-xl p-2.5 flex items-center justify-between">
+            <div class="text-xs text-sky-900">正在加载 ${city.name} 天气...</div>
+          </div>
+
+          <!-- Notes -->
+          <div class="mt-2.5 bg-white/85 rounded-xl p-2.5 border border-slate-200/70 text-xs text-slate-700 leading-relaxed">
+            <span class="font-semibold text-slate-900">📌 注意事项：</span>${dayObj.notes}
+          </div>
+        </section>
+
+        <!-- Chronological Timeline -->
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <i data-lucide="list-ordered" class="w-4 h-4 text-[#1b365d]"></i>
+              <span>当日时间轴与市内/城际交通</span>
+            </h2>
+            ${state.aiTimelines[dayObj.date] ? `
+              <button onclick="resetAiTimeline('${dayObj.date}')" class="text-[11px] font-semibold text-indigo-600 hover:underline">↺ 恢复原定行程</button>
+            ` : `
+              <span class="text-[11px] text-slate-400">含冬季低频班次实刻</span>
+            `}
+          </div>
+          <button onclick="openReplanModal()" class="w-full mb-3 text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition">
+            <span>✨ AI 分析调整当日后续行程</span>
+          </button>
+          ${state.aiTimelines[dayObj.date] ? `
+            <div class="mb-3 p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950">
+              <div class="flex items-center justify-between text-[11px] font-bold text-indigo-900 mb-0.5">
+                <span>✨ 已应用 AI 调整方案</span>
+                <span class="font-normal text-indigo-500">${state.aiTimelines[dayObj.date].updatedAt}</span>
+              </div>
+              <p class="leading-relaxed">${escapeHtml(state.aiTimelines[dayObj.date].summary)}</p>
+            </div>
+          ` : ''}
+          <div class="relative timeline-line space-y-2.5">
+            ${(state.aiTimelines[dayObj.date]?.timeline || dayObj.timeline).map(item => {
+              const typeMap = {
+                transit: { bg: 'bg-blue-100 text-blue-700', icon: 'train-front' },
+                flight: { bg: 'bg-indigo-100 text-indigo-700', icon: 'plane' },
+                spot: { bg: 'bg-emerald-100 text-emerald-700', icon: 'camera' },
+                food: { bg: 'bg-orange-100 text-orange-700', icon: 'utensils' },
+                hotel: { bg: 'bg-purple-100 text-purple-700', icon: 'building-2' },
+                friend: { bg: 'bg-amber-100 text-amber-700', icon: 'users' }
+              };
+              const t = typeMap[item.type] || typeMap.spot;
+              const level2Html = item.transitFromPrev ? `
+                <div class="relative pl-10 py-0.5">
+                  <span class="absolute left-[12px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-300 border border-white"></span>
+                  <div class="inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100/90 border border-slate-200/80 rounded-full px-2.5 py-0.5 leading-tight">
+                    <span>${escapeHtml(item.transitFromPrev)}</span>
+                  </div>
+                </div>
+              ` : '';
+
+              return `
+                ${level2Html}
+                <div class="relative pl-10 pb-1">
+                  <div class="absolute left-0 top-0.5 w-8 h-8 rounded-full ${t.bg} flex items-center justify-center border-2 border-white shadow-sm">
+                    <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-bold text-[#1b365d]">${escapeHtml(item.time)}</span>
+                    ${renderTagBadge(item.tag, item.isHard)}
+                  </div>
+                  <div class="text-[15px] font-bold text-slate-900 mt-0.5 leading-snug">${escapeHtml(item.title)}</div>
+                  <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(item.detail)}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Nearby Recommendations -->
+          ${dayObj.nearby && dayObj.nearby.length ? `
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <div class="text-[11px] font-semibold text-slate-500 mb-1.5">✨ 顺路推荐 / 周边美食打卡</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${dayObj.nearby.map(n => `<span class="text-[11px] bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">${n}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </section>
+
+        <!-- Tomorrow Preview Card -->
+        ${tomorrowObj ? `
+          <section class="bg-slate-800 text-white rounded-2xl p-4 shadow-md">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold text-sky-300 uppercase tracking-wider">明日预览 · ${tomorrowObj.date} ${tomorrowObj.weekday}</div>
+              <button onclick="selectDate('${tomorrowObj.date}')" class="text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg font-medium transition">
+                切到明天 →
+              </button>
+            </div>
+            <div class="text-base font-bold mt-1 flex items-center gap-2 flex-wrap">
+              <span>${tomorrowObj.title}</span>
+              ${tomorrowObj.friend ? '<span class="text-[10px] bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">朋友同行</span>' : ''}
+              ${tomorrowObj.tentative ? '<span class="text-[10px] bg-violet-400 text-slate-900 px-2 py-0.5 rounded-full">暂定</span>' : ''}
+            </div>
+            <div class="mt-2.5 grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-white/10 rounded-xl p-2.5">
+                <div class="text-slate-300 text-[10px]">建议起床 / 出发</div>
+                <div class="font-semibold mt-0.5">${tomorrowObj.departTime}</div>
+              </div>
+              <div id="tomorrow-weather-box" class="bg-white/10 rounded-xl p-2.5">
+                <div class="text-slate-300 text-[10px]">${CITIES[tomorrowObj.cityKey].name} 明日天气</div>
+                <div class="font-semibold mt-0.5">加载中...</div>
+              </div>
+            </div>
+            <div class="mt-2.5 text-xs text-slate-200 leading-relaxed bg-white/5 rounded-xl p-2.5">
+              <span class="font-semibold text-amber-300">明日提示：</span>${tomorrowObj.notes}
+            </div>
+          </section>
+        ` : `
+          <section class="bg-slate-800 text-white rounded-2xl p-4 text-center">
+            <div class="text-sm font-bold">🎉 旅程圆满收官！</div>
+            <p class="text-xs text-slate-300 mt-1">祝返回温哥华一路平安，期待下一次日本冬日之旅。</p>
+          </section>
+        `}
+      `;
+
+      getWeatherForCityDate(dayObj.cityKey, dayObj.date).then(w => {
+        const box = document.getElementById('today-weather-box');
+        if (!box) return;
+        box.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">${w.icon}</span>
+            <div>
+              <div class="text-xs font-bold text-slate-900">${city.name} · ${w.desc}</div>
+              <div class="text-[11px] text-slate-600">风速 ${w.wind} km/h · 降雪参考 ${w.snow} cm/月日均</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm font-bold text-[#1b365d]">${w.min}° / ${w.max}°C</div>
+            <div class="text-[10px] ${w.source === 'live' ? 'text-emerald-600 font-semibold' : 'text-slate-400'}">
+              ${w.source === 'live' ? 'Open-Meteo 预报' : '2月历史气候参考'}
+            </div>
+          </div>
+        `;
+      });
+
+      if (tomorrowObj) {
+        getWeatherForCityDate(tomorrowObj.cityKey, tomorrowObj.date).then(w => {
+          const tbox = document.getElementById('tomorrow-weather-box');
+          if (!tbox) return;
+          tbox.innerHTML = `
+            <div class="text-slate-300 text-[10px]">${CITIES[tomorrowObj.cityKey].name} 明日天气</div>
+            <div class="font-semibold mt-0.5">${w.icon} ${w.min}°~${w.max}°C · ${w.desc}</div>
+          `;
+        });
+      }
+
+      renderDeadlineAdvisor(matchingDeadlines);
+    }
+
+    function renderAiDeadlineBox(aiData) {
+      if (!aiData) return '';
+      if (aiData.error) {
+        return `<div class="mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">⚠️ AI 请求失败：${escapeHtml(aiData.error)}</div>`;
+      }
+      if (!aiData.text) return '';
+      return `
+        <div class="mt-2 p-3 rounded-xl bg-indigo-50/90 border border-indigo-200 text-xs text-slate-800 space-y-1">
+          <div class="flex items-center justify-between text-[11px] font-bold text-indigo-900">
+            <span>✨ Gemini AI 退订/调整建议</span>
+            <span class="font-normal text-indigo-500">${aiData.updatedAt || ''}</span>
+          </div>
+          <div class="leading-relaxed">${formatAiText(aiData.text)}</div>
+        </div>
+      `;
+    }
+
+    async function renderDeadlineAdvisor(matchingDeadlines) {
+      const slot = document.getElementById('deadline-advisor-slot');
+      if (!slot) return;
+
+      // Requirement 5: Hide hotel cancellation checker completely if NO hotels have cancelDeadline >= selectedDate
+      const remainingDeadlines = [...new Set(
+        HOTELS.filter(h => h.cancelDeadline >= state.selectedDate).map(h => h.cancelDeadline)
+      )].sort();
+
+      if (remainingDeadlines.length === 0) {
+        slot.innerHTML = '';
+        slot.classList.add('hidden');
+        return;
+      }
+      slot.classList.remove('hidden');
+
+      if (matchingDeadlines.length === 0) {
+        if (!state.selectedDeadlineCheck || !remainingDeadlines.includes(state.selectedDeadlineCheck)) {
+          state.selectedDeadlineCheck = remainingDeadlines[0];
+        }
+        const activeDl = state.selectedDeadlineCheck;
+        const aiData = state.aiDeadlineCache[activeDl];
+        slot.innerHTML = `
+          <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-rose-500"></i>
+                <span>酒店最晚退订日天气检查器</span>
+              </div>
+              <select onchange="state.selectedDeadlineCheck=this.value; renderDeadlineAdvisor(HOTELS.filter(h=>h.cancelDeadline===state.selectedDate));" class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700">
+                ${remainingDeadlines.map(dl => `
+                  <option value="${dl}" ${activeDl === dl ? 'selected' : ''}>截止 ${dl}</option>
+                `).join('')}
+              </select>
+            </div>
+            <div id="deadline-preview-result" class="mt-2 text-xs text-slate-600">正在分析天气与退订建议...</div>
+            <div class="mt-2.5 flex items-center justify-between gap-2">
+              <button onclick="runAiDeadlineAdvice('${activeDl}')" ${state.aiDeadlineLoading ? 'disabled' : ''} class="w-full text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition disabled:opacity-60">
+                <span>${state.aiDeadlineLoading ? '⏳ Gemini 正在分析天气与行程...' : '✨ AI 生成调整建议'}</span>
+              </button>
+            </div>
+            ${renderAiDeadlineBox(aiData)}
+          </div>
+        `;
+        const targets = HOTELS.filter(h => h.cancelDeadline === activeDl);
+        if (targets.length) {
+          const cards = await Promise.all(targets.map(async h => {
+            const w = await getWeatherForCityDate(h.cityKey, h.checkIn);
+            const ev = evaluateCancellationRisk(h, w);
+            const bgCls = ev.level === 'action' ? 'bg-rose-50 border-rose-300 text-rose-900' : (ev.level === 'warn' ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-emerald-50 border-emerald-200 text-emerald-900');
+            return `
+              <div class="p-2.5 rounded-xl border ${bgCls} mt-1.5">
+                <div class="font-bold text-xs">${h.city} · ${h.name.split(' (')[0]} (入住 ${h.checkIn})</div>
+                <div class="font-semibold text-[11px] mt-0.5">${ev.headline}</div>
+                <p class="text-[11px] mt-1 leading-relaxed opacity-90">${ev.advice}</p>
+              </div>
+            `;
+          }));
+          const prevEl = document.getElementById('deadline-preview-result');
+          if (prevEl) prevEl.innerHTML = cards.join('');
+        }
+        return;
+      }
+
+      const activeDl = state.selectedDate;
+      const aiData = state.aiDeadlineCache[activeDl];
+      const cards = await Promise.all(matchingDeadlines.map(async h => {
+        const w = await getWeatherForCityDate(h.cityKey, h.checkIn);
+        const ev = evaluateCancellationRisk(h, w);
+        const bgCls = ev.level === 'action' ? 'bg-rose-50 border-rose-400 text-rose-950' : 'bg-amber-50 border-amber-400 text-amber-950';
+        return `
+          <div class="rounded-2xl p-3.5 border-2 ${bgCls} shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">⏰ 今日为酒店最晚可退日 (${h.cancelDeadline})</span>
+              <span class="text-xs font-bold">${w.icon} ${w.min}°~${w.max}°C</span>
+            </div>
+            <div class="text-sm font-bold mt-2">${h.city} · ${h.name}</div>
+            <div class="text-xs font-bold mt-1">${ev.headline}</div>
+            <p class="text-xs mt-1 leading-relaxed">${ev.advice}</p>
+          </div>
+        `;
+      }));
+      slot.innerHTML = `
+        <div class="space-y-2">
+          ${cards.join('')}
+          <button onclick="runAiDeadlineAdvice('${activeDl}')" ${state.aiDeadlineLoading ? 'disabled' : ''} class="w-full text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition disabled:opacity-60">
+            <span>${state.aiDeadlineLoading ? '⏳ Gemini 正在分析天气与行程...' : '✨ AI 生成调整建议'}</span>
+          </button>
+          ${renderAiDeadlineBox(aiData)}
+        </div>
+      `;
+    }
+
+    function renderBookings(container) {
+      const unified = [
+        ...HOTELS.map(h => ({ kind: 'hotel', sortDate: h.checkIn, data: h })),
+        ...TICKETS.map(t => ({ kind: 'ticket', sortDate: t.date, data: t }))
+      ].sort((a, b) => a.sortDate.localeCompare(b.sortDate));
+
+      const filtered = unified.filter(item => state.bookingFilter === 'all' || item.kind === state.bookingFilter);
+
+      container.innerHTML = `
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">票务与酒店管理</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">按日期排序 · 点击编号可一键复制</p>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] text-slate-400">酒店总计 (表格核算)</div>
+              <div class="text-base font-bold text-[#1b365d]">$2,695.39 CAD</div>
+            </div>
+          </div>
+
+          <div class="mt-2.5 flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border ${state.unlockedAuth ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'}">
+            ${state.unlockedAuth ? `
+              <span class="text-[11px] font-semibold">🔓 已解锁 (${escapeHtml(state.unlockedAuth.username)}) 的预约号与会员号</span>
+              <button type="button" onclick="logoutAuth()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 transition shrink-0">退出登录</button>
+            ` : `
+              <span class="text-[11px] font-semibold">🔒 预约号与会员号已加密保护</span>
+              <button type="button" onclick="openAuthModal()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#1b365d] text-white hover:opacity-90 transition shrink-0">🔐 登录解锁</button>
+            `}
+          </div>
+
+          <div class="mt-3 flex gap-2">
+            ${[
+              { key: 'all', label: `全部 (${unified.length})` },
+              { key: 'hotel', label: `酒店 (${HOTELS.length})` },
+              { key: 'ticket', label: `车票/活动 (${TICKETS.length})` }
+            ].map(f => `
+              <button onclick="setBookingFilter('${f.key}')" class="flex-1 text-xs font-semibold py-2 rounded-xl border transition ${state.bookingFilter === f.key ? 'bg-[#1b365d] text-white border-[#1b365d]' : 'bg-slate-50 text-slate-600 border-slate-200'}">
+                ${f.label}
+              </button>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="space-y-3">
+          ${filtered.map(entry => {
+            if (entry.kind === 'hotel') {
+              const h = entry.data;
+              const checked = !!state.checkedItems[h.id];
+              return `
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${h.warningNote ? 'border-rose-300 ring-1 ring-rose-100' : 'border-slate-200'} ${checked ? 'opacity-75' : ''}">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${h.id}')" class="w-4 h-4 accent-[#1b365d] rounded cursor-pointer" />
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-[#1b365d]">🏨 ${h.city} · ${h.nights}晚</span>
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${h.status === '已预付' ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}">${h.status}</span>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-sm font-bold text-slate-900">$${h.cad.toFixed(2)}</div>
+                      ${h.jpy ? `<div class="text-[10px] text-slate-500">¥${h.jpy.toLocaleString()}</div>` : ''}
+                    </div>
+                  </div>
+
+                  <div class="mt-2 font-bold text-sm text-slate-900">${h.name}</div>
+                  <div class="mt-1 text-xs text-slate-600 flex flex-wrap gap-x-3 gap-y-1">
+                    <span>📅 ${h.checkIn} → ${h.checkOut}</span>
+                    <span>🛏️ ${h.roomType}</span>
+                  </div>
+
+                  <div class="mt-2 flex items-center justify-between text-[11px] bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">
+                    <span class="text-rose-600 font-semibold">最晚可退：${h.cancelDeadline}</span>
+                    <a href="${h.link}" target="_blank" rel="noopener" class="text-blue-600 font-semibold flex items-center gap-1 hover:underline">
+                      <span>${h.linkLabel}</span>
+                      <i data-lucide="external-link" class="w-3 h-3"></i>
+                    </a>
+                  </div>
+
+                  ${(() => {
+                    const sec = getSecretFor('hotels', h.id);
+                    if (sec && sec.value) {
+                      return `<div class="mt-2 flex gap-2"><button onclick="copyText('${escapeHtml(sec.value)}')" class="text-[11px] bg-amber-50 border border-amber-200 text-amber-900 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1">🔑 ${escapeHtml(sec.label || h.secretLabel || '编号')}: ${escapeHtml(sec.value)} <i data-lucide="copy" class="w-3 h-3"></i></button></div>`;
+                    }
+                    if (h.hasSecret) {
+                      return `<div class="mt-2 flex gap-2"><button type="button" onclick="openAuthModal()" class="text-[11px] bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1">🔒 登录后查看${escapeHtml(h.secretLabel || '预约号/会员号')}</button></div>`;
+                    }
+                    return '';
+                  })()}
+
+                  ${h.note ? `<p class="mt-2 text-[11px] ${h.warningNote ? 'text-rose-700 font-semibold bg-rose-50 p-2 rounded-lg' : 'text-slate-500'} leading-relaxed">${h.note}</p>` : ''}
+                </div>
+              `;
+            } else {
+              const t = entry.data;
+              const checked = !!state.checkedItems[t.id];
+              return `
+                <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 ${checked ? 'opacity-75' : ''}">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheck('${t.id}')" class="w-4 h-4 accent-[#1b365d] rounded cursor-pointer" />
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800">🎫 ${t.date} ${t.time}</span>
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${t.status === '已预付' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}">${t.status}</span>
+                    </div>
+                    ${t.jpy ? `<div class="text-sm font-bold text-slate-900">¥${t.jpy.toLocaleString()}</div>` : '<div class="text-xs text-slate-400">待定/自购</div>'}
+                  </div>
+
+                  <div class="mt-2 font-bold text-sm text-slate-900">${t.title}</div>
+
+                  <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">
+                    <div class="space-x-2">
+                      ${t.openDate ? `<span class="text-slate-600">开售：<b>${t.openDate}</b></span>` : ''}
+                      ${t.cancelDeadline ? `<span class="text-rose-600 font-semibold">最晚退：${t.cancelDeadline}</span>` : ''}
+                    </div>
+                    ${t.link ? `
+                      <a href="${t.link}" target="_blank" rel="noopener" class="text-blue-600 font-semibold flex items-center gap-1 hover:underline">
+                        <span>${t.linkLabel}</span>
+                        <i data-lucide="external-link" class="w-3 h-3"></i>
+                      </a>
+                    ` : ''}
+                  </div>
+
+                  ${(() => {
+                    const sec = getSecretFor('tickets', t.id);
+                    if (sec && sec.value) {
+                      return `<div class="mt-2"><button onclick="copyText('${escapeHtml(sec.value)}')" class="text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-900 px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1.5"><span>📋 ${escapeHtml(sec.label || t.secretLabel || '预约号')}：${escapeHtml(sec.value)}</span><i data-lucide="copy" class="w-3 h-3"></i></button></div>`;
+                    }
+                    if (t.hasSecret) {
+                      return `<div class="mt-2"><button type="button" onclick="openAuthModal()" class="text-[11px] bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1.5">🔒 登录后查看${escapeHtml(t.secretLabel || '预约号')}</button></div>`;
+                    }
+                    return '';
+                  })()}
+
+                  ${t.note ? `<p class="mt-2 text-[11px] text-slate-500 leading-relaxed">${t.note}</p>` : ''}
+                </div>
+              `;
+            }
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function renderTransit(container) {
+      container.innerHTML = `
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">北海道交通预警中心</h2>
+              <p class="text-[11px] text-slate-500 mt-0.5">覆盖 <b>未来 2 天（今明两日）</b> · 含JR计划停运窗口</p>
+            </div>
+            <button id="btn-refresh-transit" onclick="fetchLiveCorridorWeather()" class="text-xs font-semibold bg-[#1b365d] text-white px-3 py-2 rounded-xl flex items-center gap-1.5 active:scale-95 transition shrink-0">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>刷新状态</span>
+            </button>
+          </div>
+          ${state.transitUpdatedAt ? `<div class="text-[10px] text-emerald-600 font-medium mt-2">上次刷新：${state.transitUpdatedAt} · Open-Meteo 未来 2 天（今明两日）风雪评估</div>` : ''}
+
+          <button onclick="runAiTransitStatus()" ${state.aiTransitLoading ? 'disabled' : ''} class="mt-3 w-full text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition disabled:opacity-60">
+            <span>${state.aiTransitLoading ? '⏳ Gemini 正在联网检索今明2日 JR 与封路情报...' : '✨ AI 实时抓取 JR & 封路情报 (今明2日)'}</span>
+          </button>
+
+          ${state.aiTransitAdvice ? (state.aiTransitAdvice.error ? `
+            <div class="mt-2.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">⚠️ AI 情报抓取失败：${escapeHtml(state.aiTransitAdvice.error)}</div>
+          ` : `
+            <div class="mt-2.5 p-3 rounded-xl bg-indigo-50/90 border border-indigo-200 text-xs text-slate-800 space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-bold text-indigo-900">
+                <span>✨ Gemini 实时交通运行情报 ${state.aiTransitAdvice.usedSearch ? '(已联网)' : '(气象推理)'}</span>
+                <span class="font-normal text-indigo-500">${state.aiTransitAdvice.updatedAt || ''}</span>
+              </div>
+              ${state.aiTransitAdvice.fallbackNote ? `<div class="text-[11px] bg-amber-50 border border-amber-200 text-amber-900 p-2 rounded-lg">${escapeHtml(state.aiTransitAdvice.fallbackNote)}</div>` : ''}
+              <div class="leading-relaxed">${formatAiText(state.aiTransitAdvice.text)}</div>
+              ${state.aiTransitAdvice.sources && state.aiTransitAdvice.sources.length ? `
+                <div class="pt-1.5 border-t border-indigo-200/70 flex flex-wrap gap-1.5">
+                  ${state.aiTransitAdvice.sources.map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener" class="text-[10px] bg-white border border-indigo-200 text-indigo-700 px-2 py-0.5 rounded-full hover:underline truncate max-w-[200px]">🔗 ${escapeHtml(s.title)}</a>`).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `) : ''}
+
+          <div class="grid grid-cols-1 gap-2 mt-3">
+            <a href="https://www3.jrhokkaido.co.jp/webunkou/index.asp" target="_blank" rel="noopener" class="flex items-center justify-between p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-950 hover:bg-sky-100 transition">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">🚆</span>
+                <div>
+                  <div class="text-xs font-bold">JR北海道 列车运行情报 (官方实时停运/延误)</div>
+                  <div class="text-[10px] text-sky-700">jrhokkaido.co.jp/webunkou · 每日早晚必查</div>
+                </div>
+              </div>
+              <i data-lucide="external-link" class="w-4 h-4 text-sky-700"></i>
+            </a>
+
+            <a href="https://info-road.hdb.hkd.mlit.go.jp/RoadInfo/index.htm" target="_blank" rel="noopener" class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 hover:bg-amber-100 transition">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">🚧</span>
+                <div>
+                  <div class="text-xs font-bold">北海道道路情报 (国土交通省·封路/暴风雪通行止)</div>
+                  <div class="text-[10px] text-amber-700">info-road.hdb.hkd.mlit.go.jp · 巴士与山道必备</div>
+                </div>
+              </div>
+              <i data-lucide="external-link" class="w-4 h-4 text-amber-700"></i>
+            </a>
+
+            <a href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener" class="flex items-center justify-between p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 hover:bg-rose-100 transition">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">🌀</span>
+                <div>
+                  <div class="text-xs font-bold">日本气象厅 (JMA) 暴风雪/大雪警报</div>
+                  <div class="text-[10px] text-rose-700">jma.go.jp/bosai/warning · 极光号出海参考</div>
+                </div>
+              </div>
+              <i data-lucide="external-link" class="w-4 h-4 text-rose-700"></i>
+            </a>
+          </div>
+        </section>
+
+        <section class="space-y-2.5">
+          <div class="text-xs font-bold text-slate-600 px-1">行程五大核心路段 · 未来 2 天（今明两日）双维监控</div>
+          ${CORRIDORS.map(c => {
+            const w = state.transitWeather[c.id];
+            const omBadge = !w
+              ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">待刷新</span>'
+              : (w.risk === 'high'
+                ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">🔴 高风险</span>'
+                : (w.risk === 'warn'
+                  ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 注意</span>'
+                  : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">🟢 正常</span>'));
+
+            const aiAdvice = state.aiTransitAdvice;
+            const aiCorridor = aiAdvice?.corridors?.[c.id];
+            let aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">AI 实况：待抓取</span>';
+            let aiReasonHtml = '';
+            if (aiAdvice && !aiAdvice.error) {
+              if (!aiAdvice.usedSearch) {
+                aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">AI 实况：仅气象推理（未联网）</span>';
+              } else if (aiCorridor) {
+                if (aiCorridor.status === 'danger') {
+                  aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">🔴 AI 实况：停运/封路</span>';
+                } else if (aiCorridor.status === 'caution') {
+                  aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 AI 实况：部分延误/注意</span>';
+                } else {
+                  aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">🟢 AI 实况：运行正常</span>';
+                }
+                if (aiCorridor.reason) {
+                  aiReasonHtml = `<span class="text-[11px] text-indigo-900 font-medium">${escapeHtml(aiCorridor.reason)}</span>`;
+                }
+              } else {
+                aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold">AI 实况：已联网汇总(见上方)</span>';
+              }
+            }
+
+            return `
+              <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+                <div class="text-sm font-bold text-slate-900">${c.name}</div>
+                <div class="text-[11px] font-medium text-[#1b365d] mt-0.5">${c.lines}</div>
+
+                <!-- Separate Status Rows -->
+                <div class="mt-2.5 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-100">
+                    <span class="text-[11px] font-semibold text-slate-700">🌦️ Open-Meteo 风雪风险 (今明2日)</span>
+                    ${omBadge}
+                  </div>
+                  ${w ? `
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 px-2">
+                      <span>${w.icon} ${w.desc}</span>
+                      <span>🌡️ ${w.min2d}~${w.max2d}°C</span>
+                      <span>💨 最高风 ${w.wind} km/h</span>
+                      <span>❄️ 2日雪 ${w.snow} cm</span>
+                    </div>
+                  ` : ''}
+
+                  <div class="flex flex-wrap items-center justify-between gap-1.5 bg-indigo-50/70 rounded-xl px-2.5 py-1.5 border border-indigo-100">
+                    <span class="text-[11px] font-semibold text-indigo-950">🤖 AI 实况联动状态</span>
+                    ${aiBadge}
+                  </div>
+                  ${aiReasonHtml ? `<div class="px-2">${aiReasonHtml}</div>` : ''}
+                </div>
+
+                <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">${c.roadNote}</p>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+
+      if (!state.transitUpdatedAt) {
+        fetchLiveCorridorWeather();
+      }
+    }
+
+    // ==============================
+    // 5. EVENT HANDLERS
+    // ==============================
+    window.selectDate = function(dateStr) {
+      state.selectedDate = dateStr;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.setBookingFilter = function(filter) {
+      state.bookingFilter = filter;
+      render();
+    };
+
+    window.toggleCheck = function(id) {
+      state.checkedItems[id] = !state.checkedItems[id];
+      saveChecked();
+      render();
+    };
+
+    window.copyText = copyText;
+    window.fetchLiveCorridorWeather = fetchLiveCorridorWeather;
+    window.runAiDeadlineAdvice = runAiDeadlineAdvice;
+    window.runAiTransitStatus = runAiTransitStatus;
+    window.openReplanModal = openReplanModal;
+    window.locateForReplan = locateForReplan;
+    window.setReplanSpotStatus = setReplanSpotStatus;
+    window.runAiReplan = runAiReplan;
+    window.applyAiReplan = applyAiReplan;
+    window.toggleReplanFollowup = toggleReplanFollowup;
+    window.cancelAiReplan = cancelAiReplan;
+    window.resetAiTimeline = function(dateStr) {
+      delete state.aiTimelines[dateStr];
+      state.replanResult = null;
+      showToast('已恢复原定行程');
+      render();
+    };
+    document.getElementById('btn-close-replan-modal').addEventListener('click', closeReplanModal);
+
+    document.getElementById('btn-ai-settings').addEventListener('click', () => openAiSettingsModal());
+    document.getElementById('btn-close-ai-modal').addEventListener('click', closeAiSettingsModal);
+    document.getElementById('btn-toggle-key-vis').addEventListener('click', () => {
+      const inp = document.getElementById('input-gemini-key');
+      const btn = document.getElementById('btn-toggle-key-vis');
+      if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '隐藏'; }
+      else { inp.type = 'password'; btn.textContent = '显示'; }
+    });
+    document.getElementById('btn-save-ai-key').addEventListener('click', () => {
+      const key = document.getElementById('input-gemini-key').value.trim();
+      const model = document.getElementById('select-gemini-model').value;
+      state.geminiApiKey = key;
+      state.geminiModel = model;
+      try {
+        if (key) localStorage.setItem('jp2027_gemini_key', key);
+        else localStorage.removeItem('jp2027_gemini_key');
+        localStorage.setItem('jp2027_gemini_model', model);
+      } catch (e) {}
+      updateAiKeyDot();
+      closeAiSettingsModal();
+      showToast(key ? 'Gemini API 设置已保存' : '已保存（未设置密钥）');
+      if (key && typeof state.pendingAiAction === 'function') {
+        const fn = state.pendingAiAction;
+        state.pendingAiAction = null;
+        fn();
+      }
+    });
+    document.getElementById('btn-clear-ai-key').addEventListener('click', () => {
+      state.geminiApiKey = '';
+      state.pendingAiAction = null;
+      document.getElementById('input-gemini-key').value = '';
+      try { localStorage.removeItem('jp2027_gemini_key'); } catch (e) {}
+      updateAiKeyDot();
+      showToast('已清除本地 API Key');
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.getElementById('btn-jump-today').addEventListener('click', () => {
+      state.activeTab = 'itinerary';
+      state.selectedDate = getDefaultDate();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    function getSecretFor(kind, id) {
+      if (!state.unlockedAuth || !state.unlockedAuth.secrets) return null;
+      const group = state.unlockedAuth.secrets[kind];
+      if (!group || !group[id]) return null;
+      const entry = group[id];
+      if (typeof entry === 'string') return entry.trim() ? { label: '', value: entry.trim() } : null;
+      if (entry && String(entry.value || '').trim()) {
+        return { label: entry.label || '', value: String(entry.value).trim() };
+      }
+      return null;
+    }
+
+    function updateAuthHeaderBtn() {
+      const lbl = document.getElementById('auth-btn-label');
+      if (!lbl) return;
+      if (state.unlockedAuth) {
+        lbl.textContent = '🔓 ' + state.unlockedAuth.username;
+      } else {
+        lbl.textContent = '🔐 登录';
+      }
+    }
+
+    function authB64ToBuf(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    async function decryptAccountPayload(account, password) {
+      const salt = new Uint8Array(authB64ToBuf(account.salt));
+      const iv = new Uint8Array(authB64ToBuf(account.iv));
+      const cipherBuf = authB64ToBuf(account.ciphertext);
+      const baseKey = await crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(password),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+      const aesKey = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: AUTH_PBKDF2_ITERATIONS, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipherBuf);
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    function openAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      const body = document.getElementById('auth-modal-body');
+      if (!modal || !body) return;
+
+      if (state.unlockedAuth) {
+        const hCount = state.unlockedAuth.secrets && state.unlockedAuth.secrets.hotels
+          ? Object.values(state.unlockedAuth.secrets.hotels).filter(x => x && String(x.value || '').trim()).length : 0;
+        const tCount = state.unlockedAuth.secrets && state.unlockedAuth.secrets.tickets
+          ? Object.values(state.unlockedAuth.secrets.tickets).filter(x => x && String(x.value || '').trim()).length : 0;
+        body.innerHTML = `
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900 space-y-1">
+            <div class="font-bold">✅ 当前已解锁账号：${escapeHtml(state.unlockedAuth.username)}</div>
+            <div>已加载 ${hCount} 项酒店编号、${tCount} 项票务预约号（持久化保存在本地浏览器）。</div>
+          </div>
+          <button type="button" onclick="logoutAuth()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">
+            🚪 退出登录（重新隐藏编号）
+          </button>
+        `;
+      } else {
+        const emptyHint = ENCRYPTED_ACCOUNTS.length === 0
+          ? `<div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-900 leading-relaxed">
+               ⚠️ 当前尚未嵌入加密账号密文。请先使用「旅行账号加密生成器」生成密文 JSON 并发给助手嵌入，之后即可在此输入用户名与密码解锁。
+             </div>`
+          : `<p class="text-[11px] text-slate-600 leading-relaxed bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+               🔒 本地 Web Crypto AES-GCM 解密，密码不会上传。解锁后将在当前浏览器持久化保存，直到您退出登录。
+             </p>`;
+        body.innerHTML = `
+          ${emptyHint}
+          <div class="space-y-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="input-auth-user">用户名</label>
+              <input id="input-auth-user" type="text" value="" placeholder="输入用户名" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="input-auth-pass">解锁密码</label>
+              <div class="flex gap-1.5">
+                <input id="input-auth-pass" type="password" placeholder="输入密码" class="flex-1 text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" />
+                <button type="button" onclick="toggleAuthPassVis()" id="btn-toggle-auth-pass" class="text-xs px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">显示</button>
+              </div>
+            </div>
+          </div>
+          <div id="auth-error-msg" class="hidden text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-2"></div>
+          <button type="button" onclick="submitAuthLogin()" class="w-full py-2.5 rounded-xl bg-[#1b365d] hover:opacity-95 text-white text-xs font-semibold transition">
+            🔓 登录解锁
+          </button>
+        `;
+      }
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function toggleAuthPassVis() {
+      const inp = document.getElementById('input-auth-pass');
+      const btn = document.getElementById('btn-toggle-auth-pass');
+      if (!inp || !btn) return;
+      const isPwd = inp.type === 'password';
+      inp.type = isPwd ? 'text' : 'password';
+      btn.textContent = isPwd ? '隐藏' : '显示';
+    }
+
+    async function submitAuthLogin() {
+      const errEl = document.getElementById('auth-error-msg');
+      const showErr = msg => {
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.remove('hidden');
+        }
+      };
+
+      if (ENCRYPTED_ACCOUNTS.length === 0) {
+        showErr('尚未嵌入加密账号密文，请先使用「旅行账号加密生成器」生成密文并发给助手嵌入。');
+        return;
+      }
+
+      const username = (document.getElementById('input-auth-user')?.value || '').trim();
+      const password = document.getElementById('input-auth-pass')?.value || '';
+      if (!username || !password) {
+        showErr('请输入用户名和密码。');
+        return;
+      }
+
+      const acc = ENCRYPTED_ACCOUNTS.find(a => a.username === username);
+      if (!acc) {
+        showErr('未找到该用户名。');
+        return;
+      }
+
+      try {
+        const secrets = await decryptAccountPayload(acc, password);
+        state.unlockedAuth = { username: acc.username, secrets };
+        try { localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(state.unlockedAuth)); } catch (e) {}
+        updateAuthHeaderBtn();
+        closeAuthModal();
+        render();
+        showToast('🔓 已解锁预约号与会员号！');
+      } catch (e) {
+        showErr('密码错误或密文校验失败，请重试。');
+      }
+    }
+
+    function logoutAuth() {
+      state.unlockedAuth = null;
+      try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (e) {}
+      updateAuthHeaderBtn();
+      closeAuthModal();
+      render();
+      showToast('已退出登录，敏感编号已重新隐藏');
+    }
+
+    // Initial Render
+    updateAuthHeaderBtn();
+    render();
+  </script>
+</body>
+</html>
