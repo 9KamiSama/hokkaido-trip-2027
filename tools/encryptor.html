@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>旅行账号加密生成器 · 2027冬日本行</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-sky-500/30">
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full text-sm font-medium shadow-xl border backdrop-blur-md transition-all"></div>
+
+  <header class="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-lg shadow-lg shadow-sky-500/20">🔐</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">旅行账号加密生成器</h1>
+          <p class="text-xs text-slate-400">仅加密敏感预约号与会员号 · PBKDF2 (SHA-256) + AES-GCM 256-bit</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        密码永不离开浏览器
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+    <!-- Security Banner -->
+    <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+      <div class="flex items-start gap-2.5">
+        <span class="text-base leading-none mt-0.5">🛡️</span>
+        <div>
+          本工具完全在本地浏览器运行，不发送任何网络请求。行程本身保持公开可浏览，仅对酒店 LoginID、会员号与票务预约号进行加密。生成的密文仅含 <code class="mono text-sky-300">username</code>、<code class="mono text-sky-300">salt</code>、<code class="mono text-sky-300">iv</code> 与 <code class="mono text-sky-300">ciphertext</code>，可放心发给助手嵌入主应用。
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 1: Account & Secrets JSON -->
+    <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-4 shadow-xl">
+      <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+        <span class="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold flex items-center justify-center">1</span>
+        账号与敏感编号设置
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="inputUsername" class="block text-xs font-medium text-slate-300 mb-1.5">用户名 (Username)</label>
+          <input id="inputUsername" type="text" autocomplete="off" value="admin" placeholder="例如 admin"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="inputPassword" class="text-xs font-medium text-slate-300">解锁密码 (仅本地加密)</label>
+            <span id="pwdStrength" class="text-[11px] text-slate-400">建议 ≥ 6 位</span>
+          </div>
+          <div class="relative">
+            <input id="inputPassword" type="password" autocomplete="new-password" placeholder="输入解锁密码..."
+              class="w-full pl-3.5 pr-16 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500" />
+            <button type="button" id="togglePwdBtn"
+              class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg text-xs text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition">
+              显示
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="inputPayloadJson" class="text-xs font-medium text-slate-300">待加密敏感编号 JSON (酒店 / 票务预约号)</label>
+          <div class="flex items-center gap-2">
+            <span id="jsonStatus" class="text-[11px] text-emerald-400">JSON 有效</span>
+            <button type="button" id="fillSecretsBtn"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-medium transition">
+              📥 填入敏感编号 JSON
+            </button>
+          </div>
+        </div>
+        <textarea id="inputPayloadJson" rows="13" spellcheck="false" placeholder="粘贴或编辑敏感编号 JSON..."
+          class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs mono text-sky-200 leading-relaxed focus:outline-none focus:border-sky-500"></textarea>
+        <p class="text-[11px] text-slate-400">
+          已预留后续待开售票务（JR特急折扣、SUNRISE巴士、独木舟、SL冬季湿原号等）的空位，日后出票后可随时补充再重新加密。
+        </p>
+      </div>
+
+      <button type="button" id="encryptBtn"
+        class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-sky-500/25 transition active:scale-[0.99] flex items-center justify-center gap-2">
+        🔐 本地加密生成密文
+      </button>
+    </section>
+
+    <!-- Step 2: Output Ciphertext -->
+    <section id="outputSection" class="hidden rounded-2xl bg-slate-900 border border-emerald-500/40 p-4 sm:p-5 space-y-3 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm sm:text-base font-bold text-emerald-300 flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center">2</span>
+          加密成功 · 密文 JSON
+        </h2>
+        <div class="flex items-center gap-2">
+          <span id="cipherMeta" class="text-xs text-slate-400"></span>
+          <button type="button" id="copyBtn"
+            class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition flex items-center gap-1.5">
+            📋 一键复制密文
+          </button>
+        </div>
+      </div>
+      <p class="text-xs text-slate-400">
+        请将下方完整 JSON 密文复制并发送给助手（切勿附带密码），即可嵌入主行程应用。
+      </p>
+      <textarea id="outputJson" rows="5" readonly
+        class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs mono text-emerald-200 leading-relaxed focus:outline-none"></textarea>
+    </section>
+
+    <!-- Step 3: Local Decrypt Test -->
+    <section class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 space-y-4 shadow-xl">
+      <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+        <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-300 text-xs font-bold flex items-center justify-center">3</span>
+        🧪 本地测试解密
+      </h2>
+      <p class="text-xs text-slate-400">
+        生成密文后会自动填入下方测试框；您也可以粘贴任意 <code class="mono text-slate-300">{ username, salt, iv, ciphertext }</code> JSON，输入密码验证能否正确还原敏感编号。
+      </p>
+
+      <div>
+        <label for="testCipherInput" class="block text-xs font-medium text-slate-300 mb-1.5">待测试密文 JSON</label>
+        <textarea id="testCipherInput" rows="4" spellcheck="false" placeholder='{"username":"...","salt":"...","iv":"...","ciphertext":"..."}'
+          class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs mono text-slate-200 focus:outline-none focus:border-purple-500"></textarea>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input id="testPasswordInput" type="password" autocomplete="off" placeholder="输入测试密码..."
+          class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-purple-500" />
+        <button type="button" id="decryptTestBtn"
+          class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm transition whitespace-nowrap">
+          🧪 验证解密
+        </button>
+      </div>
+
+      <div id="decryptResult" class="hidden rounded-xl p-3.5 text-xs leading-relaxed border space-y-2"></div>
+    </section>
+  </main>
+
+  <script>
+    const PBKDF2_ITERATIONS = 120000;
+
+    const DEFAULT_SECRETS = {
+      hotels: {
+        "h-noboribetsu": {
+          label: "第一滝本馆 · LoginID",
+          value: "请输入第一滝本馆 LoginID"
+        },
+        "h-kushiro": {
+          label: "钏路王子酒店 · 会员号",
+          value: "请输入钏路王子酒店会员号"
+        }
+      },
+      tickets: {
+        "t-kushiro-shiretoko": {
+          label: "钏路知床号 · 预约号码",
+          value: "请输入钏路知床号预约号码"
+        },
+        "t-icewalk": {
+          label: "知床流冰漫步 · 预约番号",
+          value: "请输入知床流冰漫步预约番号"
+        },
+        "t-jr-toya": {
+          label: "函馆→洞爷 JR特急折扣 · 预约号",
+          value: ""
+        },
+        "t-jr-noboribetsu": {
+          label: "札幌→登别 JR特急折扣 · 预约号",
+          value: ""
+        },
+        "t-jr-asahikawa": {
+          label: "札幌→旭川 JR特急折扣 · 预约号",
+          value: ""
+        },
+        "t-sunrise-bus": {
+          label: "SUNRISE 旭川钏路号 · 预约号",
+          value: ""
+        },
+        "t-aurora": {
+          label: "网走破冰船极光号 · 预约号",
+          value: ""
+        },
+        "t-canoe": {
+          label: "钏路湿原冬季独木舟 · 预约号",
+          value: ""
+        },
+        "t-sl": {
+          label: "SL冬季湿原号 · 预约号",
+          value: ""
+        }
+      }
+    };
+
+    let toastTimer = null;
+    const el = id => document.getElementById(id);
+
+    function showToast(msg, type = 'info') {
+      const t = el('toast');
+      t.textContent = msg;
+      t.className = 'fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium shadow-xl border backdrop-blur-md transition-all ' + (
+        type === 'error'
+          ? 'bg-rose-950/90 text-rose-200 border-rose-500/50'
+          : 'bg-emerald-950/90 text-emerald-200 border-emerald-500/50'
+      );
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function bufToB64(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    function b64ToBuf(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    async function deriveAesKey(password, saltBytes) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey(
+        'raw',
+        enc.encode(password),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+      return crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt: saltBytes,
+          iterations: PBKDF2_ITERATIONS,
+          hash: 'SHA-256'
+        },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    function fillSecretsJson(silent = false) {
+      el('inputPayloadJson').value = JSON.stringify(DEFAULT_SECRETS, null, 2);
+      validateJsonEditor();
+      if (!silent) {
+        showToast('已填入当前敏感编号 JSON');
+      }
+    }
+
+    function countActiveSecrets(obj) {
+      if (!obj || typeof obj !== 'object') return { hotels: 0, tickets: 0 };
+      const h = obj.hotels ? Object.values(obj.hotels).filter(x => x && String(x.value || '').trim() !== '').length : 0;
+      const t = obj.tickets ? Object.values(obj.tickets).filter(x => x && String(x.value || '').trim() !== '').length : 0;
+      return { hotels: h, tickets: t };
+    }
+
+    function validateJsonEditor() {
+      const status = el('jsonStatus');
+      const raw = el('inputPayloadJson').value.trim();
+      if (!raw) {
+        status.textContent = '请输入 JSON 数据';
+        status.className = 'text-[11px] text-amber-400';
+        return null;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.hotels || parsed.tickets)) {
+          const c = countActiveSecrets(parsed);
+          status.textContent = `JSON 有效 (已填 ${c.hotels} 酒店 / ${c.tickets} 票务编号)`;
+        } else {
+          status.textContent = 'JSON 格式有效';
+        }
+        status.className = 'text-[11px] text-emerald-400';
+        return parsed;
+      } catch (e) {
+        status.textContent = 'JSON 语法有误: ' + e.message;
+        status.className = 'text-[11px] text-rose-400';
+        return null;
+      }
+    }
+
+    function updatePasswordStrength() {
+      const val = el('inputPassword').value;
+      const hint = el('pwdStrength');
+      if (!val) {
+        hint.textContent = '建议 ≥ 6 位';
+        hint.className = 'text-[11px] text-slate-400';
+      } else if (val.length < 6) {
+        hint.textContent = '密码偏短（建议 ≥ 8 位）';
+        hint.className = 'text-[11px] text-amber-400';
+      } else if (val.length >= 10 && /[A-Za-z]/.test(val) && /\d/.test(val)) {
+        hint.textContent = '密码强度：高';
+        hint.className = 'text-[11px] text-emerald-400';
+      } else {
+        hint.textContent = '密码强度：中';
+        hint.className = 'text-[11px] text-sky-400';
+      }
+    }
+
+    async function handleEncrypt() {
+      const username = el('inputUsername').value.trim();
+      const password = el('inputPassword').value;
+
+      if (!username) {
+        showToast('请填写用户名', 'error');
+        el('inputUsername').focus();
+        return;
+      }
+      if (!password || password.length < 4) {
+        showToast('请输入至少 4 位密码', 'error');
+        el('inputPassword').focus();
+        return;
+      }
+
+      const payload = validateJsonEditor();
+      if (payload === null) {
+        showToast('待加密 JSON 格式无效，请检查', 'error');
+        el('inputPayloadJson').focus();
+        return;
+      }
+
+      try {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveAesKey(password, salt);
+        const encoded = new TextEncoder().encode(JSON.stringify(payload));
+        const cipherBuf = await crypto.subtle.encrypt(
+          { name: 'AES-GCM', iv },
+          key,
+          encoded
+        );
+
+        const resultObj = {
+          username,
+          salt: bufToB64(salt),
+          iv: bufToB64(iv),
+          ciphertext: bufToB64(cipherBuf)
+        };
+
+        const outStr = JSON.stringify(resultObj, null, 2);
+        el('outputJson').value = outStr;
+        el('testCipherInput').value = outStr;
+        el('cipherMeta').textContent = `大小 ${outStr.length} 字符`;
+        el('outputSection').classList.remove('hidden');
+        el('outputSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast('本地 AES-GCM 加密完成！');
+      } catch (err) {
+        showToast('加密失败：' + err.message, 'error');
+      }
+    }
+
+    async function handleCopy() {
+      const text = el('outputJson').value;
+      if (!text) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          throw new Error('fallback');
+        }
+        showToast('已复制密文 JSON 到剪贴板');
+      } catch (_) {
+        const ta = el('outputJson');
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        document.execCommand('copy');
+        showToast('已复制密文 JSON 到剪贴板');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function handleDecryptTest() {
+      const raw = el('testCipherInput').value.trim();
+      const password = el('testPasswordInput').value;
+      const box = el('decryptResult');
+
+      if (!raw) {
+        showToast('请先粘贴或生成密文 JSON', 'error');
+        return;
+      }
+      if (!password) {
+        showToast('请输入测试密码', 'error');
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        box.className = 'rounded-xl p-3.5 text-xs leading-relaxed border bg-rose-950/50 border-rose-500/40 text-rose-200';
+        box.textContent = '❌ 密文 JSON 格式错误：' + e.message;
+        box.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const salt = new Uint8Array(b64ToBuf(parsed.salt));
+        const iv = new Uint8Array(b64ToBuf(parsed.iv));
+        const cipherBuf = b64ToBuf(parsed.ciphertext);
+        const key = await deriveAesKey(password, salt);
+        const plainBuf = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv },
+          key,
+          cipherBuf
+        );
+        const decoded = JSON.parse(new TextDecoder().decode(plainBuf));
+        const c = countActiveSecrets(decoded);
+
+        const itemsList = [];
+        if (decoded.hotels) {
+          Object.values(decoded.hotels).forEach(x => {
+            if (x && String(x.value || '').trim()) {
+              itemsList.push(`<li><span class="text-slate-400">${escapeHtml(x.label || '')}：</span><span class="mono font-semibold text-emerald-200">${escapeHtml(x.value)}</span></li>`);
+            }
+          });
+        }
+        if (decoded.tickets) {
+          Object.values(decoded.tickets).forEach(x => {
+            if (x && String(x.value || '').trim()) {
+              itemsList.push(`<li><span class="text-slate-400">${escapeHtml(x.label || '')}：</span><span class="mono font-semibold text-emerald-200">${escapeHtml(x.value)}</span></li>`);
+            }
+          });
+        }
+
+        box.className = 'rounded-xl p-3.5 text-xs leading-relaxed border bg-emerald-950/50 border-emerald-500/40 text-emerald-100 space-y-2';
+        box.innerHTML = `
+          <div class="font-bold text-emerald-300">✅ 解密验证成功！</div>
+          <div><span class="text-slate-400">用户名：</span>${escapeHtml(parsed.username || '')} · <span class="text-slate-400">已解密编号：</span>${c.hotels} 项酒店 / ${c.tickets} 项票务</div>
+          ${itemsList.length ? `<ul class="space-y-1 pl-1 border-t border-emerald-500/20 pt-2">${itemsList.join('')}</ul>` : ''}
+        `;
+        box.classList.remove('hidden');
+      } catch (e) {
+        box.className = 'rounded-xl p-3.5 text-xs leading-relaxed border bg-rose-950/50 border-rose-500/40 text-rose-200';
+        box.textContent = '❌ 解密失败：密码错误或密文已损坏（AES-GCM 校验未通过）。';
+        box.classList.remove('hidden');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      el('fillSecretsBtn').addEventListener('click', () => fillSecretsJson(false));
+
+      el('togglePwdBtn').addEventListener('click', () => {
+        const inp = el('inputPassword');
+        const isPwd = inp.type === 'password';
+        inp.type = isPwd ? 'text' : 'password';
+        el('togglePwdBtn').textContent = isPwd ? '隐藏' : '显示';
+      });
+
+      el('inputPassword').addEventListener('input', updatePasswordStrength);
+      el('inputPayloadJson').addEventListener('input', validateJsonEditor);
+      el('encryptBtn').addEventListener('click', handleEncrypt);
+      el('copyBtn').addEventListener('click', handleCopy);
+      el('decryptTestBtn').addEventListener('click', handleDecryptTest);
+
+      fillSecretsJson(true);
+    });
+  </script>
+</body>
+</html>
