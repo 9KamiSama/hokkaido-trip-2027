@@ -1,0 +1,3846 @@
+const APP_PROFILE = (typeof window !== "undefined" && (window.__APP_PROFILE__ === "friend" || (typeof location !== "undefined" && new URLSearchParams(location.search).get("profile") === "friend"))) ? "friend" : "owner";
+const IS_FRIEND_APP = APP_PROFILE === "friend";
+
+const EMBEDDED_PRESETS = __EMBEDDED_PRESETS__;
+const ENCRYPTED_ACCOUNTS = __ENCRYPTED_ACCOUNTS__;
+
+const PRESETS_CACHE_KEY = "jp2027_presets_cache";
+const AUTH_STORAGE_KEY = "jp2027_unlocked_auth";
+const AUTH_PBKDF2_ITERATIONS = 120000;
+const DEFAULT_FIREBASE_CONFIG = {
+  databaseURL: "https://hokkaido-trip-2fcb8-default-rtdb.asia-southeast1.firebasedatabase.app",
+  roomId: "hokkaido-2027",
+};
+const CLOUD_CONFIG_KEY = "jp2027_firebase_config";
+const AI_TRANSIT_CACHE_KEY = "jp2027_ai_transit";
+const AI_TIMELINES_KEY = "jp2027_ai_timelines";
+const PRIVATE_TIMELINES_KEY = IS_FRIEND_APP ? "jp2027_friend_private_timelines" : "jp2027_owner_private_timelines";
+const AI_DAILY_NOTES_KEY = IS_FRIEND_APP ? "jp2027_friend_ai_daily_notes" : "jp2027_ai_daily_notes";
+const AI_TOMORROW_NOTES_KEY = IS_FRIEND_APP ? "jp2027_friend_ai_tomorrow_notes" : "jp2027_ai_tomorrow_notes";
+const DRIFT_ICE_CACHE_KEY = "jp2027_ai_drift_ice_4d";
+const CHECKED_STORAGE_KEY = IS_FRIEND_APP ? "jp2027_friend_checked" : "jp2027_checked";
+
+const CLOUD_PATHS = {
+  privateTimelines: IS_FRIEND_APP ? "friend/timelines" : "ownerPrivateTimelines",
+  aiNotes: IS_FRIEND_APP ? "friend/aiNotes" : "aiNotes",
+  aiTomorrow: IS_FRIEND_APP ? "friend/aiTomorrow" : "aiTomorrow",
+  checkedItems: IS_FRIEND_APP ? "friend/checkedItems" : "checkedItems",
+};
+
+let activePresets = EMBEDDED_PRESETS;
+let CITIES = {};
+let HOTELS = [];
+let TICKETS = [];
+let DAYS = [];
+let CORRIDORS = [];
+let TRIP_START = IS_FRIEND_APP ? "2027-02-10" : "2027-02-07";
+let TRIP_END = IS_FRIEND_APP ? "2027-02-25" : "2027-02-28";
+
+function isValidPresetBundle(p) {
+  return !!(
+    p &&
+    typeof p === "object" &&
+    p.cities &&
+    typeof p.cities === "object" &&
+    Array.isArray(p.hotels) &&
+    p.hotels.length > 0 &&
+    Array.isArray(p.tickets) &&
+    p.tickets.length > 0 &&
+    Array.isArray(p.days) &&
+    p.days.length > 0 &&
+    Array.isArray(p.corridors) &&
+    p.corridors.length > 0
+  );
+}
+
+function stripLoginHintForFriend(text) {
+  return String(text || "").replace(/（[^（）]*登录后[^（）]*）/g, "").replace(/\([^()]*登录后[^()]*\)/g, "");
+}
+
+function resolvePresetsForProfile(rawPresets, profile) {
+  const isFriend = profile === "friend";
+  const matchProfile = (arr) => !Array.isArray(arr) || arr.includes(profile);
+
+  CITIES = rawPresets.cities || {};
+
+  HOTELS = (rawPresets.hotels || [])
+    .filter((h) => matchProfile(h.profiles))
+    .map((h) => {
+      const copy = Object.assign({}, h);
+      if (isFriend) {
+        copy.note = copy.friendNote || copy.note || "";
+        delete copy.warningNote;
+        copy.cancelDeadline = null;
+        copy.cancelDeadlineTime = null;
+        copy.hasSecret = false;
+      }
+      return copy;
+    });
+
+  TICKETS = (rawPresets.tickets || [])
+    .filter((t) => matchProfile(t.profiles))
+    .map((t) => {
+      const copy = Object.assign({}, t);
+      if (isFriend) {
+        copy.note = copy.friendNote || copy.note || "";
+        copy.cancelDeadline = null;
+        copy.hasSecret = false;
+      }
+      return copy;
+    });
+
+  CORRIDORS = (rawPresets.corridors || [])
+    .filter((c) => matchProfile(c.profiles))
+    .map((c) => Object.assign({}, c));
+
+  DAYS = (rawPresets.days || [])
+    .filter((d) => matchProfile(d.profiles))
+    .map((d) => {
+      const copy = Object.assign({}, d);
+      if (isFriend && d.isBridgeDay && d.friendMeta) {
+        Object.assign(copy, d.friendMeta);
+      } else if (isFriend && d.friendNotes) {
+        copy.notes = d.friendNotes;
+      }
+      const rawTl = Array.isArray(d.timeline) ? d.timeline : [];
+      copy.timeline = rawTl
+        .filter((item) => !item.scope || item.scope === "shared" || item.scope === profile)
+        .map((item) => {
+          const it = Object.assign({}, item);
+          if (isFriend && it.detail) {
+            it.detail = stripLoginHintForFriend(it.detail);
+          }
+          return it;
+        });
+      return copy;
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  if (DAYS.length > 0) {
+    TRIP_START = DAYS[0].date;
+    TRIP_END = DAYS[DAYS.length - 1].date;
+  }
+}
+
+try {
+  const cachedPresetsRaw = localStorage.getItem(PRESETS_CACHE_KEY);
+  if (cachedPresetsRaw) {
+    const parsedPresets = JSON.parse(cachedPresetsRaw);
+    if (
+      isValidPresetBundle(parsedPresets) &&
+      Number(parsedPresets.updatedAt || 0) > Number(EMBEDDED_PRESETS.updatedAt || 0)
+    ) {
+      activePresets = parsedPresets;
+    }
+  }
+} catch (e) {}
+
+resolvePresetsForProfile(activePresets, APP_PROFILE);
+
+function getDefaultDate() {
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  return todayStr >= TRIP_START && todayStr <= TRIP_END ? todayStr : TRIP_START;
+}
+
+let state = {
+  activeTab: "itinerary",
+  selectedDate: getDefaultDate(),
+  bookingFilter: "all",
+  checkedItems: {},
+  weatherCache: {},
+  transitWeather: {},
+  transitUpdatedAt: null,
+  selectedDeadlineCheck: null,
+  geminiApiKey: "",
+  geminiModel: "gemini-3.5-flash-lite",
+  aiDeadlineCache: {},
+  aiDeadlineLoading: false,
+  aiTransitAdvice: null,
+  aiTransitLoading: false,
+  pendingAiAction: null,
+  replanSpotStates: {},
+  replanLoading: false,
+  replanResult: null,
+  replanPreview: null,
+  replanFollowupOpen: false,
+  aiTimelines: {},
+  privateTimelines: {},
+  unlockedAuth: null,
+  driftIceWeather: null,
+  driftIceLoading: false,
+  aiDriftIce: null,
+  aiDriftIceLoading: false,
+  aiDailyNotes: {},
+  aiDailyNotesLoading: {},
+  aiTomorrowNotes: {},
+  aiTomorrowNotesLoading: {},
+  mealModalCtx: null,
+  mealSelectedTags: [],
+  mealView: "form",
+  mealLoading: false,
+  mealResults: null,
+  mealSelectedIdx: -1,
+  mealError: null,
+  mealUsedSearch: true,
+};
+
+let cloudConfig = {
+  databaseURL: DEFAULT_FIREBASE_CONFIG.databaseURL,
+  roomId: DEFAULT_FIREBASE_CONFIG.roomId,
+};
+let cloudStatus = {
+  state: "unconfigured",
+  lastSyncedAt: null,
+  message: "未配置云端数据库（当前仅保存在本地浏览器）",
+};
+
+try {
+  const savedCloud = localStorage.getItem(CLOUD_CONFIG_KEY);
+  if (savedCloud) {
+    const pc = JSON.parse(savedCloud);
+    if (pc && typeof pc === "object") {
+      const savedUrl = (pc.databaseURL || "").trim().replace(/\/+$/, "");
+      if (savedUrl) cloudConfig.databaseURL = savedUrl;
+      cloudConfig.roomId = (pc.roomId || DEFAULT_FIREBASE_CONFIG.roomId).trim() || "hokkaido-2027";
+    }
+  }
+  const savedTransitAi = localStorage.getItem(AI_TRANSIT_CACHE_KEY);
+  if (savedTransitAi) {
+    const pt = JSON.parse(savedTransitAi);
+    if (pt && typeof pt === "object" && !pt.error) state.aiTransitAdvice = pt;
+  }
+} catch (e) {}
+
+function getCloudBaseUrl() {
+  const url = (cloudConfig.databaseURL || "").trim().replace(/\/+$/, "");
+  const room = (cloudConfig.roomId || "hokkaido-2027").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+  return url && room ? `${url}/trips/${encodeURIComponent(room)}` : null;
+}
+
+function updateCloudIndicator() {
+  const dot = document.getElementById("cloud-sync-dot");
+  if (dot) {
+    if (!getCloudBaseUrl()) {
+      dot.className = "w-1.5 h-1.5 rounded-full bg-slate-400";
+    } else if (cloudStatus.state === "synced") {
+      dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+    } else if (cloudStatus.state === "syncing") {
+      dot.className = "w-1.5 h-1.5 rounded-full bg-sky-300 animate-pulse";
+    } else {
+      dot.className = "w-1.5 h-1.5 rounded-full bg-amber-400";
+    }
+  }
+  const bar = document.getElementById("cloud-sync-status-bar");
+  if (bar) {
+    const icon = !getCloudBaseUrl()
+      ? "⚪"
+      : cloudStatus.state === "synced"
+      ? "🟢"
+      : cloudStatus.state === "syncing"
+      ? "🔄"
+      : "🟡";
+    const timeStr = cloudStatus.lastSyncedAt ? ` · 上次同步 ${cloudStatus.lastSyncedAt}` : "";
+    bar.textContent = `${icon} ${cloudStatus.message}${timeStr}`;
+  }
+}
+
+async function pushToCloud(subPath, data) {
+  const base = getCloudBaseUrl();
+  if (!base) return;
+  const endpoint = `${base}/${subPath}.json`;
+  cloudStatus.state = "syncing";
+  updateCloudIndicator();
+  try {
+    const method = data === null ? "DELETE" : "PUT";
+    const res = await fetch(endpoint, {
+      method,
+      headers: method === "PUT" ? { "Content-Type": "application/json" } : undefined,
+      body: method === "PUT" ? JSON.stringify(data) : undefined,
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    await fetch(`${base}/updatedAt.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Date.now()),
+    }).catch(() => {});
+    cloudStatus.state = "synced";
+    cloudStatus.lastSyncedAt = new Date().toLocaleTimeString("zh-CN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    cloudStatus.message = "已同步至云端";
+  } catch (e) {
+    cloudStatus.state = "error";
+    cloudStatus.message = `云同步失败（已存本地）：${e.message}`;
+  } finally {
+    updateCloudIndicator();
+  }
+}
+
+async function pullAllFromCloud(silent = true) {
+  const base = getCloudBaseUrl();
+  if (!base) {
+    cloudStatus.state = "unconfigured";
+    cloudStatus.message = "未配置云端数据库（当前仅保存在本地浏览器）";
+    updateCloudIndicator();
+    if (!silent) showToast("请先填写 Firebase Database URL");
+    return false;
+  }
+  cloudStatus.state = "syncing";
+  cloudStatus.message = "正在从云端拉取...";
+  updateCloudIndicator();
+  try {
+    const res = await fetch(`${base}.json`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const remote = await res.json();
+    if (remote && typeof remote === "object") {
+      let hasChanged = false;
+
+      if (
+        isValidPresetBundle(remote.presets) &&
+        Number(remote.presets.updatedAt || 0) >= Number(activePresets.updatedAt || 0)
+      ) {
+        const nextPresetsStr = JSON.stringify(remote.presets);
+        if (nextPresetsStr !== JSON.stringify(activePresets)) {
+          activePresets = remote.presets;
+          resolvePresetsForProfile(activePresets, APP_PROFILE);
+          if (!DAYS.some((d) => d.date === state.selectedDate)) {
+            state.selectedDate = getDefaultDate();
+          }
+          try {
+            localStorage.setItem(PRESETS_CACHE_KEY, nextPresetsStr);
+          } catch (e) {}
+          hasChanged = true;
+        }
+      }
+
+      if (remote.timelines && typeof remote.timelines === "object") {
+        const nextStr = JSON.stringify(remote.timelines);
+        if (nextStr !== JSON.stringify(state.aiTimelines || {})) {
+          state.aiTimelines = Object.assign({}, remote.timelines);
+          try {
+            localStorage.setItem(AI_TIMELINES_KEY, nextStr);
+          } catch (e) {}
+          hasChanged = true;
+        }
+      }
+
+      const remotePrivateTl = IS_FRIEND_APP
+        ? remote.friend && remote.friend.timelines
+        : remote.ownerPrivateTimelines;
+      if (remotePrivateTl && typeof remotePrivateTl === "object") {
+        const nextStr = JSON.stringify(remotePrivateTl);
+        if (nextStr !== JSON.stringify(state.privateTimelines || {})) {
+          state.privateTimelines = Object.assign({}, remotePrivateTl);
+          try {
+            localStorage.setItem(PRIVATE_TIMELINES_KEY, nextStr);
+          } catch (e) {}
+          hasChanged = true;
+        }
+      }
+
+      if (remote.driftIce && typeof remote.driftIce === "object") {
+        const nextStr = JSON.stringify(remote.driftIce);
+        if (nextStr !== JSON.stringify(state.aiDriftIce || null)) {
+          state.aiDriftIce = remote.driftIce;
+          try {
+            localStorage.setItem(DRIFT_ICE_CACHE_KEY, nextStr);
+          } catch (e) {}
+          hasChanged = true;
+        }
+      }
+
+      if (remote.trafficAi && typeof remote.trafficAi === "object") {
+        const nextStr = JSON.stringify(remote.trafficAi);
+        if (nextStr !== JSON.stringify(state.aiTransitAdvice || null)) {
+          state.aiTransitAdvice = remote.trafficAi;
+          try {
+            localStorage.setItem(AI_TRANSIT_CACHE_KEY, nextStr);
+          } catch (e) {}
+          hasChanged = true;
+        }
+      }
+
+      const remoteNotes = IS_FRIEND_APP
+        ? remote.friend && remote.friend.aiNotes
+        : remote.aiNotes;
+      if (remoteNotes && typeof remoteNotes === "object") {
+        const nextStr = JSON.stringify(remoteNotes);
+        if (nextStr !== JSON.stringify(state.aiDailyNotes || {})) {
+          state.aiDailyNotes = Object.assign({}, remoteNotes);
+          try {
+            localStorage.setItem(AI_DAILY_NOTES_KEY, nextStr);
+          } catch (e) {}
+          hasChanged = true;
+        }
+      }
+
+      const remoteTomorrow = IS_FRIEND_APP
+        ? remote.friend && remote.friend.aiTomorrow
+        : remote.aiTomorrow;
+      if (remoteTomorrow && typeof remoteTomorrow === "object") {
+        const nextStr = JSON.stringify(remoteTomorrow);
+        if (nextStr !== JSON.stringify(state.aiTomorrowNotes || {})) {
+          state.aiTomorrowNotes = Object.assign({}, remoteTomorrow);
+          try {
+            localStorage.setItem(AI_TOMORROW_NOTES_KEY, nextStr);
+          } catch (e) {}
+          hasChanged = true;
+        }
+      }
+
+      const remoteChecked = IS_FRIEND_APP
+        ? remote.friend && remote.friend.checkedItems
+        : remote.checkedItems;
+      if (remoteChecked && typeof remoteChecked === "object") {
+        const nextStr = JSON.stringify(remoteChecked);
+        if (nextStr !== JSON.stringify(state.checkedItems || {})) {
+          state.checkedItems = Object.assign({}, remoteChecked);
+          try {
+            localStorage.setItem(CHECKED_STORAGE_KEY, nextStr);
+          } catch (e) {}
+          hasChanged = true;
+        }
+      }
+
+      if (hasChanged) render({ preserveScroll: true, skipDateScroll: true });
+    }
+    cloudStatus.state = "synced";
+    cloudStatus.lastSyncedAt = new Date().toLocaleTimeString("zh-CN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    cloudStatus.message = remote ? "已从云端同步最新数据" : "云端为空，已连接就绪";
+    updateCloudIndicator();
+    if (!silent) showToast("☁️ 已同步云端最新数据");
+    return true;
+  } catch (e) {
+    cloudStatus.state = "error";
+    cloudStatus.message = `拉取失败（离线或权限不足）：${e.message}`;
+    updateCloudIndicator();
+    if (!silent) showToast("⚠️ 云端拉取失败：" + e.message);
+    return false;
+  }
+}
+
+async function pushAllLocalToCloud() {
+  const base = getCloudBaseUrl();
+  if (!base) return void showToast("请先填写并保存 Firebase Database URL");
+  cloudStatus.state = "syncing";
+  cloudStatus.message = "正在上传全部本地数据...";
+  updateCloudIndicator();
+  const tasks = [
+    ["timelines", state.aiTimelines || {}],
+    [CLOUD_PATHS.privateTimelines, state.privateTimelines || {}],
+    ["driftIce", state.aiDriftIce || null],
+    ["trafficAi", state.aiTransitAdvice && !state.aiTransitAdvice.error ? state.aiTransitAdvice : null],
+    [CLOUD_PATHS.aiNotes, state.aiDailyNotes || {}],
+    [CLOUD_PATHS.aiTomorrow, state.aiTomorrowNotes || {}],
+    [CLOUD_PATHS.checkedItems, state.checkedItems || {}],
+    ["updatedAt", Date.now()],
+  ];
+  try {
+    await Promise.all(
+      tasks.map(async ([sub, val]) => {
+        const res = await fetch(`${base}/${sub}.json`, {
+          method: val === null ? "DELETE" : "PUT",
+          headers: val === null ? undefined : { "Content-Type": "application/json" },
+          body: val === null ? undefined : JSON.stringify(val),
+        });
+        if (!res.ok) throw new Error(`${sub}: HTTP ${res.status}`);
+      })
+    );
+    cloudStatus.state = "synced";
+    cloudStatus.lastSyncedAt = new Date().toLocaleTimeString("zh-CN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    cloudStatus.message = "已强制上传全部本地修改";
+    showToast("⬆️ 已上传本地数据到云端");
+  } catch (e) {
+    cloudStatus.state = "error";
+    cloudStatus.message = `上传失败：${e.message}`;
+    showToast("⚠️ 上传失败：" + e.message);
+  } finally {
+    updateCloudIndicator();
+  }
+}
+
+function openCloudSyncModal() {
+  const modal = document.getElementById("cloud-sync-modal");
+  if (!modal) return;
+  const urlInp = document.getElementById("input-fb-url");
+  const roomInp = document.getElementById("input-fb-room");
+  if (urlInp) urlInp.value = cloudConfig.databaseURL || "";
+  if (roomInp) roomInp.value = cloudConfig.roomId || "hokkaido-2027";
+  updateCloudIndicator();
+  modal.classList.remove("hidden");
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeCloudSyncModal() {
+  const modal = document.getElementById("cloud-sync-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+async function saveAndTestCloudSync() {
+  const url = (document.getElementById("input-fb-url")?.value || "").trim().replace(/\/+$/, "");
+  const room = (document.getElementById("input-fb-room")?.value || "").trim() || "hokkaido-2027";
+  if (!url || !url.startsWith("https://")) {
+    return void showToast("请输入有效的 https:// Firebase Database URL");
+  }
+  cloudConfig = { databaseURL: url, roomId: room };
+  try {
+    localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
+  } catch (e) {}
+  if (await pullAllFromCloud(false)) closeCloudSyncModal();
+}
+
+function disconnectCloudSync() {
+  cloudConfig = { databaseURL: "", roomId: "hokkaido-2027" };
+  try {
+    localStorage.removeItem(CLOUD_CONFIG_KEY);
+  } catch (e) {}
+  cloudStatus = {
+    state: "unconfigured",
+    lastSyncedAt: null,
+    message: "已断开云端连接（当前仅保存在本地浏览器）",
+  };
+  const urlInp = document.getElementById("input-fb-url");
+  if (urlInp) urlInp.value = "";
+  updateCloudIndicator();
+  showToast("已断开云端连接");
+}
+
+try {
+  const savedTl = localStorage.getItem(AI_TIMELINES_KEY);
+  if (savedTl) {
+    const p = JSON.parse(savedTl);
+    if (p && typeof p === "object") state.aiTimelines = p;
+  }
+  const savedPrivTl = localStorage.getItem(PRIVATE_TIMELINES_KEY);
+  if (savedPrivTl) {
+    const p = JSON.parse(savedPrivTl);
+    if (p && typeof p === "object") state.privateTimelines = p;
+  }
+  const savedDaily = localStorage.getItem(AI_DAILY_NOTES_KEY);
+  if (savedDaily) {
+    const p = JSON.parse(savedDaily);
+    if (p && typeof p === "object") state.aiDailyNotes = p;
+  }
+  const savedTmr = localStorage.getItem(AI_TOMORROW_NOTES_KEY);
+  if (savedTmr) {
+    const p = JSON.parse(savedTmr);
+    if (p && typeof p === "object") state.aiTomorrowNotes = p;
+  }
+  const savedIce = localStorage.getItem(DRIFT_ICE_CACHE_KEY);
+  if (savedIce) {
+    const parsedIce = JSON.parse(savedIce);
+    if (parsedIce && typeof parsedIce === "object") state.aiDriftIce = parsedIce;
+  }
+  if (!IS_FRIEND_APP) {
+    const savedAuth = localStorage.getItem(AUTH_STORAGE_KEY);
+    if (savedAuth) {
+      const parsedAuth = JSON.parse(savedAuth);
+      if (parsedAuth && parsedAuth.username && parsedAuth.secrets) {
+        state.unlockedAuth = parsedAuth;
+      }
+    }
+  }
+  const savedChecked = localStorage.getItem(CHECKED_STORAGE_KEY);
+  if (savedChecked) state.checkedItems = JSON.parse(savedChecked);
+  const savedKey = localStorage.getItem("jp2027_gemini_key");
+  if (savedKey) state.geminiApiKey = savedKey;
+  const VALID_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-pro-preview"];
+  const savedModel = localStorage.getItem("jp2027_gemini_model");
+  if (savedModel && VALID_MODELS.includes(savedModel)) {
+    state.geminiModel = savedModel;
+  } else if (savedModel) {
+    state.geminiModel = "gemini-3.5-flash-lite";
+    localStorage.setItem("jp2027_gemini_model", "gemini-3.5-flash-lite");
+  }
+} catch (e) {}
+
+function inferItemScope(dayObj, item) {
+  if (!dayObj || !dayObj.friend) return APP_PROFILE;
+  if (!dayObj.isBridgeDay) return "shared";
+  if (item && (item.scope === "shared" || item.scope === "owner" || item.scope === "friend")) {
+    return item.scope;
+  }
+  const cutoff = dayObj.sharedCutoffTime || "12:00";
+  const hhmm = extractTimeHHMM(item && item.time, "12:00");
+  if (dayObj.date === "2027-02-11") {
+    return hhmm >= cutoff ? "shared" : APP_PROFILE;
+  }
+  if (dayObj.date === "2027-02-24") {
+    return hhmm < cutoff ? "shared" : APP_PROFILE;
+  }
+  return "shared";
+}
+
+function getEffectiveTimelineInfo(dateStr) {
+  const dayObj = DAYS.find((d) => d.date === dateStr);
+  if (!dayObj) return { timeline: [], isCustomized: false, summary: "", updatedAt: "" };
+  const presetTl = Array.isArray(dayObj.timeline) ? dayObj.timeline : [];
+
+  if (dayObj.friend && !dayObj.isBridgeDay) {
+    const sharedOv = state.aiTimelines[dateStr];
+    if (sharedOv && Array.isArray(sharedOv.timeline)) {
+      return {
+        timeline: sharedOv.timeline,
+        isCustomized: true,
+        summary: sharedOv.summary || "",
+        updatedAt: sharedOv.updatedAt || "",
+      };
+    }
+    return { timeline: presetTl, isCustomized: false, summary: "", updatedAt: "" };
+  }
+
+  if (!dayObj.friend) {
+    const privOv = state.privateTimelines[dateStr] || (!IS_FRIEND_APP ? state.aiTimelines[dateStr] : null);
+    if (privOv && Array.isArray(privOv.timeline)) {
+      return {
+        timeline: privOv.timeline,
+        isCustomized: true,
+        summary: privOv.summary || "",
+        updatedAt: privOv.updatedAt || "",
+      };
+    }
+    return { timeline: presetTl, isCustomized: false, summary: "", updatedAt: "" };
+  }
+
+  // Bridge day (02/11 or 02/24): compose personal segment + shared segment
+  const presetShared = presetTl.filter((it) => inferItemScope(dayObj, it) === "shared");
+  const presetPrivate = presetTl.filter((it) => inferItemScope(dayObj, it) === APP_PROFILE);
+  const sharedOv = state.aiTimelines[dateStr];
+  const privOv = state.privateTimelines[dateStr];
+  const sharedList = sharedOv && Array.isArray(sharedOv.timeline) ? sharedOv.timeline : presetShared;
+  const privateList = privOv && Array.isArray(privOv.timeline) ? privOv.timeline : presetPrivate;
+  const combined = dayObj.date === "2027-02-11" ? [...privateList, ...sharedList] : [...sharedList, ...privateList];
+  const summaries = [privOv && privOv.summary, sharedOv && sharedOv.summary].filter(Boolean);
+  return {
+    timeline: combined,
+    isCustomized: Boolean(sharedOv || privOv),
+    summary: summaries.join("；"),
+    updatedAt: (privOv && privOv.updatedAt) || (sharedOv && sharedOv.updatedAt) || "",
+  };
+}
+
+function saveTimelineOverride(dateStr, newTimeline, summary, updatedAt, opts = {}) {
+  const dayObj = DAYS.find((d) => d.date === dateStr);
+  if (!dayObj) return;
+  const timeStamp = updatedAt || new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+
+  if (dayObj.friend && !dayObj.isBridgeDay) {
+    const tagged = newTimeline.map((it) => Object.assign({}, it, { scope: "shared" }));
+    state.aiTimelines[dateStr] = { summary, timeline: tagged, updatedAt: timeStamp };
+    try {
+      localStorage.setItem(AI_TIMELINES_KEY, JSON.stringify(state.aiTimelines));
+    } catch (e) {}
+    pushToCloud(`timelines/${dateStr}`, state.aiTimelines[dateStr]);
+    return;
+  }
+
+  if (!dayObj.friend) {
+    const tagged = newTimeline.map((it) => Object.assign({}, it, { scope: APP_PROFILE }));
+    state.privateTimelines[dateStr] = { summary, timeline: tagged, updatedAt: timeStamp };
+    try {
+      localStorage.setItem(PRIVATE_TIMELINES_KEY, JSON.stringify(state.privateTimelines));
+    } catch (e) {}
+    pushToCloud(`${CLOUD_PATHS.privateTimelines}/${dateStr}`, state.privateTimelines[dateStr]);
+    return;
+  }
+
+  // Bridge day: split by scope so ONLY shared segment syncs to timelines/{date}
+  const presetTl = Array.isArray(dayObj.timeline) ? dayObj.timeline : [];
+  const curShared =
+    (state.aiTimelines[dateStr] && state.aiTimelines[dateStr].timeline) ||
+    presetTl.filter((it) => inferItemScope(dayObj, it) === "shared");
+  const curPrivate =
+    (state.privateTimelines[dateStr] && state.privateTimelines[dateStr].timeline) ||
+    presetTl.filter((it) => inferItemScope(dayObj, it) === APP_PROFILE);
+
+  const nextShared = [];
+  const nextPrivate = [];
+  newTimeline.forEach((it) => {
+    const sc = inferItemScope(dayObj, it);
+    const copy = Object.assign({}, it, { scope: sc });
+    if (sc === "shared") nextShared.push(copy);
+    else nextPrivate.push(copy);
+  });
+
+  if (nextShared.length > 0 && (opts.forceShared || JSON.stringify(nextShared) !== JSON.stringify(curShared))) {
+    state.aiTimelines[dateStr] = { summary, timeline: nextShared, updatedAt: timeStamp };
+    try {
+      localStorage.setItem(AI_TIMELINES_KEY, JSON.stringify(state.aiTimelines));
+    } catch (e) {}
+    pushToCloud(`timelines/${dateStr}`, state.aiTimelines[dateStr]);
+  }
+  if (nextPrivate.length > 0 && (opts.forcePrivate || JSON.stringify(nextPrivate) !== JSON.stringify(curPrivate))) {
+    state.privateTimelines[dateStr] = { summary, timeline: nextPrivate, updatedAt: timeStamp };
+    try {
+      localStorage.setItem(PRIVATE_TIMELINES_KEY, JSON.stringify(state.privateTimelines));
+    } catch (e) {}
+    pushToCloud(`${CLOUD_PATHS.privateTimelines}/${dateStr}`, state.privateTimelines[dateStr]);
+  }
+}
+
+function saveChecked() {
+  try {
+    localStorage.setItem(CHECKED_STORAGE_KEY, JSON.stringify(state.checkedItems));
+  } catch (e) {}
+  pushToCloud(CLOUD_PATHS.checkedItems, state.checkedItems);
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard
+      .writeText(text)
+      .then(() => showToast(`已复制: ${text}`))
+      .catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast(`已复制: ${text}`);
+  } catch (e) {
+    showToast("复制失败，请手动长按");
+  }
+  document.body.removeChild(ta);
+}
+
+function weatherCodeToText(code) {
+  return code === 0
+    ? { text: "晴朗", icon: "☀️" }
+    : code <= 3
+    ? { text: "多云/阴", icon: "⛅" }
+    : code <= 48
+    ? { text: "雾/冻雾", icon: "🌫️" }
+    : code <= 67
+    ? { text: "雨/冻雨", icon: "🌧️" }
+    : code <= 77
+    ? { text: "降雪", icon: "❄️" }
+    : code <= 86
+    ? { text: "阵雪/暴雪", icon: "🌨️" }
+    : { text: "强风雷暴", icon: "⛈️" };
+}
+
+function daysDiffFromToday(targetDateStr) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const target = new Date(targetDateStr + "T00:00:00");
+  return Math.round((target - today) / 86400000);
+}
+
+async function getWeatherForCityDate(cityKey, dateStr) {
+  const cacheKey = `${cityKey}_${dateStr}`;
+  if (state.weatherCache[cacheKey]) return state.weatherCache[cacheKey];
+  const city = CITIES[cityKey] || CITIES.Tokyo;
+  const diff = daysDiffFromToday(dateStr);
+  if (diff >= -2 && diff <= 15) {
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max&timezone=Asia%2FTokyo`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        const idx = data.daily.time.indexOf(dateStr);
+        if (idx !== -1) {
+          const wc = weatherCodeToText(data.daily.weather_code[idx]);
+          const result = {
+            source: "live",
+            max: Math.round(data.daily.temperature_2m_max[idx]),
+            min: Math.round(data.daily.temperature_2m_min[idx]),
+            snow: data.daily.snowfall_sum[idx] ?? 0,
+            wind: Math.round(data.daily.wind_speed_10m_max[idx] ?? 0),
+            desc: wc.text,
+            icon: wc.icon,
+          };
+          state.weatherCache[cacheKey] = result;
+          return result;
+        }
+      }
+    } catch (e) {}
+  }
+  const avg = city.febAvg;
+  const result = {
+    source: "climate",
+    max: avg.max,
+    min: avg.min,
+    snow: avg.snow,
+    wind: avg.wind,
+    desc: avg.desc,
+    icon: avg.snow > 30 ? "❄️" : avg.max <= 2 ? "🌤️" : "☀️",
+  };
+  state.weatherCache[cacheKey] = result;
+  return result;
+}
+
+async function fetchLiveCorridorWeather() {
+  const btn = document.getElementById("btn-refresh-transit");
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="animate-spin inline-block">⏳</span> 刷新中...';
+  }
+  const allCorridors = Array.isArray(activePresets.corridors) && activePresets.corridors.length ? activePresets.corridors : CORRIDORS;
+  for (const c of allCorridors) {
+    const city = CITIES[c.cityKey] || CITIES.Sapporo;
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,weather_code,wind_speed_10m,snowfall&daily=temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max&timezone=Asia%2FTokyo&forecast_days=2`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        const cur = data.current || {};
+        const winds = data.daily?.wind_speed_10m_max || [cur.wind_speed_10m ?? 0];
+        const snows = data.daily?.snowfall_sum || [cur.snowfall ?? 0];
+        const mins = data.daily?.temperature_2m_min || [];
+        const maxs = data.daily?.temperature_2m_max || [];
+        const maxWind2d = Math.max(...winds.map((v) => Number(v) || 0));
+        const sumSnow2d = snows.reduce((a, b) => a + (Number(b) || 0), 0);
+        const minTemp2d = mins.length ? Math.round(Math.min(...mins)) : "--";
+        const maxTemp2d = maxs.length ? Math.round(Math.max(...maxs)) : "--";
+        const wc = weatherCodeToText(cur.weather_code ?? 0);
+        let risk = "normal";
+        if (maxWind2d >= 35 || sumSnow2d >= 20) risk = "high";
+        else if (maxWind2d >= 22 || sumSnow2d >= 8) risk = "warn";
+        state.transitWeather[c.id] = {
+          temp: cur.temperature_2m ?? "--",
+          min2d: minTemp2d,
+          max2d: maxTemp2d,
+          wind: Math.round(maxWind2d),
+          snow: sumSnow2d.toFixed(1),
+          desc: wc.text,
+          icon: wc.icon,
+          risk,
+        };
+      }
+    } catch (e) {
+      state.transitWeather[c.id] = {
+        temp: "--",
+        min2d: city.febAvg.min,
+        max2d: city.febAvg.max,
+        wind: city.febAvg.wind,
+        snow: "--",
+        desc: "网络受限(冬季基线)",
+        icon: "❄️",
+        risk: "warn",
+      };
+    }
+  }
+  const now = new Date();
+  state.transitUpdatedAt = now.toLocaleTimeString("zh-CN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+  render({ preserveScroll: true, skipDateScroll: true });
+}
+
+function evaluateCancellationRisk(hotel, weather) {
+  const isEastHokkaido = ["Abashiri", "Shiretoko", "Akan", "Kushiro"].includes(hotel.cityKey);
+  const highWind = weather.wind >= 25;
+  const heavySnow = weather.snow >= 10;
+  let level = "keep";
+  let headline = "建议保留预订 · 天气风险可控";
+  let advice = `当前预报/气候显示 ${hotel.city} 最高 ${weather.max}°C / 最低 ${weather.min}°C，风速约 ${weather.wind} km/h，暂未触发极端暴雪封路阈值，可按原计划出行。`;
+  if (hotel.warningNote) {
+    level = "action";
+    headline = "⚠️ 需主动调整/缩短天数！";
+    advice = `${hotel.warningNote}。由于 ${hotel.city} 冬季风速常达 ${weather.wind} km/h（${weather.desc}），若前序破冰船/JR未因暴风雪延误，务必在 ${hotel.cancelDeadline} 前操作缩短多余房晚，避免产生违约金！`;
+  } else if (isEastHokkaido && (highWind || heavySnow)) {
+    level = "warn";
+    headline = "⚡ 关注道东强风降雪 · 保留灵活退改";
+    advice = `${hotel.city} 预报风速 ${weather.wind} km/h（${weather.desc}），可能影响流冰船出海或JR钏网线运行。建议在 ${hotel.cancelDeadline} 截止前48小时再复查一次16天精准预报。`;
+  }
+  return { level, headline, advice };
+}
+
+function updateAiKeyDot() {
+  const dot = document.getElementById("ai-key-dot");
+  if (dot) {
+    if (state.geminiApiKey) dot.classList.remove("hidden");
+    else dot.classList.add("hidden");
+  }
+}
+
+function openAiSettingsModal(pendingFn) {
+  state.pendingAiAction = typeof pendingFn === "function" ? pendingFn : null;
+  const modal = document.getElementById("ai-settings-modal");
+  const input = document.getElementById("input-gemini-key");
+  const select = document.getElementById("select-gemini-model");
+  if (input) input.value = state.geminiApiKey || "";
+  if (select) select.value = state.geminiModel || "gemini-3.5-flash-lite";
+  if (modal) modal.classList.remove("hidden");
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeAiSettingsModal() {
+  const modal = document.getElementById("ai-settings-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function formatAiText(text) {
+  return escapeHtml(text)
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/\n/g, "<br/>");
+}
+
+async function callGeminiApi(promptText, useSearchGrounding = true) {
+  const model = state.geminiModel || "gemini-3.5-flash-lite";
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+  const body = { contents: [{ parts: [{ text: promptText }] }] };
+  if (useSearchGrounding) {
+    body.tools = [{ google_search: {} }];
+  }
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    const msg = data?.error?.message || `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  const candidate = data?.candidates?.[0];
+  return {
+    text: (candidate?.content?.parts || []).map((p) => p.text || "").join("\n").trim(),
+    sources: (candidate?.groundingMetadata?.groundingChunks || [])
+      .filter((c) => c.web && c.web.uri)
+      .map((c) => ({ title: c.web.title || c.web.uri, uri: c.web.uri })),
+  };
+}
+
+async function runAiDeadlineAdvice(deadlineDate) {
+  if (IS_FRIEND_APP) return;
+  if (!state.geminiApiKey) return void openAiSettingsModal(() => runAiDeadlineAdvice(deadlineDate));
+  const targets = HOTELS.filter((h) => h.cancelDeadline === deadlineDate);
+  if (!targets.length) return;
+  state.aiDeadlineLoading = true;
+  renderDeadlineAdvisor(HOTELS.filter((h) => h.cancelDeadline === state.selectedDate));
+  try {
+    const details = await Promise.all(
+      targets.map(async (h) => {
+        const w = await getWeatherForCityDate(h.cityKey, h.checkIn);
+        const priceLabel = h.usd ? `$${h.usd} USD` : `$${h.cad} CAD`;
+        return `酒店: ${h.name} (${h.city}) | 入住-退房: ${h.checkIn}~${h.checkOut} (${h.nights}晚) | 房型: ${h.roomType} | 价格: ${priceLabel} ${h.jpy ? "/ ¥" + h.jpy : ""} | 状态: ${h.status} | 最晚可退日: ${h.cancelDeadline} | 备注: ${h.note || "无"} | 天气数据(${w.source === "live" ? "Open-Meteo实时预报" : "2月历史气候参考"}): ${w.min}~${w.max}°C, ${w.desc}, 风速 ${w.wind} km/h, 降雪参考 ${w.snow} cm`;
+      })
+    );
+    const prompt = `你是一位精通日本北海道冬季旅行的行程规划顾问。今天是酒店最晚免费退订截止日（${deadlineDate}），请根据以下酒店信息、用户备注以及Open-Meteo天气/气候数据，用中文给出简洁、可落地的决策建议（明确建议：保留原订 / 缩短房晚 / 退订改期，并说明原因）：\n\n${details.join("\n")}\n\n特别注意：如果涉及网走东横INN(2/23多订)或知床第一酒店(2/24多订)的缩短备注，或者网走破冰船/知床流冰漫步受强风停航或道东JR/封路影响的风险，请给出具体操作建议。控制在200字以内，重点加粗。`;
+    const result = await callGeminiApi(prompt, true);
+    state.aiDeadlineCache[deadlineDate] = {
+      text: result.text,
+      sources: result.sources || [],
+      usedSearch: true,
+      error: null,
+      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+    };
+  } catch (err) {
+    state.aiDeadlineCache[deadlineDate] = { text: null, error: err.message, updatedAt: null };
+  } finally {
+    state.aiDeadlineLoading = false;
+    renderDeadlineAdvisor(HOTELS.filter((h) => h.cancelDeadline === state.selectedDate));
+  }
+}
+
+function parseAiCorridorStatuses(text) {
+  const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  let cleanText = text;
+  let routes = null;
+  if (jsonMatch) {
+    try {
+      const parsed = JSON.parse(jsonMatch[1].trim());
+      routes = parsed.routes || parsed.corridors || parsed;
+      cleanText = cleanText.replace(jsonMatch[0], "").trim();
+    } catch (e) {}
+  }
+  return { cleanText, routes };
+}
+
+async function runAiTransitStatus() {
+  if (!state.geminiApiKey) return void openAiSettingsModal(() => runAiTransitStatus());
+  state.aiTransitLoading = true;
+  render({ preserveScroll: true, skipDateScroll: true });
+  try {
+    if (!state.transitUpdatedAt) await fetchLiveCorridorWeather();
+    const now = new Date();
+    const todayStr = now.toISOString().slice(0, 10);
+    const tmrStr = new Date(now.getTime() + 86400000).toISOString().slice(0, 10);
+    const allCorridors = Array.isArray(activePresets.corridors) && activePresets.corridors.length ? activePresets.corridors : CORRIDORS;
+    const routeSummary = allCorridors
+      .map((c) => {
+        const w = state.transitWeather[c.id];
+        const wStr = w
+          ? `今明气温${w.min2d}~${w.max2d}°C, 最高风${w.wind}km/h, 累计雪${w.snow}cm, Open-Meteo风险:${w.risk}`
+          : "暂无实时气象";
+        return `- [${c.id}] ${c.dateLabel} ${c.title} | 参考依据: ${c.refBasis} | ${wStr}`;
+      })
+      .join("\n");
+    const routeJsonTemplate = allCorridors
+      .map((c) => `"${c.id}":{"impact":"normal","reason":"..."}`)
+      .join(",");
+    const prompt = `JR北海道通常提前1-2天发布计划停运（計画運休）。请联网检索未来2天（${todayStr} 今天与 ${tmrStr} 明天）最新的「JR北海道 列車運行情報 (jrhokkaido.co.jp/webunkou)」、「北海道道路情報 (info-road.hdb.hkd.mlit.go.jp)」以及阿寒巴士/道北巴士/斜里巴士的停运、部分区间运休（部分運休）、改道、延迟或封路（通行止）消息。\n\n重点要求：**精准区分「部分停运」是否影响用户的实际乘坐区间**！例如：如果某条JR线只停运了无关的另一段区间（如钏网本线仅北段停运而用户坐钏路〜标茶），请标为 "other_section" 并写明具体哪站停运、本段不受影响。\n\n请输出：\n1) 一段简明中文总览与出行建议（220字以内，重点加粗）。\n2) 在最后附上一个严格合法的 JSON 代码块（\`\`\`json ... \`\`\`），针对全部 ${allCorridors.length} 个实际乘坐路段给出：\n   - impact 只能是：\n     "normal"（本段正常，无停运）\n     "other_section"（仅其他区间停运，本段不受影响）\n     "caution"（延误/风雪警戒/部分受影响）\n     "affected"（本段停运/封路，直接影响行程）\n   - reason：极简中文说明（28字以内），明确具体受影响站名/国道/路段及是否影响本段。\n\nJSON 格式模板：\n{"routes":{${routeJsonTemplate}}}\n\n用户实际乘坐路段与气象参考：\n${routeSummary}`;
+    let result;
+    let usedSearch = true;
+    let fallbackNote = null;
+    try {
+      result = await callGeminiApi(prompt, true);
+    } catch (searchErr) {
+      usedSearch = false;
+      fallbackNote = `Google Search 联网检索暂不可用 (${searchErr.message})，各路段保持“仅气象推理（未联网）”状态。`;
+      const fallbackPrompt = `当前无法联网搜索JR官网，请仅根据以下 Open-Meteo 今明两日（${todayStr}~${tmrStr}）各实际乘坐路段的端点气象数据，分析未来2天的停运/封路风险与备选建议（220字以内中文）：\n\n${routeSummary}`;
+      result = await callGeminiApi(fallbackPrompt, false);
+    }
+    const parsed = usedSearch ? parseAiCorridorStatuses(result.text) : { cleanText: result.text, routes: null };
+    state.aiTransitAdvice = {
+      text: parsed.cleanText,
+      routes: parsed.routes,
+      sources: result.sources || [],
+      usedSearch,
+      fallbackNote,
+      error: null,
+      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+    };
+    try {
+      localStorage.setItem(AI_TRANSIT_CACHE_KEY, JSON.stringify(state.aiTransitAdvice));
+    } catch (e) {}
+    pushToCloud("trafficAi", state.aiTransitAdvice);
+  } catch (err) {
+    state.aiTransitAdvice = {
+      text: null,
+      routes: null,
+      sources: [],
+      usedSearch: false,
+      fallbackNote: null,
+      error: err.message,
+      updatedAt: null,
+    };
+  } finally {
+    state.aiTransitLoading = false;
+    render({ preserveScroll: true, skipDateScroll: true });
+  }
+}
+
+function getHardCommitmentsForDay(dayObj) {
+  const list = [];
+  TICKETS.filter((t) => t.date === dayObj.date).forEach((t) => {
+    list.push(`🎫 ${t.time} · ${t.title}${t.status === "已预付" ? " [已预付]" : ""}`);
+  });
+  const tl = getEffectiveTimelineInfo(dayObj.date).timeline;
+  tl.forEach((item) => {
+    if (!item.isHard) return;
+    if (/寄存行李/.test(item.title)) return;
+    if (!list.some((x) => x.includes(item.time) && /^\d{2}:\d{2}/.test(item.time))) {
+      list.push(`🔒 ${item.time} · ${item.title}`);
+    }
+  });
+  HOTELS.filter((h) => h.checkIn === dayObj.date && h.roomType && h.roomType.includes("早晚餐")).forEach((h) => {
+    list.push(`🍽️ 18:00–19:30 前抵达用晚餐（${h.city}·${h.name.split(" (")[0]}，含早晚餐）`);
+  });
+  return list;
+}
+
+function renderRiskBadge(riskLevel) {
+  if (riskLevel === "high") {
+    return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white shadow-sm">⚠️ 高危·防摔</span>';
+  }
+  if (riskLevel === "medium") {
+    return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 border border-orange-300">⚡ 中危·防滑</span>';
+  }
+  return "";
+}
+
+function renderRiskNoteHtml(item) {
+  if (!item || !item.riskLevel || !item.riskNote) return "";
+  const isHigh = item.riskLevel === "high";
+  const cls = isHigh
+    ? "bg-rose-50 border-rose-200 text-rose-800"
+    : "bg-orange-50 border-orange-200 text-orange-900";
+  const icon = isHigh ? "⚠️ 高危提示：" : "⚡ 防滑提示：";
+  return `<div class="mt-1 text-[11px] leading-snug px-2 py-1 rounded-lg border ${cls}"><span class="font-bold">${icon}</span>${escapeHtml(item.riskNote)}</div>`;
+}
+
+function openReplanModal() {
+  const dayObj = DAYS.find((d) => d.date === state.selectedDate) || DAYS[0];
+  const city = CITIES[dayObj.cityKey] || CITIES.Tokyo;
+  const tl = getEffectiveTimelineInfo(dayObj.date).timeline;
+  document.getElementById("replan-subtitle").textContent = `${dayObj.date} ${dayObj.weekday} · ${city.name}`;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+  document.getElementById("replan-time").value = `${hh}:${mm}`;
+  if (!state.replanSpotStates[dayObj.date]) {
+    const init = {};
+    tl.forEach((item, i) => {
+      init[i] = "want";
+    });
+    state.replanSpotStates[dayObj.date] = init;
+  }
+  const hardList = getHardCommitmentsForDay(dayObj);
+  const hardBox = document.getElementById("replan-hard-box");
+  hardBox.innerHTML = hardList.length
+    ? `
+      <div class="text-[11px] font-bold text-rose-800">🔒 当日硬性安排（AI 将严格保护，确保不错过）</div>
+      <ul class="space-y-1 text-[11px] text-rose-950 list-disc pl-4">
+        ${hardList.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
+      </ul>
+    `
+    : '<div class="text-[11px] text-rose-800">🔒 今日暂无固定票务/含餐入住硬性约束，时间较灵活。</div>';
+  renderReplanSpots(dayObj);
+  document.getElementById("replan-result").innerHTML =
+    state.replanResult && state.replanResult.date === dayObj.date
+      ? renderReplanResultHtml(state.replanResult)
+      : "";
+  document.getElementById("replan-modal").classList.remove("hidden");
+  if (window.lucide) lucide.createIcons();
+  if (!document.getElementById("replan-location").value.trim()) locateForReplan();
+}
+
+function closeReplanModal() {
+  const modal = document.getElementById("replan-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function locateForReplan() {
+  const dayObj = DAYS.find((d) => d.date === state.selectedDate) || DAYS[0];
+  const city = CITIES[dayObj.cityKey] || CITIES.Tokyo;
+  const locInput = document.getElementById("replan-location");
+  const hint = document.getElementById("replan-geo-hint");
+  if (!navigator.geolocation) {
+    locInput.value = `${city.name}市区`;
+    hint.textContent = "浏览器不支持定位，已回退为当日城市，可手动修改。";
+    return;
+  }
+  hint.textContent = "正在获取 GPS 定位与地名...";
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const { latitude, longitude } = pos.coords;
+      try {
+        const res = await fetch(
+          `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=zh`
+        );
+        if (res.ok) {
+          const g = await res.json();
+          const parts = [g.principalSubdivision, g.city, g.locality].filter(Boolean);
+          locInput.value = parts.length ? parts.join(" ") : `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+          hint.textContent = "✅ 已通过 GPS 自动定位当前位置（可手动修改）。";
+          return;
+        }
+      } catch (e) {}
+      locInput.value = `${latitude.toFixed(4)}, ${longitude.toFixed(4)} (${city.name})`;
+      hint.textContent = "已获取坐标，可补充具体车站或景点名称。";
+    },
+    () => {
+      if (!locInput.value.trim()) locInput.value = `${city.name}市区`;
+      hint.textContent = `定位未授权或超时，已默认填入「${city.name}市区」，请按需手动修改。`;
+    },
+    { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
+  );
+}
+
+function setReplanSpotStatus(dateStr, idx, status) {
+  if (!state.replanSpotStates[dateStr]) state.replanSpotStates[dateStr] = {};
+  state.replanSpotStates[dateStr][idx] = status;
+  const dayObj = DAYS.find((d) => d.date === dateStr);
+  if (dayObj) renderReplanSpots(dayObj);
+}
+
+function renderReplanSpots(dayObj) {
+  const container = document.getElementById("replan-spots-list");
+  const states = state.replanSpotStates[dayObj.date] || {};
+  const tl = getEffectiveTimelineInfo(dayObj.date).timeline;
+  container.innerHTML = tl
+    .map((item, i) => {
+      const st = states[i] || "want";
+      const btnCls = (val, activeColor) =>
+        st === val
+          ? `${activeColor} text-white font-bold shadow-sm`
+          : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50";
+      return `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-200/80">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1 flex-wrap">
+              <span class="text-[10px] font-bold text-[#1b365d]">${escapeHtml(item.time)}</span>
+              ${renderRiskBadge(item.riskLevel)}
+            </div>
+            <div class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(item.title)}</div>
+          </div>
+          <div class="flex gap-1 shrink-0">
+            <button type="button" onclick="setReplanSpotStatus('${dayObj.date}', ${i}, 'done')" class="text-[10px] px-2 py-1 rounded-lg transition ${btnCls("done", "bg-emerald-600")}">已去</button>
+            <button type="button" onclick="setReplanSpotStatus('${dayObj.date}', ${i}, 'want')" class="text-[10px] px-2 py-1 rounded-lg transition ${btnCls("want", "bg-[#1b365d]")}">想去</button>
+            <button type="button" onclick="setReplanSpotStatus('${dayObj.date}', ${i}, 'skip')" class="text-[10px] px-2 py-1 rounded-lg transition ${btnCls("skip", "bg-slate-500")}">不去</button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderReplanResultHtml(res) {
+  if (!res) return "";
+  if (res.error) {
+    return `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">⚠️ AI 生成失败：${escapeHtml(res.error)}</div>`;
+  }
+  const preview = state.replanPreview;
+  if (!preview || preview.date !== res.date || !Array.isArray(preview.timeline)) {
+    return `
+      <div class="p-3 rounded-xl bg-indigo-50/90 border border-indigo-200 text-xs text-slate-800 space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] font-bold text-indigo-900">
+          <span>✨ AI 后续行程建议</span>
+          <span class="font-normal text-indigo-500">${res.updatedAt || ""}</span>
+        </div>
+        <div class="leading-relaxed">${formatAiText(res.text)}</div>
+      </div>
+    `;
+  }
+  const dayObj = DAYS.find((d) => d.date === preview.date) || DAYS[0];
+  const oldTl = getEffectiveTimelineInfo(preview.date).timeline;
+  const spotStates = state.replanSpotStates[preview.date] || {};
+  const syncNote = dayObj.friend
+    ? dayObj.isBridgeDay
+      ? "☁️ 确认替换后：共同行程段将自动同步给双方，个人航班/接驳段仅保存在各自页面"
+      : "☁️ 确认替换后：共同行程将自动同步至双方网页"
+    : "🔒 本日为个人行程，替换后仅保存在你自己的页面（不同步给对方）";
+
+  return `
+    <div class="space-y-3 pt-1">
+      <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 space-y-1">
+        <div class="flex items-center justify-between text-[11px] font-bold text-indigo-900">
+          <span>✨ AI 调度思路 (${preview.updatedAt})</span>
+        </div>
+        <p class="leading-relaxed">${escapeHtml(preview.summary)}</p>
+        <div class="text-[10px] text-indigo-700 font-medium">${syncNote}</div>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
+          <div class="text-[11px] font-bold text-slate-600 mb-1.5">📋 旧行程（原定当日安排）</div>
+          <div class="space-y-1">
+            ${oldTl
+              .map((item, i) => {
+                const st = spotStates[i] || "want";
+                const pill =
+                  st === "done"
+                    ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">已去</span>'
+                    : st === "skip"
+                    ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 line-through">不去</span>'
+                    : '<span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-700">想去</span>';
+                return `
+                  <div class="flex items-center justify-between gap-2 text-[11px] py-0.5 border-b border-slate-200/60 last:border-0">
+                    <div class="truncate ${st === "skip" ? "line-through text-slate-400" : "text-slate-700"}">
+                      <span class="font-semibold text-slate-500">${escapeHtml(item.time)}</span> ${escapeHtml(item.title)}
+                    </div>
+                    ${pill}
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+
+        <div class="rounded-xl border-2 border-indigo-300 bg-white p-2.5 shadow-sm">
+          <div class="text-[11px] font-bold text-indigo-900 mb-2">🆕 新行程（AI 两级时间轴 · 待确认）</div>
+          <div class="space-y-1.5">
+            ${preview.timeline
+              .map(
+                (item) => `
+                  ${
+                    item.transitFromPrev
+                      ? `<div class="pl-3 py-0.5"><span class="inline-block text-[10px] text-slate-500 bg-slate-100 border border-slate-200 rounded-full px-2 py-0.5">${escapeHtml(item.transitFromPrev)}</span></div>`
+                      : ""
+                  }
+                  <div class="p-2 rounded-lg bg-indigo-50/40 border border-indigo-100">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-[11px] font-bold text-[#1b365d]">${escapeHtml(item.time)}</span>
+                      ${renderTagBadge(item.tag, item.isHard)}
+                      ${renderRiskBadge(item.riskLevel)}
+                    </div>
+                    <div class="text-xs font-bold text-slate-900 mt-0.5">${escapeHtml(item.title)}</div>
+                    <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(item.detail)}</p>
+                    ${renderRiskNoteHtml(item)}
+                  </div>
+                `
+              )
+              .join("")}
+          </div>
+        </div>
+      </div>
+
+      <div id="replan-followup-box" class="${state.replanFollowupOpen ? "" : "hidden"} p-2.5 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+        <label class="block text-[11px] font-bold text-amber-900" for="replan-followup-input">💬 输入追问 / 修改要求</label>
+        <input id="replan-followup-input" type="text" placeholder="例如：把晚饭改到19点、删掉某景点、改坐下一班巴士…" class="w-full text-xs bg-white border border-amber-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <button type="button" onclick="runAiReplan(true)" class="w-full text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white py-2 px-3 rounded-xl transition">
+          🔄 按追问重新生成
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 pt-1">
+        <button type="button" onclick="applyAiReplan()" class="text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-2 rounded-xl transition shadow-sm">
+          ✅ 替换主时间轴
+        </button>
+        <button type="button" onclick="toggleReplanFollowup()" class="text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 py-2.5 px-2 rounded-xl transition">
+          💬 追问/重生成
+        </button>
+        <button type="button" onclick="cancelAiReplan()" class="text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 px-2 rounded-xl transition">
+          ✕ 取消更改
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function applyAiReplan() {
+  if (!state.replanPreview) return;
+  const p = state.replanPreview;
+  saveTimelineOverride(p.date, p.timeline, p.summary, p.updatedAt);
+  state.replanPreview = null;
+  state.replanFollowupOpen = false;
+  closeReplanModal();
+  showToast("✅ 已替换为主时间轴");
+  render();
+}
+
+function toggleReplanFollowup() {
+  state.replanFollowupOpen = !state.replanFollowupOpen;
+  const box = document.getElementById("replan-followup-box");
+  if (box) {
+    box.classList.toggle("hidden", !state.replanFollowupOpen);
+    if (state.replanFollowupOpen) {
+      const inp = document.getElementById("replan-followup-input");
+      if (inp) inp.focus();
+    }
+  }
+}
+
+function cancelAiReplan() {
+  state.replanPreview = null;
+  state.replanFollowupOpen = false;
+  closeReplanModal();
+  showToast("已取消更改，保留原定行程");
+}
+
+async function runAiReplan(isFollowup = false) {
+  if (!state.geminiApiKey) return void openAiSettingsModal(() => runAiReplan(isFollowup));
+  const dayObj = DAYS.find((d) => d.date === state.selectedDate) || DAYS[0];
+  const city = CITIES[dayObj.cityKey] || CITIES.Tokyo;
+  const curTime = document.getElementById("replan-time").value || "12:00";
+  const curLoc = document.getElementById("replan-location").value.trim() || `${city.name}市区`;
+  const extraSpots = document.getElementById("replan-extra-spots").value.trim();
+  const followupText = (isFollowup && document.getElementById("replan-followup-input")?.value.trim()) || "";
+  const states = state.replanSpotStates[dayObj.date] || {};
+  const oldTl = getEffectiveTimelineInfo(dayObj.date).timeline;
+  const doneList = [];
+  const wantList = [];
+  const skipList = [];
+  oldTl.forEach((item, i) => {
+    const st = states[i] || "want";
+    const label = `${item.time} ${item.title}${item.riskLevel ? " [" + item.riskLevel + "风险]" : ""}`;
+    if (st === "done") doneList.push(label);
+    else if (st === "skip") skipList.push(label);
+    else wantList.push(label);
+  });
+  const hardList = getHardCommitmentsForDay(dayObj);
+  const weather = await getWeatherForCityDate(dayObj.cityKey, dayObj.date);
+  const btn = document.getElementById("btn-run-replan");
+  const resBox = document.getElementById("replan-result");
+  btn.disabled = true;
+  btn.innerHTML = "<span>⏳ Gemini 正在计算步行/冬季交通耗时并生成对比...</span>";
+  try {
+    let prevContext = "";
+    if (isFollowup && state.replanPreview && followupText) {
+      prevContext = `\n- 【上一版 AI 方案】：${JSON.stringify(state.replanPreview.timeline)}\n- 【用户追问修改要求】：${followupText}（请严格按用户追问调整上一版方案！）`;
+    }
+    const riskInstruction = dayObj.friend || IS_FRIEND_APP
+      ? `\n- 【中高危活动风险标注要求（轻度血友病同行安全参考）】：仅对真正存在明显冬季滑倒/摔伤/硬物磕碰/涉冰水/偏远雪地徒步/陡雪坡/结冰台阶/湿滑甲板风险的节点填写 "riskLevel"（"high" 高危 或 "medium" 中危）及简短 "riskNote"（25字内防滑防撞提示）；普通室内、用餐、平路逛街、乘电车/JR/大巴等低危节点必须将 "riskLevel" 与 "riskNote" 留空 ""，严禁降低阈值滥标！`
+      : `\n- 【风险字段】：如无明显高滑倒/结冰陡坡风险，"riskLevel" 与 "riskNote" 留空 ""。`;
+    const prompt = `你是一位经验丰富的日本北海道冬季旅行实时调度专家。请根据我此刻的真实时间与位置，重新规划【今天剩余时间】的后续行程：\n- 日期与城市：${dayObj.date} (${dayObj.weekday}) · ${city.name}\n- 当前时间：${curTime}\n- 当前位置：${curLoc}\n- 当地天气：${weather.min}~${weather.max}°C，${weather.desc}，风速 ${weather.wind} km/h\n- 已去过的景点：${doneList.length ? doneList.join("、") : "无"}\n- 仍想去的原计划项目：${wantList.length ? wantList.join("、") : "无"}\n- 决定不去的项目：${skipList.length ? skipList.join("、") : "无"}\n- 临时追加想去：${extraSpots || "无"}\n- 【当日硬性安排（必须严格遵守，绝不能错过）】：\n${hardList.length ? hardList.map((h) => "  * " + h).join("\n") : "  * 无固定票务硬性时间"}${riskInstruction}${prevContext}\n\n请务必只返回一个合法的 JSON 代码块（\`\`\`json ... \`\`\`），采用“两级时间轴”结构：一级为景点/活动/重要跨城交通主节点，二级为到达该节点前的城内短途交通连接。格式如下：\n{\n  "summary": "1-2句简明调度说明（如舍弃了什么以保住硬性安排、或如何响应追问）",\n  "timeline": [\n    {\n      "time": "14:15",\n      "transitFromPrev": "🚋 函馆市电 2/5 路 · 约 15 分钟",\n      "title": "项目名称",\n      "type": "spot",\n      "tag": "现场购票",\n      "detail": "简短一句话简介与冬季注意提示",\n      "mapsQuery": "主要地点的 Google Maps 官方日文名",\n      "mapsLocations": [{"label": "出发：JR函館駅", "query": "JR函館駅"}, {"label": "到达：JR洞爺駅", "query": "JR洞爺駅"}],\n      "isHard": false,\n      "riskLevel": "",\n      "riskNote": ""\n    }\n  ]\n}\n注意：type 只能为 "transit" | "flight" | "spot" | "food" | "hotel" | "friend"；tag 可选 "已预付" | "已预约" | "需预约" | "现场购票" | "免门票" | "硬性节点" | ""；riskLevel 只能为 "high" | "medium" | ""（低危务必留空 ""）；transitFromPrev 若为第一条或无需城内换乘可留空 ""；所有硬性安排 isHard 设为 true；若为火车/巴士/缆车或多景点节点请在 mapsLocations 返回 2–3 个官方日文地点按钮（否则留 1 个或省略，仅用 mapsQuery）；从 ${curTime} 之后开始按时间先后排列！`;
+    const result = await callGeminiApi(prompt, true);
+    const jsonMatch = result.text.match(/```json\s*([\s\S]*?)```/i) || result.text.match(/(\{[\s\S]*"timeline"[\s\S]*\})/);
+    const nowTime = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[1]);
+      if (parsed && Array.isArray(parsed.timeline) && parsed.timeline.length > 0) {
+        const normalizedTimeline = parsed.timeline.map((it) => {
+          const rl = it.riskLevel === "high" || it.riskLevel === "medium" ? it.riskLevel : "";
+          const base = {
+            time: it.time || "后续",
+            transitFromPrev: it.transitFromPrev || it.transit || "",
+            title: it.title || "行程安排",
+            mapsQuery: it.mapsQuery || "",
+            mapsLocations: Array.isArray(it.mapsLocations)
+              ? it.mapsLocations.filter((l) => l && l.query).slice(0, 3)
+              : null,
+            type: ["transit", "flight", "spot", "food", "hotel", "friend"].includes(it.type) ? it.type : "spot",
+            tag: it.tag || "",
+            detail: it.detail || "",
+            isHard: !!it.isHard,
+            riskLevel: rl,
+            riskNote: rl ? String(it.riskNote || "").trim() : "",
+          };
+          base.scope = inferItemScope(dayObj, base);
+          return base;
+        });
+        state.replanPreview = {
+          date: dayObj.date,
+          summary: parsed.summary || "已根据当前位置与时间重新规划后续行程",
+          timeline: normalizedTimeline,
+          updatedAt: nowTime,
+        };
+        state.replanResult = {
+          date: dayObj.date,
+          text: state.replanPreview.summary,
+          error: null,
+          updatedAt: nowTime,
+        };
+        resBox.innerHTML = renderReplanResultHtml(state.replanResult);
+        return;
+      }
+    }
+    state.replanPreview = null;
+    state.replanResult = { date: dayObj.date, text: result.text, error: null, updatedAt: nowTime };
+    resBox.innerHTML = renderReplanResultHtml(state.replanResult);
+  } catch (err) {
+    state.replanResult = { date: dayObj.date, text: null, error: err.message, updatedAt: null };
+    resBox.innerHTML = renderReplanResultHtml(state.replanResult);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = "<span>✨ 生成后续行程调整方案</span>";
+  }
+}
+
+const DRIFT_ICE_DATES = ["2027-02-21", "2027-02-22", "2027-02-23", "2027-02-24"];
+const DRIFT_ICE_BOOKINGS = {
+  "2027-02-21": "阿寒湖 → 网走（钏路知床号）· 观察网走流冰接岸趋势",
+  "2027-02-22": "15:30 网走破冰船极光号（已预付）",
+  "2027-02-23": "网走 → 知床（流冰物语号）· 下午知床自然中心徒步",
+  "2027-02-24": IS_FRIEND_APP
+    ? "08:30 知床流冰漫步（已预付）· 12:20 机场巴士赴女满别飞羽田"
+    : "08:30 知床流冰漫步（已预付）· 下午前往钏路",
+};
+
+function windDegToCompass(deg) {
+  if (deg == null || Number.isNaN(Number(deg))) return { label: "未知", short: "-" };
+  const dirs = [
+    { label: "北风", short: "N" },
+    { label: "东北风", short: "NE" },
+    { label: "东风", short: "E" },
+    { label: "东南风", short: "SE" },
+    { label: "南风", short: "S" },
+    { label: "西南风", short: "SW" },
+    { label: "西风", short: "W" },
+    { label: "西北风", short: "NW" },
+  ];
+  return dirs[Math.round((((Number(deg) % 360) + 360) % 360) / 45) % 8];
+}
+
+function assessDriftIceWind(windSpeed, windDeg) {
+  const w = Number(windSpeed || 0);
+  const deg = ((Number(windDeg || 0) % 360) + 360) % 360;
+  if (w >= 35) {
+    return {
+      level: "danger",
+      badge: "🔴 强风停航风险",
+      cls: "bg-rose-100 text-rose-800 border-rose-200",
+      summary: `风速 ${w} km/h (≥35)，破冰船与流冰漫步存在停航/取消风险`,
+    };
+  }
+  if (deg >= 315 || deg <= 112.5) {
+    return {
+      level: "good",
+      badge: "🟢 利好接岸风",
+      cls: "bg-emerald-100 text-emerald-800 border-emerald-200",
+      summary: "偏北/东北/东风利于将鄂霍次克海流冰推向沿岸",
+    };
+  }
+  if (deg >= 135 && deg <= 247.5) {
+    return {
+      level: "caution",
+      badge: "🟡 离岸风注意",
+      cls: "bg-amber-100 text-amber-800 border-amber-200",
+      summary: "偏南/西南风易将流冰吹离岸边，行前确认接岸与出航冰况",
+    };
+  }
+  return {
+    level: "neutral",
+    badge: "🔵 横向风平稳",
+    cls: "bg-sky-100 text-sky-800 border-sky-200",
+    summary: "偏西向风力，流冰随海流缓慢移动，接岸变化相对缓和",
+  };
+}
+
+async function fetchDriftIceWeather(force = false) {
+  if (state.driftIceLoading || (state.driftIceWeather && !force)) return;
+  state.driftIceLoading = true;
+  updateDriftIceSlots();
+  try {
+    const targets = [
+      { key: "Abashiri", name: "网走", lat: CITIES.Abashiri.lat, lon: CITIES.Abashiri.lon },
+      { key: "Shiretoko", name: "知床(宇登吕)", lat: CITIES.Shiretoko.lat, lon: CITIES.Shiretoko.lon },
+    ];
+    const results = {};
+    await Promise.all(
+      targets.map(async (t) => {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${t.lat}&longitude=${t.lon}&current=temperature_2m,wind_speed_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min,wind_speed_10m_max,wind_direction_10m_dominant&timezone=Asia%2FTokyo&forecast_days=2`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const cur = data.current || {};
+        const daily = data.daily || {};
+        const wind = Math.round(cur.wind_speed_10m ?? daily.wind_speed_10m_max?.[0] ?? 0);
+        const windDeg = Math.round(cur.wind_direction_10m ?? daily.wind_direction_10m_dominant?.[0] ?? 0);
+        const maxWind2d = Math.round(
+          Math.max(daily.wind_speed_10m_max?.[0] || 0, daily.wind_speed_10m_max?.[1] || 0, wind)
+        );
+        const temp =
+          cur.temperature_2m !== undefined
+            ? Math.round(cur.temperature_2m)
+            : Math.round(daily.temperature_2m_min?.[0] ?? -5);
+        const min2d = Math.round(Math.min(daily.temperature_2m_min?.[0] ?? temp, daily.temperature_2m_min?.[1] ?? temp));
+        const max2d = Math.round(Math.max(daily.temperature_2m_max?.[0] ?? temp, daily.temperature_2m_max?.[1] ?? temp));
+        results[t.key] = {
+          name: t.name,
+          temp,
+          min2d,
+          max2d,
+          wind,
+          maxWind2d,
+          windDeg,
+          compass: windDegToCompass(windDeg),
+          assess: assessDriftIceWind(maxWind2d, windDeg),
+        };
+      })
+    );
+    state.driftIceWeather = {
+      cities: results,
+      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+    };
+  } catch (e) {
+    state.driftIceWeather = {
+      error: "Open-Meteo 实时风况暂无法获取，请使用下方日本官方流冰网站核对。",
+      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+    };
+  } finally {
+    state.driftIceLoading = false;
+    updateDriftIceSlots();
+  }
+}
+
+function parseAiDriftIce4Day(text) {
+  const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (!jsonMatch) return null;
+  try {
+    const parsed = JSON.parse(jsonMatch[1].trim());
+    return parsed.days || parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function runAiDriftIceCheck() {
+  if (!state.geminiApiKey) return void openAiSettingsModal(() => runAiDriftIceCheck());
+  if (!state.driftIceWeather || state.driftIceWeather.error) await fetchDriftIceWeather(true);
+  state.aiDriftIceLoading = true;
+  updateDriftIceSlots();
+  const ab = state.driftIceWeather?.cities?.Abashiri;
+  const sh = state.driftIceWeather?.cities?.Shiretoko;
+  const prompt = `请一次性联网检索日本官方流冰动态（第一管区海上保安本部 海氷情報センター / 網走地方気象台 流氷接岸・海氷情報 / 網走流氷砕氷船 おーろら 運航状況 / 知床ウトロ 流氷状況），并结合以下气象数据，**按日期分别给出 2027-02-21、2027-02-22、2027-02-23、2027-02-24 这 4 天**的流冰与行程影响简报。\n\n气象背景：${ab && sh ? `当前 Open-Meteo 实况：网走 ${ab.temp}°C (今明 ${ab.min2d}~${ab.max2d}°C)，风向 ${ab.compass.label}(${ab.windDeg}°)，风速 ${ab.wind}/峰值 ${ab.maxWind2d} km/h；知床宇登吕 ${sh.temp}°C (今明 ${sh.min2d}~${sh.max2d}°C)，风向 ${sh.compass.label}(${sh.windDeg}°)，风速 ${sh.wind}/峰值 ${sh.maxWind2d} km/h。` : "Open-Meteo 实况暂缺，请结合近期北海道鄂霍次克海气象与流冰规律分析。"}\n4天关键预约：\n- 2027-02-21：阿寒湖→网走（钏路知床号），观察网走流冰接岸趋势\n- 2027-02-22：15:30 网走破冰船极光号（已预付）\n- 2027-02-23：网走→知床（流冰物语号），下午知床自然中心徒步\n- 2027-02-24：08:30 知床流冰漫步（已预付），下午返程\n\n（注意：若当前日期不在2月流冰季，请如实注明最新海冰状况并结合历年2月下旬网走/知床接岸规律给出参考。）\n\n请严格返回一个 JSON 代码块（\`\`\`json ... \`\`\`），格式如下（每项文字简短精炼，中文）：\n\`\`\`json\n{\n  "summary": "一句话总览（50字以内）",\n  "days": {\n    "2027-02-21": {"status":"good|caution|danger|info","iceStatus":"冰况/接岸状态(20字内)","windWave":"风向风浪简注(20字内)","bookingImpact":"对当日行程影响(25字内)","advice":"简短建议(30字内)"},\n    "2027-02-22": {"status":"good|caution|danger|info","iceStatus":"...","windWave":"...","bookingImpact":"对15:30破冰船影响","advice":"..."},\n    "2027-02-23": {"status":"good|caution|danger|info","iceStatus":"...","windWave":"...","bookingImpact":"对流冰物语号/知床观察影响","advice":"..."},\n    "2027-02-24": {"status":"good|caution|danger|info","iceStatus":"...","windWave":"...","bookingImpact":"对08:30流冰漫步影响","advice":"..."}\n  }\n}\n\`\`\``;
+  try {
+    let res;
+    let grounded = true;
+    try {
+      res = await callGeminiApi(prompt, true);
+    } catch (searchErr) {
+      grounded = false;
+      res = await callGeminiApi(
+        `联网搜索暂不可用，请仅基于以下气象与历年2月下旬北海道流冰接岸规律，按要求返回严格JSON代码块：\n${prompt}`,
+        false
+      );
+    }
+    const daysParsed = parseAiDriftIce4Day(res.text);
+    let summaryText = "";
+    const jsonMatch = res.text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (jsonMatch) {
+      try {
+        summaryText = JSON.parse(jsonMatch[1].trim()).summary || "";
+      } catch (e) {}
+    }
+    const cleanFallback = jsonMatch ? res.text.replace(jsonMatch[0], "").trim() : res.text.trim();
+    state.aiDriftIce = {
+      days: daysParsed,
+      summary: summaryText || cleanFallback.slice(0, 140),
+      rawFallback: daysParsed ? null : res.text,
+      sources: res.sources || [],
+      grounded,
+      error: null,
+      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+    };
+    try {
+      localStorage.setItem(DRIFT_ICE_CACHE_KEY, JSON.stringify(state.aiDriftIce));
+    } catch (e) {}
+    pushToCloud("driftIce", state.aiDriftIce);
+  } catch (err) {
+    state.aiDriftIce = {
+      days: null,
+      summary: null,
+      sources: [],
+      grounded: false,
+      error: err.message || "AI 请求失败",
+      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+    };
+  } finally {
+    state.aiDriftIceLoading = false;
+    updateDriftIceSlots();
+  }
+}
+
+function driftStatusBadge(status) {
+  if (status === "danger") {
+    return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">🔴 高风险/停航</span>';
+  }
+  if (status === "caution") {
+    return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">🟡 离岸/注意</span>';
+  }
+  if (status === "good") {
+    return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">🟢 接岸/利好</span>';
+  }
+  return '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">🔵 参考趋势</span>';
+}
+
+function renderDriftIceLinksHtml() {
+  return `
+    <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+      <a href="https://www1.kaiho.mlit.go.jp/KAN1/1center.html" target="_blank" rel="noopener" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-200 text-slate-700 font-medium transition">
+        <span>🛟 海保厅海氷中心</span><span class="text-sky-600">↗</span>
+      </a>
+      <a href="https://www1.kaiho.mlit.go.jp/KAN1/drift_ice/ice_chart/latest_icechart_jp.html" target="_blank" rel="noopener" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-200 text-slate-700 font-medium transition">
+        <span>🗺️ 最新海氷速報</span><span class="text-sky-600">↗</span>
+      </a>
+      <a href="https://www.data.jma.go.jp/abashiri/shosai/seaice_report.html" target="_blank" rel="noopener" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-200 text-slate-700 font-medium transition">
+        <span>❄️ 網走気象台海氷</span><span class="text-sky-600">↗</span>
+      </a>
+      <a href="https://www.ms-aurora.com/abashiri/" target="_blank" rel="noopener" class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-200 text-slate-700 font-medium transition">
+        <span>🚢 破冰船 おーろら</span><span class="text-sky-600">↗</span>
+      </a>
+    </div>
+  `;
+}
+
+function renderDriftIceCompactHtml(dateStr) {
+  const w = state.driftIceWeather;
+  const cityKey = dateStr === "2027-02-23" || dateStr === "2027-02-24" ? "Shiretoko" : "Abashiri";
+  const cw = w?.cities?.[cityKey];
+  const ai = state.aiDriftIce;
+  const dayAi = ai?.days?.[dateStr];
+  let windPill = "";
+  if (state.driftIceLoading && !cw) {
+    windPill = '<span class="text-[10px] text-cyan-700">⏳ 加载风况...</span>';
+  } else if (cw) {
+    windPill = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${cw.assess.cls}">${cw.assess.badge}</span>`;
+  }
+  let aiBody = "";
+  if (state.aiDriftIceLoading) {
+    aiBody = '<div class="text-[11px] text-indigo-800 bg-indigo-50/80 border border-indigo-200 rounded-lg px-2.5 py-2">⏳ 正在一次抓取 2/21–2/24 四日流冰情报...</div>';
+  } else if (ai?.error) {
+    aiBody = `<div class="text-[11px] text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">⚠️ ${escapeHtml(ai.error)}</div>`;
+  } else if (dayAi) {
+    aiBody = `
+      <div class="rounded-lg bg-white/90 border border-cyan-200 p-2 space-y-1 text-[11px]">
+        <div class="flex items-center justify-between gap-1.5">
+          <span class="font-bold text-slate-900">当日流冰研判 ${ai.grounded ? "🌐" : "🤖"}</span>
+          <div class="flex items-center gap-1.5">
+            ${driftStatusBadge(dayAi.status)}
+            <span class="text-[10px] text-slate-400">${ai.updatedAt || ""}</span>
+          </div>
+        </div>
+        <div class="text-slate-700"><b>冰况：</b>${escapeHtml(dayAi.iceStatus || "-")}</div>
+        <div class="text-slate-700"><b>风浪：</b>${escapeHtml(dayAi.windWave || "-")}</div>
+        <div class="text-indigo-900"><b>预约影响：</b>${escapeHtml(dayAi.bookingImpact || "-")}</div>
+        <div class="text-slate-600"><b>建议：</b>${escapeHtml(dayAi.advice || "-")}</div>
+      </div>
+    `;
+  } else if (ai?.rawFallback) {
+    aiBody = `<div class="rounded-lg bg-white/90 border border-cyan-200 p-2 text-[11px] text-slate-700 leading-relaxed">${formatAiText(ai.rawFallback)}</div>`;
+  } else {
+    aiBody = '<div class="text-[11px] text-cyan-900/80">点击右侧按钮一次性抓取 <b>2/21–2/24</b> 四日流冰动态，各日自动分开显示（本地缓存）。</div>';
+  }
+  return `
+    <div class="mt-2.5 rounded-xl bg-cyan-50/80 border border-cyan-200/90 p-2.5 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-xs font-bold text-cyan-950 shrink-0">🧊 流冰监测 (${dateStr.slice(5).replace("-", "/")})</span>
+          ${windPill}
+        </div>
+        <button type="button" onclick="runAiDriftIceCheck()" ${state.aiDriftIceLoading ? "disabled" : ""} class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-gradient-to-r from-cyan-700 to-[#1b365d] text-white hover:opacity-95 shrink-0 disabled:opacity-60 transition">
+          ${state.aiDriftIceLoading ? "抓取中..." : "✨ AI 实时抓取 4 日流冰"}
+        </button>
+      </div>
+      ${
+        cw
+          ? `<div class="text-[10px] text-slate-700 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 px-0.5"><span>📍 ${cw.name}</span><span>🧭 ${cw.compass.label} ${cw.compass.short} (${cw.windDeg}°)</span><span>💨 ${cw.wind} / 峰值 ${cw.maxWind2d} km/h</span><span>🌡️ ${cw.min2d}~${cw.max2d}°C</span></div>`
+          : w?.error
+          ? `<div class="text-[10px] text-amber-800">${escapeHtml(w.error)}</div>`
+          : ""
+      }
+      ${aiBody}
+      <details class="text-[10px]">
+        <summary class="cursor-pointer text-cyan-800 font-semibold select-none">🔗 日本官方流冰监控直达 (4站)</summary>
+        <div class="mt-1.5">${renderDriftIceLinksHtml()}</div>
+      </details>
+    </div>
+  `;
+}
+
+function renderDriftIceCardHtml() {
+  const w = state.driftIceWeather;
+  const ab = w?.cities?.Abashiri;
+  const sh = w?.cities?.Shiretoko;
+  const ai = state.aiDriftIce;
+  let weatherHtml = "";
+  if (state.driftIceLoading && !w) {
+    weatherHtml = '<div class="text-xs text-sky-700 bg-sky-50 border border-sky-200 rounded-xl p-2.5">⏳ 正在获取网走与知床 Open-Meteo 风向/风速数据...</div>';
+  } else if (w?.error) {
+    weatherHtml = `<div class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5">${escapeHtml(w.error)}</div>`;
+  } else if (ab && sh) {
+    weatherHtml = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        ${[ab, sh]
+          .map(
+            (c) => `
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-bold text-slate-900">📍 ${c.name}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${c.assess.cls}">${c.assess.badge}</span>
+                </div>
+                <div class="text-[11px] text-slate-700 flex flex-wrap gap-x-2.5 gap-y-0.5">
+                  <span>🌡️ ${c.temp}°C (${c.min2d}~${c.max2d}°C)</span>
+                  <span>🧭 ${c.compass.label} ${c.compass.short} (${c.windDeg}°)</span>
+                  <span>💨 ${c.wind} / 峰值 ${c.maxWind2d} km/h</span>
+                </div>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+    `;
+  }
+  let aiDaysHtml = "";
+  if (state.aiDriftIceLoading) {
+    aiDaysHtml = '<div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-800">✨ 正在一次性抓取 2/21–2/24 四日流冰动态...</div>';
+  } else if (ai?.error) {
+    aiDaysHtml = `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">⚠️ ${escapeHtml(ai.error)}</div>`;
+  } else if (ai?.days) {
+    aiDaysHtml = `
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-[11px] font-bold text-indigo-900">
+          <span>${ai.grounded ? "🌐 4日 AI 实时流冰情报" : "🤖 4日 AI 风况研判（未联网）"}</span>
+          <span class="font-normal text-indigo-500">${ai.updatedAt || ""}</span>
+        </div>
+        ${ai.summary ? `<p class="text-[11px] text-slate-700 bg-indigo-50/70 rounded-lg p-2 border border-indigo-100">${escapeHtml(ai.summary)}</p>` : ""}
+        <div class="grid grid-cols-1 gap-1.5">
+          ${DRIFT_ICE_DATES.map((d) => {
+            const item = ai.days[d];
+            return item
+              ? `
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-[11px] space-y-0.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-900">${d.slice(5).replace("-", "/")} · ${DRIFT_ICE_BOOKINGS[d].split("·")[0]}</span>
+                    ${driftStatusBadge(item.status)}
+                  </div>
+                  <div class="text-slate-700"><b>冰况：</b>${escapeHtml(item.iceStatus || "-")} ｜ <b>风浪：</b>${escapeHtml(item.windWave || "-")}</div>
+                  <div class="text-indigo-900"><b>影响：</b>${escapeHtml(item.bookingImpact || "-")}</div>
+                  <div class="text-slate-500"><b>建议：</b>${escapeHtml(item.advice || "-")}</div>
+                </div>
+              `
+              : "";
+          }).join("")}
+        </div>
+        ${
+          ai.sources && ai.sources.length
+            ? `<div class="pt-1 flex flex-wrap gap-1.5">${ai.sources
+                .slice(0, 4)
+                .map(
+                  (s) =>
+                    `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener" class="text-[10px] px-2 py-0.5 rounded bg-white border border-indigo-200 text-indigo-700 hover:underline truncate max-w-[200px]">🔗 ${escapeHtml(s.title)}</a>`
+                )
+                .join("")}</div>`
+            : ""
+        }
+      </div>
+    `;
+  }
+  return `
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-cyan-200 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">🧊 网走·知床流冰监测 (2/21–2/24)</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">一次抓取 4 日流冰情报 · 同步显示在每日天气卡片下方</p>
+        </div>
+        <button type="button" onclick="fetchDriftIceWeather(true)" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 shrink-0 transition">
+          ${state.driftIceLoading ? "刷新中..." : "🔄 刷新风况"}
+        </button>
+      </div>
+      ${weatherHtml}
+      <button type="button" onclick="runAiDriftIceCheck()" ${state.aiDriftIceLoading ? "disabled" : ""} class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-700 to-[#1b365d] hover:opacity-95 text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5 disabled:opacity-60">
+        <span>${state.aiDriftIceLoading ? "⏳ 正在抓取 4 日流冰动态..." : "✨ AI 实时抓取 4 日流冰"}</span>
+      </button>
+      ${aiDaysHtml}
+      <div class="space-y-1">
+        <div class="text-[11px] font-semibold text-slate-700">日本官方流冰监控直达：</div>
+        ${renderDriftIceLinksHtml()}
+      </div>
+    </div>
+  `;
+}
+
+function updateDriftIceSlots() {
+  const daySlot = document.getElementById("drift-ice-slot");
+  if (daySlot && DRIFT_ICE_DATES.includes(state.selectedDate)) {
+    daySlot.innerHTML = renderDriftIceCompactHtml(state.selectedDate);
+  }
+  const transitSlot = document.getElementById("transit-drift-ice-slot");
+  if (transitSlot) {
+    transitSlot.innerHTML = renderDriftIceCardHtml();
+  }
+}
+
+async function buildDayContextForAi(targetDay, weatherObj) {
+  const city = CITIES[targetDay.cityKey] || CITIES.Tokyo;
+  const tl = getEffectiveTimelineInfo(targetDay.date).timeline;
+  const timelineLines = tl
+    .map((item) => {
+      const tr = item.transitFromPrev ? ` [此前交通: ${item.transitFromPrev}]` : "";
+      const hard = item.isHard ? " [硬性]" : "";
+      const tag = item.tag ? ` [${item.tag}]` : "";
+      const risk = item.riskLevel ? ` [${item.riskLevel === "high" ? "高危" : "中危"}:${item.riskNote || ""}]` : "";
+      return `- ${item.time}${hard}${tag}${risk} ${item.title}: ${item.detail || ""}${tr}`;
+    })
+    .join("\n");
+  const riskNodes = tl
+    .filter((it) => it.riskLevel)
+    .map((it) => `- ${it.time} ${it.title} (${it.riskLevel === "high" ? "高危" : "中危"}: ${it.riskNote || "注意防滑防磕碰"})`)
+    .join("\n") || "无中高危活动";
+  const dayTickets =
+    TICKETS.filter((t) => t.date === targetDay.date)
+      .map(
+        (t) =>
+          `- ${t.time} ${t.title} (${t.status}${t.openDate ? ", 开售:" + t.openDate : ""}${!IS_FRIEND_APP && t.cancelDeadline ? ", 最晚退:" + t.cancelDeadline : ""})`
+      )
+      .join("\n") || "无";
+  const deadlineHotels = IS_FRIEND_APP
+    ? "不适用"
+    : HOTELS.filter((h) => h.cancelDeadline === targetDay.date)
+        .map((h) => `- ${h.city} ${h.name.split(" (")[0]} (入住 ${h.checkIn}, 最晚退 ${h.cancelDeadline})`)
+        .join("\n") || "无";
+  const dayRoutes =
+    CORRIDORS.filter((c) => c.date === targetDay.date)
+      .map((c) => {
+        const w = state.transitWeather[c.id];
+        const aiR = state.aiTransitAdvice?.routes?.[c.id];
+        const wInfo = w
+          ? `Open-Meteo风险:${w.risk}, 最高风${w.wind}km/h, 雪${w.snow}cm`
+          : "暂无实时气象";
+        const aiInfo = aiR ? `AI实况:${aiR.impact}(${aiR.reason || ""})` : "AI实况待抓取";
+        return `- ${c.title} | ${c.refBasis} | ${wInfo} | ${aiInfo}`;
+      })
+      .join("\n") || "当日无跨城JR/长途巴士预警段";
+  let driftInfo = "当日非流冰监测核心日";
+  if (DRIFT_ICE_DATES.includes(targetDay.date)) {
+    const ck = targetDay.date === "2027-02-23" || targetDay.date === "2027-02-24" ? "Shiretoko" : "Abashiri";
+    const cw = state.driftIceWeather?.cities?.[ck];
+    const dayAi = state.aiDriftIce?.days?.[targetDay.date];
+    driftInfo = `${cw ? `${cw.name} ${cw.compass.label}(${cw.windDeg}°) 风速${cw.wind}/峰值${cw.maxWind2d}km/h (${cw.assess.badge})` : "风况待加载"}；${dayAi ? `AI流冰研判:${dayAi.status} 冰况:${dayAi.iceStatus} 影响:${dayAi.bookingImpact} 建议:${dayAi.advice}` : "AI流冰情报待抓取"}`;
+  }
+  const wText = weatherObj
+    ? `${weatherObj.source === "live" ? "Open-Meteo实时预报" : "2月历史气候参考"}: ${weatherObj.min}~${weatherObj.max}°C, ${weatherObj.desc}, 风速 ${weatherObj.wind} km/h, 降雪参考 ${weatherObj.snow} cm`
+    : "暂无天气数据";
+  return {
+    cityName: city ? city.name : targetDay.cityKey,
+    riskNodes,
+    summary: `日期: ${targetDay.date} (${targetDay.weekday})\n城市: ${city ? city.name : targetDay.cityKey}\n是否朋友同行: ${targetDay.friend ? "是（朋友同行）" : "否（个人行程）"}\n住宿: ${targetDay.hotelName}\n建议出发时间: ${targetDay.departTime}\n天气: ${wText}\n当日中高危防滑节点:\n${riskNodes}\n流冰监测: ${driftInfo}\n今日相关交通预警:\n${dayRoutes}\n今日票务/预约:\n${dayTickets}${IS_FRIEND_APP ? "" : `\n今日酒店退订截止:\n${deadlineHotels}`}\n预设原始提醒: ${targetDay.notes}\n完整时间轴:\n${timelineLines}`,
+  };
+}
+
+async function runAiDailyNotes(dateStr) {
+  if (!state.geminiApiKey) return void openAiSettingsModal(() => runAiDailyNotes(dateStr));
+  const targetDay = DAYS.find((d) => d.date === dateStr);
+  if (!targetDay) return;
+  state.aiDailyNotesLoading[dateStr] = true;
+  render({ preserveScroll: true, skipDateScroll: true });
+  try {
+    const w = await getWeatherForCityDate(targetDay.cityKey, targetDay.date);
+    const ctx = await buildDayContextForAi(targetDay, w);
+    const prompt = IS_FRIEND_APP
+      ? `你是一位体贴、专业的日本冬季旅行安全与健康管家，服务对象是一位**轻度血友病患者**。请根据以下**今天**的实时天气、路面结冰/降雪/风速、当日中高危活动、流冰与交通预警及预设提醒，生成 **4–5 条精炼、实用、温和、可直接执行的中文行动提醒**（用无序列表 - 开头，每条控制在 42 字以内，重点加粗）。\n\n必须包含以下个性化关怀维度：\n1. **防滑冰爪与装备**：结合今日气温（尤其接近0°C冻融结冰或降雪）以及坡道/雪地/中高危节点，明确告知今日是否需要**随身带并佩戴防滑冰爪鞋套**、穿防滑保暖鞋；\n2. **防摔防磕碰与节奏**：针对今日中高危活动给出具体防滑防撞提醒，强调预留充足缓冲、**绝不在雪地急跑赶车**；\n3. **药物与保温**：提醒凝血因子/应急药物贴身保温随身携带（防零下结冻，飞行日勿托运）及中英文病情卡；\n4. **核心航班/交通/预约固定事实**：务必保留预设里的关键发车/登机/晚餐时间与停运应对。\n\n${ctx.summary}`
+      : `你是一位专业的日本冬季（东京/北海道）旅行管家。请根据以下**今天**的实时天气、流冰状态、交通预警、硬性时间节点和预设提醒，生成 **3–5 条精炼、高优先级、可直接执行的中文行动提醒**（用无序列表 - 开头，每条控制在 35 字以内，重点加粗）。\n\n请重点覆盖：穿衣/防滑鞋具/保暖装备、出发缓冲时间、天气/流冰/JR与巴士停运应对、重要预约或酒店晚餐时间（务必保留预设中的关键固定事实）。\n\n${ctx.summary}`;
+    const res = await callGeminiApi(prompt, true);
+    state.aiDailyNotes[dateStr] = {
+      text: res.text,
+      sources: res.sources || [],
+      usedSearch: true,
+      error: null,
+      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+    };
+    try {
+      localStorage.setItem(AI_DAILY_NOTES_KEY, JSON.stringify(state.aiDailyNotes));
+    } catch (e) {}
+    pushToCloud(`${CLOUD_PATHS.aiNotes}/${dateStr}`, state.aiDailyNotes[dateStr]);
+  } catch (err) {
+    state.aiDailyNotes[dateStr] = { text: null, error: err.message || "AI 生成失败", updatedAt: null };
+  } finally {
+    state.aiDailyNotesLoading[dateStr] = false;
+    render({ preserveScroll: true, skipDateScroll: true });
+  }
+}
+
+function resetAiDailyNotes(dateStr) {
+  delete state.aiDailyNotes[dateStr];
+  try {
+    localStorage.setItem(AI_DAILY_NOTES_KEY, JSON.stringify(state.aiDailyNotes));
+  } catch (e) {}
+  pushToCloud(`${CLOUD_PATHS.aiNotes}/${dateStr}`, null);
+  render({ preserveScroll: true, skipDateScroll: true });
+  showToast("已恢复今日预设提醒");
+}
+
+async function runAiTomorrowNotes(tomorrowDateStr) {
+  if (!state.geminiApiKey) return void openAiSettingsModal(() => runAiTomorrowNotes(tomorrowDateStr));
+  const tmrDay = DAYS.find((d) => d.date === tomorrowDateStr);
+  if (!tmrDay) return;
+  state.aiTomorrowNotesLoading[tomorrowDateStr] = true;
+  render({ preserveScroll: true, skipDateScroll: true });
+  try {
+    const w = await getWeatherForCityDate(tmrDay.cityKey, tmrDay.date);
+    const ctx = await buildDayContextForAi(tmrDay, w);
+    const todayIdx = DAYS.findIndex((d) => d.date === tomorrowDateStr) - 1;
+    const todayDateStr = todayIdx >= 0 ? DAYS[todayIdx].date : null;
+    const deadlineHint =
+      !IS_FRIEND_APP && todayDateStr
+        ? HOTELS.filter((h) => h.cancelDeadline === todayDateStr)
+            .map((h) => `${h.city} ${h.name.split(" (")[0]}（今晚最晚可免费退）`)
+            .join("；") || "无"
+        : "无";
+    const prompt = IS_FRIEND_APP
+      ? `你是一位体贴、专业的日本冬季旅行安全与健康管家，服务对象是一位**轻度血友病患者**。请根据以下**明天**的天气预报、中高危防滑节点、流冰与交通预警、早班车/航班与预设提示，生成 **4–5 条精炼的「今晚准备 & 明日提醒」**（用无序列表 - 开头，每条控制在 42 字以内，重点加粗）。\n\n必须包含：\n1. **今晚打包冰爪与防滑装备**：结合明日气温、降雪与坡道/中高危节点，明确提醒今晚把**防滑冰爪鞋套**放入明日随身包（若明日乘飞机则提醒放托运行李）；\n2. **药物检查与防冻存放**：提醒检查凝血因子/应急药与中英文病情卡随身保温存放；\n3. **作息与早起缓冲**：结合明日早班车/航班/天气风险给出充足出门提前量，避免雪地急赶车摔倒；\n4. **明日关键交通/预约核对**：保留预设中的车次、站点或航班截止时间要点。\n\n${ctx.summary}`
+      : `你是一位专业的日本冬季（东京/北海道）旅行管家。请根据以下**明天**的天气预报、流冰状态、交通预警、早班车/巴士/预约与预设提示，为游客生成 **3–5 条精炼的「今晚准备 & 明日提醒」**（用无序列表 - 开头，每条控制在 35 字以内，重点加粗）。\n\n请重点覆盖：若天气/交通有风险是否需要提前起床/出发缓冲、今晚需打包或充电的装备、需提前核对的车票/预约/早餐安排、以及今晚酒店退订截止提醒（如有：${deadlineHint}）。\n\n${ctx.summary}`;
+    const res = await callGeminiApi(prompt, true);
+    state.aiTomorrowNotes[tomorrowDateStr] = {
+      text: res.text,
+      sources: res.sources || [],
+      usedSearch: true,
+      error: null,
+      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+    };
+    try {
+      localStorage.setItem(AI_TOMORROW_NOTES_KEY, JSON.stringify(state.aiTomorrowNotes));
+    } catch (e) {}
+    pushToCloud(`${CLOUD_PATHS.aiTomorrow}/${tomorrowDateStr}`, state.aiTomorrowNotes[tomorrowDateStr]);
+  } catch (err) {
+    state.aiTomorrowNotes[tomorrowDateStr] = { text: null, error: err.message || "AI 生成失败", updatedAt: null };
+  } finally {
+    state.aiTomorrowNotesLoading[tomorrowDateStr] = false;
+    render({ preserveScroll: true, skipDateScroll: true });
+  }
+}
+
+function resetAiTomorrowNotes(tomorrowDateStr) {
+  delete state.aiTomorrowNotes[tomorrowDateStr];
+  try {
+    localStorage.setItem(AI_TOMORROW_NOTES_KEY, JSON.stringify(state.aiTomorrowNotes));
+  } catch (e) {}
+  pushToCloud(`${CLOUD_PATHS.aiTomorrow}/${tomorrowDateStr}`, null);
+  render({ preserveScroll: true, skipDateScroll: true });
+  showToast("已恢复明日预设提示");
+}
+
+const MEAL_TAGS = [
+  "当地特色",
+  "拉面",
+  "汤咖喱",
+  "海鲜/寿司",
+  "成吉思汗烤肉",
+  "居酒屋",
+  "炸猪排/定食",
+  "甜品/咖啡",
+  "热汤暖胃",
+  "清淡",
+  "重口满足",
+  "平价快吃",
+  "老字号",
+  "好进不排队",
+  "适合朋友同行",
+  "氛围感",
+];
+const DISH_PHOTO_CACHE = {};
+
+function getDishFallbackStyle(genreOrDish) {
+  const s = String(genreOrDish || "");
+  return /拉面|ramen|面|馎饦|乌冬|荞麦/.test(s)
+    ? { emoji: "🍜", bg: "from-amber-600 to-orange-500" }
+    : /咖喱|curry/.test(s)
+    ? { emoji: "🍛", bg: "from-orange-600 to-red-500" }
+    : /海鲜|寿司|丼|蟹|鱼|sushi|kaisendon|炉端/.test(s)
+    ? { emoji: "🍣", bg: "from-sky-600 to-cyan-500" }
+    : /烤肉|成吉思汗|烧肉|肉|jingisukan|yakiniku/.test(s)
+    ? { emoji: "🥩", bg: "from-rose-700 to-orange-600" }
+    : /居酒屋|串|酒|izakaya/.test(s)
+    ? { emoji: "🍢", bg: "from-amber-700 to-stone-700" }
+    : /炸猪排|定食|天妇罗|tonkatsu|tempura/.test(s)
+    ? { emoji: "🍱", bg: "from-yellow-600 to-amber-600" }
+    : /甜品|咖啡|蛋糕|cafe|dessert/.test(s)
+    ? { emoji: "☕", bg: "from-pink-600 to-rose-400" }
+    : /汉堡|burger/.test(s)
+    ? { emoji: "🍔", bg: "from-orange-500 to-amber-500" }
+    : { emoji: "🍽️", bg: "from-slate-700 to-slate-500" };
+}
+
+const DISH_JA_MAP = {
+  kaisendon: "海鮮丼",
+  "seafood bowl": "海鮮丼",
+  "seafood donburi": "海鮮丼",
+  "soup curry": "スープカレー",
+  "miso ramen": "味噌ラーメン",
+  "shio ramen": "塩ラーメン",
+  "shoyu ramen": "醤油ラーメン",
+  ramen: "ラーメン",
+  jingisukan: "ジンギスカン",
+  "genghis khan": "ジンギスカン",
+  "mutton barbecue": "ジンギスカン",
+  izakaya: "居酒屋",
+  tonkatsu: "豚カツ",
+  yakitori: "焼き鳥",
+  unagi: "うな丼",
+  soba: "蕎麦",
+  udon: "うどん",
+  tempura: "天ぷら",
+  sushi: "寿司",
+  sashimi: "刺身",
+  uni: "ウニ",
+  crab: "カニ",
+  "king crab": "タラバガニ",
+  "hairy crab": "ケガニ",
+  butadon: "豚丼",
+  "pork bowl": "豚丼",
+  gyudon: "牛丼",
+  sukiyaki: "すき焼き",
+  shabu: "しゃぶしゃぶ",
+  curry: "カレーライス",
+  yakiniku: "焼肉",
+  "soft cream": "ソフトクリーム",
+  "soft serve": "ソフトクリーム",
+  parfait: "パフェ",
+  hamburg: "ハンバーグ",
+  katsu: "カツ丼",
+  omurice: "オムライス",
+  ika: "イカ",
+};
+
+async function fetchWikiPageImage(host, q) {
+  const url = `https://${host}/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrnamespace=0&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=640&format=json&origin=*`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  const pages = Object.values(data?.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
+  for (const p of pages) {
+    const t = p?.thumbnail?.source || "";
+    if (t && /^https:\/\//.test(t) && !/\.(svg|pdf)$/i.test(t.split("?")[0])) return t;
+  }
+  return null;
+}
+
+async function fetchDishPhotoFromWiki(query) {
+  const raw = String(query || "").trim();
+  if (!raw) return null;
+  if (DISH_PHOTO_CACHE[raw]) return DISH_PHOTO_CACHE[raw];
+  const tries = [];
+  const low = raw.toLowerCase();
+  for (const [k, ja] of Object.entries(DISH_JA_MAP)) {
+    if (low.includes(k)) {
+      tries.push(["ja.wikipedia.org", ja]);
+      break;
+    }
+  }
+  if (/[\u3040-\u30ff\u4e00-\u9faf]/.test(raw)) tries.push(["ja.wikipedia.org", raw]);
+  tries.push(["en.wikipedia.org", raw]);
+  const seen = new Set();
+  for (const [host, q] of tries) {
+    const key = host + "::" + q;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    try {
+      const img = await fetchWikiPageImage(host, q);
+      if (img) {
+        DISH_PHOTO_CACHE[raw] = img;
+        return img;
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+
+async function hydrateMealPhotos(list) {
+  if (!Array.isArray(list)) return;
+  let changed = false;
+  await Promise.all(
+    list.map(async (r) => {
+      if (r.photoUrl) return;
+      const cands = [
+        r.signatureDishQuery,
+        Array.isArray(r.signatureDishes) && r.signatureDishes[0],
+        r.genre,
+      ].filter(Boolean);
+      for (const q of cands) {
+        const u = await fetchDishPhotoFromWiki(q);
+        if (u) {
+          r.photoUrl = u;
+          changed = true;
+          break;
+        }
+      }
+    })
+  );
+  if (changed) {
+    const m = document.getElementById("restaurant-modal");
+    const b = document.getElementById("meal-modal-body");
+    if (m && !m.classList.contains("hidden")) {
+      const st = b ? b.scrollTop : 0;
+      renderMealModal();
+      if (b) b.scrollTop = st;
+    }
+  }
+}
+
+function buildGoogleMapsUrl(item, cityObj) {
+  if (item && item.mapsQuery) {
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(item.mapsQuery);
+  }
+  const rawTitle = String(item?.title || "")
+    .replace(/[（(][^）)]*[）)]/g, " ")
+    .replace(/^(入住|退房|出发|前往|抵达|步行至|乘车前往|乘坐|午餐\s*·|晚餐\s*·|用餐\s*·)/, "")
+    .trim();
+  const cityName = cityObj ? cityObj.name.split("/")[0].split("·")[0] : "";
+  const region = cityName && (cityName.includes("东京") || cityName.includes("富士")) ? "日本" : "北海道";
+  const query = [rawTitle, cityName, region].filter(Boolean).join(" ");
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+}
+
+function renderMapButtons(item, cityObj) {
+  if (item && Array.isArray(item.mapsLocations) && item.mapsLocations.length > 0) {
+    return item.mapsLocations
+      .filter((loc) => loc && loc.query)
+      .map(
+        (loc) =>
+          `<a href="${"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(loc.query)}" target="_blank" rel="noopener" class="inline-flex items-center gap-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">📍 ${escapeHtml(loc.label || "地图")}</a>`
+      )
+      .join("");
+  }
+  return `<a href="${buildGoogleMapsUrl(item, cityObj)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">📍 地图</a>`;
+}
+
+function isMealNode(item) {
+  if (!item) return false;
+  const title = String(item.title || "");
+  return item.type === "food" || (/午餐|晚餐|午饭|晚饭/.test(title) && !/办理入住|退房/.test(title));
+}
+
+function extractTimeHHMM(timeStr, fallback = "12:00") {
+  const m = String(timeStr || "").match(/(\d{1,2}):(\d{2})/);
+  if (m) return `${String(m[1]).padStart(2, "0")}:${m[2]}`;
+  if (/晚/.test(String(timeStr || ""))) return "18:30";
+  if (/午/.test(String(timeStr || ""))) return "12:00";
+  return fallback;
+}
+
+function openMealModal(dateStr, idx) {
+  const dayObj = DAYS.find((d) => d.date === dateStr);
+  if (!dayObj) return;
+  const timeline = getEffectiveTimelineInfo(dateStr).timeline;
+  const item = timeline[idx];
+  if (!item) return;
+  const prevItem = idx > 0 ? timeline[idx - 1] : null;
+  const nextItem = idx < timeline.length - 1 ? timeline[idx + 1] : null;
+  const city = CITIES[dayObj.cityKey] || CITIES.Tokyo;
+  const defaultLoc = prevItem
+    ? `${city.name} · ${String(prevItem.title || "").replace(/[（(][^）)]*[）)]/g, "").trim()}附近`
+    : city.name;
+  const isSharedMeal = inferItemScope(dayObj, item) === "shared";
+  state.mealModalCtx = {
+    date: dateStr,
+    idx,
+    mealTitle: item.title,
+    defaultTime: extractTimeHHMM(item.time, /晚/.test(item.title) ? "18:30" : "12:00"),
+    location: defaultLoc,
+    customNote: "",
+    cityKey: dayObj.cityKey,
+    cityName: city.name,
+    isFriendDay: isSharedMeal,
+    prevItem,
+    nextItem,
+    item,
+    fromSaved: false,
+  };
+  state.mealSelectedTags = isSharedMeal ? ["当地特色", "适合朋友同行"] : ["当地特色"];
+  state.mealView = "form";
+  state.mealLoading = false;
+  state.mealResults = null;
+  state.mealSelectedIdx = -1;
+  state.mealError = null;
+  const sub = document.getElementById("meal-modal-subtitle");
+  if (sub) sub.textContent = `${dateStr} · ${item.title} (${city.name})`;
+  document.getElementById("restaurant-modal").classList.remove("hidden");
+  renderMealModal();
+}
+
+function openSavedMealDetail(dateStr, idx) {
+  const dayObj = DAYS.find((d) => d.date === dateStr);
+  if (!dayObj) return;
+  const timeline = getEffectiveTimelineInfo(dateStr).timeline;
+  const item = timeline[idx];
+  if (!item || !item.aiMealDetail) return openMealModal(dateStr, idx);
+  const prevItem = idx > 0 ? timeline[idx - 1] : null;
+  const nextItem = idx < timeline.length - 1 ? timeline[idx + 1] : null;
+  const city = CITIES[dayObj.cityKey] || CITIES.Tokyo;
+  const isSharedMeal = inferItemScope(dayObj, item) === "shared";
+  state.mealModalCtx = {
+    date: dateStr,
+    idx,
+    mealTitle: item.title,
+    defaultTime: extractTimeHHMM(item.time, "12:00"),
+    location: city.name,
+    customNote: "",
+    cityKey: dayObj.cityKey,
+    cityName: city.name,
+    isFriendDay: isSharedMeal,
+    prevItem,
+    nextItem,
+    item,
+    fromSaved: true,
+  };
+  state.mealSelectedTags = isSharedMeal ? ["当地特色", "适合朋友同行"] : ["当地特色"];
+  state.mealResults = [item.aiMealDetail];
+  state.mealSelectedIdx = 0;
+  state.mealView = "detail";
+  state.mealLoading = false;
+  state.mealError = null;
+  const sub = document.getElementById("meal-modal-subtitle");
+  if (sub) sub.textContent = `${dateStr} · 已选定餐厅详情`;
+  document.getElementById("restaurant-modal").classList.remove("hidden");
+  renderMealModal();
+  if (!item.aiMealDetail.photoUrl) hydrateMealPhotos(state.mealResults);
+}
+
+function closeMealModal() {
+  const modal = document.getElementById("restaurant-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function toggleMealTag(tag) {
+  const i = state.mealSelectedTags.indexOf(tag);
+  if (i >= 0) state.mealSelectedTags.splice(i, 1);
+  else state.mealSelectedTags.push(tag);
+  renderMealModal();
+}
+
+function syncMealInputs() {
+  const tEl = document.getElementById("meal-time-input");
+  const lEl = document.getElementById("meal-location-input");
+  const cEl = document.getElementById("meal-custom-input");
+  if (state.mealModalCtx) {
+    if (tEl) state.mealModalCtx.defaultTime = tEl.value;
+    if (lEl) state.mealModalCtx.location = lEl.value;
+    if (cEl) state.mealModalCtx.customNote = cEl.value;
+  }
+}
+
+function locateForMeal() {
+  syncMealInputs();
+  const btn = document.getElementById("btn-meal-locate");
+  if (!navigator.geolocation) return void showToast("当前设备不支持定位，已保留预设区域");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "定位中...";
+  }
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      try {
+        const { latitude, longitude } = pos.coords;
+        const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=zh`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const locStr = [
+          data.city || data.locality || data.principalSubdivision,
+          data.locality !== data.city ? data.locality : "",
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
+        if (locStr && state.mealModalCtx) {
+          state.mealModalCtx.location = locStr;
+          showToast("📍 已更新当前位置");
+        }
+      } catch (e) {
+        showToast("逆地理编码失败，已保留当前输入");
+      } finally {
+        renderMealModal();
+      }
+    },
+    () => {
+      showToast("定位未授权，已使用当前城市/上一站");
+      renderMealModal();
+    },
+    { timeout: 6000 }
+  );
+}
+
+function parseMealJson(text) {
+  const m = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const raw = m ? m[1].trim() : text.trim();
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : Array.isArray(parsed.restaurants) ? parsed.restaurants : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function runAiMealRecommend() {
+  syncMealInputs();
+  if (!state.geminiApiKey) return void openAiSettingsModal(() => runAiMealRecommend());
+  const ctx = state.mealModalCtx;
+  if (!ctx) return;
+  const hardStops =
+    getEffectiveTimelineInfo(ctx.date)
+      .timeline.filter((x) => x.isHard)
+      .map((x) => `${x.time} ${x.title}`)
+      .join("、") || "无";
+  const w = await getWeatherForCityDate(ctx.cityKey, ctx.date);
+  const wStr = w ? `${w.min}~${w.max}°C, ${w.desc}, 风速${w.wind}km/h` : "冬季低温";
+  state.mealLoading = true;
+  state.mealError = null;
+  state.mealView = "list";
+  ctx.fromSaved = false;
+  renderMealModal();
+  const tagsStr = state.mealSelectedTags.length ? state.mealSelectedTags.join("、") : "不限（推荐当地高口碑）";
+  const partyNote = ctx.isFriendDay
+    ? "2人朋友同行（推荐完整点餐请给出适合2人分享的组合，含主菜+配菜/小食+饮品及总价估算）"
+    : "1人独行（推荐完整点餐请给出适合1人的套餐/单品+饮品及总价估算）";
+  const prompt = `你是一位精通日本（东京/北海道）美食与行程规划的向导。请联网检索真实存在的附近餐厅，为用户推荐 **3–5 家** 最适合的餐厅。\n\n用餐信息：\n- 日期与时段：${ctx.date} ${ctx.defaultTime}（原节点：${ctx.mealTitle}）\n- 同行人数：${partyNote}\n- 所在位置/区域：${ctx.location}（城市：${ctx.cityName}）\n- 偏好标签：${tagsStr}\n- 补充要求：${ctx.customNote || "无"}\n- 当日天气：${wStr}\n- 前一站：${ctx.prevItem ? `${ctx.prevItem.time} ${ctx.prevItem.title}` : "无"}\n- 后一站：${ctx.nextItem ? `${ctx.nextItem.time} ${ctx.nextItem.title}` : "无"}\n- 当日硬性节点：${hardStops}\n\n请从「要求符合度、距离、对行程的影响、营业时间、排队多少」五个维度综合评估，严格返回一个 JSON 代码块（\`\`\`json ... \`\`\`），格式如下（确保是真实存在的店名）：\n\`\`\`json\n{\n  "restaurants": [\n    {\n      "name": "真实店名（可附日文名）",\n      "genre": "菜系/类型",\n      "googleRating": "4.3",\n      "reviewCount": "1,240条评价",\n      "priceRange": "人均价格(如¥1,500–2,500)",\n      "distance": "距当前位置/上一站距离与步行时间",\n      "openHours": "营业时间与是否匹配当前时段",\n      "queueLevel": "排队程度(如: 几乎免排/约15分钟/热门需排队)",\n      "itineraryImpact": "对前后行程的影响评估",\n      "summary": "简短一句话简介",\n      "signatureDishes": ["特色菜1", "特色菜2", "特色菜3"],\n      "signatureDishQuery": "用于检索菜品图的英文关键词（如 Miso Ramen / Soup Curry / Kaisendon / Jingisukan）",\n      "recommendedOrder": "完整点餐建议（主菜 + 配菜/小食 + 饮品 + 预估总价日元，可直接照着点）",\n      "reason": "结合偏好/天气/行程的推荐理由",\n      "address": "详细地址",\n      "mapsQuery": "Google Maps 搜索关键词（日文店名 + 城市）",\n      "transitFromPrev": "从上一站到餐厅的紧凑交通建议（如 🚶 步行约 6 分钟）",\n      "transitToNext": "从餐厅到下一站的紧凑交通建议（如 🚋 函馆市电 2 路 · 约 10 分钟）"\n    }\n  ]\n}\n\`\`\``;
+  try {
+    let res;
+    let usedSearch = true;
+    try {
+      res = await callGeminiApi(prompt, true);
+    } catch (searchErr) {
+      usedSearch = false;
+      res = await callGeminiApi(
+        `联网搜索暂受限，请基于你所知的真实高口碑餐厅，按要求严格返回 JSON 代码块：\n${prompt}`,
+        false
+      );
+    }
+    const list = parseMealJson(res.text);
+    if (!list || !list.length) throw new Error("未能解析餐厅 JSON 列表，请重试或换个表述。");
+    state.mealResults = list;
+    state.mealSources = res.sources || [];
+    state.mealUsedSearch = usedSearch;
+    state.mealView = "list";
+    hydrateMealPhotos(list);
+  } catch (err) {
+    state.mealError = err.message || "AI 推荐失败";
+  } finally {
+    state.mealLoading = false;
+    renderMealModal();
+  }
+}
+
+function selectMealDetail(i) {
+  state.mealSelectedIdx = i;
+  state.mealView = "detail";
+  renderMealModal();
+}
+
+function backToMealList() {
+  state.mealView = "list";
+  renderMealModal();
+}
+
+function backToMealForm() {
+  if (state.mealModalCtx) state.mealModalCtx.fromSaved = false;
+  state.mealView = "form";
+  renderMealModal();
+}
+
+function copyRecommendedOrder() {
+  const r = state.mealResults?.[state.mealSelectedIdx];
+  if (r && r.recommendedOrder) copyText(`${r.name} 点餐建议：${r.recommendedOrder}`);
+}
+
+function applySelectedMeal() {
+  const ctx = state.mealModalCtx;
+  const r = state.mealResults?.[state.mealSelectedIdx];
+  if (!ctx || !r) return;
+  const dayObj = DAYS.find((d) => d.date === ctx.date);
+  if (!dayObj) return;
+  const tlInfo = getEffectiveTimelineInfo(ctx.date);
+  const baseList = tlInfo.timeline.map((x) => Object.assign({}, x));
+  const idx = ctx.idx;
+  if (!baseList[idx]) return;
+  const origScope = inferItemScope(dayObj, baseList[idx]);
+  const dishes =
+    (Array.isArray(r.signatureDishes)
+      ? r.signatureDishes
+      : Array.isArray(r.recommendedDishes)
+      ? r.recommendedDishes
+      : []
+    ).join("、") ||
+    r.recommendedDishes ||
+    "";
+  const mealPrefix = /晚/.test(ctx.mealTitle) ? "晚餐" : /午/.test(ctx.mealTitle) ? "午餐" : "用餐";
+  const ratingText = r.googleRating ? `⭐${r.googleRating}` : "";
+  baseList[idx] = {
+    ...baseList[idx],
+    scope: origScope,
+    time: ctx.defaultTime || baseList[idx].time,
+    title: `${mealPrefix} · ${r.name}`,
+    detail: `${ratingText ? ratingText + " · " : ""}${r.summary || r.reason || ""}${dishes ? "｜特色：" + dishes : ""}`,
+    type: "food",
+    tag: r.genre || "AI推荐",
+    mapsQuery: r.mapsQuery || `${r.name} ${ctx.cityName}`,
+    transitFromPrev: r.transitFromPrev || baseList[idx].transitFromPrev,
+    aiMealDetail: Object.assign({}, r),
+  };
+  if (idx < baseList.length - 1 && r.transitToNext && inferItemScope(dayObj, baseList[idx + 1]) === origScope) {
+    baseList[idx + 1] = { ...baseList[idx + 1], transitFromPrev: r.transitToNext };
+  }
+  const summary = `已选定${mealPrefix}餐厅「${r.name}」（点击该餐厅可查看 AI 详情与点餐单）`;
+  saveTimelineOverride(ctx.date, baseList, summary, null, {
+    forceShared: origScope === "shared",
+    forcePrivate: origScope !== "shared",
+  });
+  closeMealModal();
+  render({ preserveScroll: true, skipDateScroll: true });
+  showToast(`✅ 已更新为「${r.name}」`);
+}
+
+function renderDishBanner(r, heightCls = "h-24") {
+  const fb = getDishFallbackStyle(
+    (r.signatureDishQuery || "") +
+      " " +
+      (r.genre || "") +
+      " " +
+      (Array.isArray(r.signatureDishes) ? r.signatureDishes.join(" ") : "")
+  );
+  const photo = r.photoUrl || "";
+  return `
+    <div class="relative w-full ${heightCls} rounded-xl overflow-hidden bg-gradient-to-br ${fb.bg} flex items-center justify-center shrink-0">
+      <div class="text-white/95 flex flex-col items-center justify-center gap-0.5 select-none">
+        <span class="text-3xl">${fb.emoji}</span>
+        <span class="text-[10px] font-semibold opacity-90 px-2 truncate max-w-[90%]">${escapeHtml((Array.isArray(r.signatureDishes) && r.signatureDishes[0]) || r.genre || "特色料理")}</span>
+      </div>
+      ${photo ? `<img src="${escapeHtml(photo)}" alt="${escapeHtml(r.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover" />` : ""}
+      ${r.googleRating ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-slate-900/80 backdrop-blur text-amber-300 text-[11px] font-bold shadow">⭐ ${escapeHtml(r.googleRating)}</span>` : ""}
+    </div>
+  `;
+}
+
+function renderMealModal() {
+  const body = document.getElementById("meal-modal-body");
+  const ctx = state.mealModalCtx;
+  if (!body || !ctx) return;
+  if (state.mealView === "form") {
+    body.innerHTML = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1" for="meal-time-input">用餐时间</label>
+          <input id="meal-time-input" type="time" value="${escapeHtml(ctx.defaultTime)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1" for="meal-location-input">所在位置 / 区域</label>
+          <div class="flex gap-1.5">
+            <input id="meal-location-input" type="text" value="${escapeHtml(ctx.location)}" placeholder="例如 函馆朝市附近" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            <button id="btn-meal-locate" type="button" onclick="locateForMeal()" class="px-2 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-[10px] font-semibold shrink-0">📍 定位当前位置</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-semibold text-slate-700">偏好 Tag 多选（可组合）</span>
+          <span class="text-[10px] text-slate-500">${ctx.isFriendDay ? "👥 按2人同行推荐点餐" : "🧑 按1人独行推荐点餐"}</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          ${MEAL_TAGS.map(
+            (tag) =>
+              `<button type="button" onclick="toggleMealTag('${tag}')" class="px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${state.mealSelectedTags.includes(tag) ? "bg-orange-500 text-white border-orange-500 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:border-orange-300"}">${tag}</button>`
+          ).join("")}
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-700 mb-1" for="meal-custom-input">自定义补充要求（可选）</label>
+        <input id="meal-custom-input" type="text" value="${escapeHtml(ctx.customNote)}" placeholder="如：不吃生食、想找能刷卡的店、预算¥2000内..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-orange-500" />
+      </div>
+
+      <button type="button" onclick="runAiMealRecommend()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:opacity-95 text-white font-bold text-xs shadow-sm transition">
+        ✨ AI 推荐餐厅
+      </button>
+    `;
+  } else if (state.mealView === "list") {
+    if (state.mealLoading) {
+      body.innerHTML = `<div class="py-8 text-center text-xs text-orange-800 space-y-2"><div class="text-2xl animate-pulse">🍜</div><div>正在检索「${escapeHtml(ctx.location)}」附近符合偏好的餐厅...</div></div>`;
+    } else if (state.mealError) {
+      body.innerHTML = `
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">⚠️ ${escapeHtml(state.mealError)}</div>
+        <button type="button" onclick="backToMealForm()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">🔄 重选 Tag 重新生成</button>
+      `;
+    } else if (state.mealResults && state.mealResults.length) {
+      const sourcesHtml =
+        state.mealUsedSearch && Array.isArray(state.mealSources) && state.mealSources.length
+          ? `<div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500 mt-1"><span>🌐 来源：</span>${state.mealSources
+              .slice(0, 4)
+              .map(
+                (s) =>
+                  `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-orange-600 truncate max-w-[180px]">${escapeHtml(s.title || "网页来源")}</a>`
+              )
+              .join(" · ")}</div>`
+          : "";
+      body.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold text-slate-600">${state.mealUsedSearch ? "🌐 实时联网推荐（评分/营业时间优先参考 Google Maps 与官网）" : "🤖 AI 推荐（未联网）"} · 点击卡片看详情与点餐单</span>
+          <button type="button" onclick="backToMealForm()" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0">🔄 重选 Tag</button>
+        </div>
+        ${sourcesHtml}
+        <div class="space-y-3">
+          ${state.mealResults
+            .map((r, i) => {
+              const sigStr =
+                (Array.isArray(r.signatureDishes)
+                  ? r.signatureDishes
+                  : Array.isArray(r.recommendedDishes)
+                  ? r.recommendedDishes
+                  : []
+                ).join("、") || "";
+              return `
+                <button type="button" onclick="selectMealDetail(${i})" class="w-full text-left p-2.5 rounded-2xl bg-slate-50 hover:bg-orange-50/70 border border-slate-200 hover:border-orange-300 transition space-y-2 shadow-sm">
+                  ${renderDishBanner(r, "h-28")}
+                  <div class="space-y-1 px-0.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="text-sm font-bold text-slate-900">${escapeHtml(r.name)}</div>
+                        <div class="text-[11px] text-orange-700 font-medium">${escapeHtml(r.genre || "")} ${r.reviewCount ? "· " + escapeHtml(r.reviewCount) : ""} ${r.priceRange ? "· " + escapeHtml(r.priceRange) : ""}</div>
+                      </div>
+                      <span class="text-[11px] text-slate-400 shrink-0">详情 →</span>
+                    </div>
+                    <p class="text-[11px] text-slate-700 leading-snug">${escapeHtml(r.summary || "")}</p>
+                    ${sigStr ? `<div class="text-[11px] text-slate-800"><b>特色菜：</b>${escapeHtml(sigStr)}</div>` : ""}
+                    <div class="text-[11px] text-indigo-900 leading-snug"><b>理由：</b>${escapeHtml(r.reason || "")}</div>
+                    <div class="flex flex-wrap gap-1 pt-0.5">
+                      ${r.distance ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">📏 ${escapeHtml(r.distance)}</span>` : ""}
+                      ${r.queueLevel ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">⏱️ ${escapeHtml(r.queueLevel)}</span>` : ""}
+                      ${r.openHours ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600">🕒 ${escapeHtml(r.openHours)}</span>` : ""}
+                      ${r.itineraryImpact ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800">📅 ${escapeHtml(r.itineraryImpact)}</span>` : ""}
+                    </div>
+                  </div>
+                </button>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+  } else if (state.mealView === "detail") {
+    const r = state.mealResults?.[state.mealSelectedIdx];
+    if (!r) return backToMealList();
+    const sigArr = Array.isArray(r.signatureDishes)
+      ? r.signatureDishes
+      : Array.isArray(r.recommendedDishes)
+      ? r.recommendedDishes
+      : [];
+    const mapsUrl = buildGoogleMapsUrl(
+      { mapsQuery: r.mapsQuery || `${r.name} ${ctx.cityName}`, title: r.name },
+      CITIES[ctx.cityKey]
+    );
+    body.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        ${ctx.fromSaved ? '<span class="text-[11px] font-bold text-emerald-700">✅ 当前已选餐厅</span>' : '<button type="button" onclick="backToMealList()" class="text-[11px] font-semibold text-slate-600 hover:text-slate-900">← 返回列表</button>'}
+        <button type="button" onclick="backToMealForm()" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">🔄 重选/换一家</button>
+      </div>
+
+      ${renderDishBanner(r, "h-40")}
+
+      <div class="space-y-1.5">
+        <div class="flex items-start justify-between gap-2">
+          <h4 class="text-base font-bold text-slate-900">${escapeHtml(r.name)}</h4>
+          ${r.googleRating ? `<span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">⭐ ${escapeHtml(r.googleRating)}</span>` : ""}
+        </div>
+        <div class="text-xs text-orange-700 font-medium">${escapeHtml(r.genre || "")} ${r.reviewCount ? "· " + escapeHtml(r.reviewCount) : ""} ${r.priceRange ? "· " + escapeHtml(r.priceRange) : ""}</div>
+        <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(r.summary || "")}</p>
+      </div>
+
+      ${
+        sigArr.length
+          ? `<div class="rounded-xl bg-amber-50/70 border border-amber-200 p-2.5 space-y-1"><div class="text-[11px] font-bold text-amber-900">🥢 特色菜</div><div class="flex flex-wrap gap-1.5">${sigArr.map((d) => `<span class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-amber-200 text-amber-950 font-medium">${escapeHtml(d)}</span>`).join("")}</div></div>`
+          : ""
+      }
+
+      ${
+        r.recommendedOrder
+          ? `<div class="rounded-xl bg-indigo-50/80 border border-indigo-200 p-3 space-y-1.5"><div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold text-indigo-900">🧾 推荐完整点餐 (${ctx.isFriendDay ? "2人同行" : "1人独行"})</span><button type="button" onclick="copyRecommendedOrder()" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-100">📋 复制点餐</button></div><p class="text-xs text-slate-800 leading-relaxed">${escapeHtml(r.recommendedOrder)}</p></div>`
+          : ""
+      }
+
+      <div class="space-y-1.5 text-xs bg-slate-50 rounded-xl p-3 border border-slate-200">
+        <div><b>💡 推荐理由：</b>${escapeHtml(r.reason || "-")}</div>
+        <div><b>📍 地址：</b>${escapeHtml(r.address || "请在 Google 地图中查看")}</div>
+        <div><b>📏 距离：</b>${escapeHtml(r.distance || "-")}</div>
+        <div><b>🕒 营业时间：</b>${escapeHtml(r.openHours || "-")}</div>
+        <div><b>⏱️ 排队预估：</b>${escapeHtml(r.queueLevel || "-")}</div>
+        <div><b>📅 对行程影响：</b>${escapeHtml(r.itineraryImpact || "-")}</div>
+        ${r.transitFromPrev ? `<div class="pt-1 border-t border-slate-200 text-[11px] text-slate-600"><b>去程交通：</b>${escapeHtml(r.transitFromPrev)}</div>` : ""}
+        ${r.transitToNext ? `<div class="text-[11px] text-slate-600"><b>前往下一站：</b>${escapeHtml(r.transitToNext)}</div>` : ""}
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <a href="${mapsUrl}" target="_blank" rel="noopener" class="py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold text-center transition">
+          📍 在 Google 地图中打开
+        </a>
+        ${
+          ctx.fromSaved
+            ? '<button type="button" onclick="backToMealForm()" class="py-2.5 px-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs font-bold transition">🔄 更换其他餐厅</button>'
+            : '<button type="button" onclick="applySelectedMeal()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">✅ 选定并更新行程</button>'
+        }
+      </div>
+    `;
+  }
+  if (window.lucide) lucide.createIcons();
+}
+
+function scrollActiveDateIntoView() {
+  const strip = document.getElementById("date-strip");
+  if (!strip) return;
+  if (typeof state._dateStripScrollLeft === "number") {
+    strip.scrollLeft = state._dateStripScrollLeft;
+    state._dateStripScrollLeft = null;
+  }
+  const behavior = state._dateStripScrollBehavior || "auto";
+  state._dateStripScrollBehavior = "auto";
+  const activeBtn = strip.querySelector(`button[data-date="${state.selectedDate}"]`);
+  if (activeBtn) {
+    const targetLeft = Math.max(
+      0,
+      (activeBtn.offsetLeft || 0) - (strip.clientWidth || 0) / 2 + (activeBtn.offsetWidth || 0) / 2
+    );
+    try {
+      if (typeof strip.scrollTo === "function") strip.scrollTo({ left: targetLeft, behavior });
+      else strip.scrollLeft = targetLeft;
+    } catch (e) {
+      strip.scrollLeft = targetLeft;
+    }
+  }
+}
+
+function render(opts) {
+  const preserveScroll = !(opts && opts.preserveScroll === false);
+  const main = document.getElementById("main-content");
+  const dayObj = DAYS.find((d) => d.date === state.selectedDate) || DAYS[0];
+  const savedScrollY =
+    (preserveScroll &&
+      ((typeof window.scrollY === "number" ? window.scrollY : 0) ||
+        (document.documentElement && document.documentElement.scrollTop) ||
+        (document.body && document.body.scrollTop))) ||
+    0;
+  const prevMinHeight = main && main.style ? main.style.minHeight : "";
+  if (preserveScroll && savedScrollY > 0 && main && main.style && main.offsetHeight) {
+    main.style.minHeight = main.offsetHeight + "px";
+  }
+  updateAiKeyDot();
+  const headerBadge = document.getElementById("header-friend-badge");
+  const jumpBtnLabel = document.getElementById("btn-jump-label");
+  if (headerBadge) {
+    if (state.activeTab === "itinerary" && dayObj.friend) headerBadge.classList.remove("hidden");
+    else headerBadge.classList.add("hidden");
+  }
+  const defDate = getDefaultDate();
+  if (jumpBtnLabel) jumpBtnLabel.textContent = defDate === TRIP_START ? "回到Day 1" : "回到今日";
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    const isActive = btn.dataset.tab === state.activeTab;
+    btn.classList.toggle("text-[#1b365d]", isActive);
+    btn.classList.toggle("font-semibold", isActive);
+    btn.classList.toggle("bg-sky-50", isActive);
+    btn.classList.toggle("text-slate-400", !isActive);
+    btn.classList.toggle("font-medium", !isActive);
+  });
+  if (state.activeTab === "itinerary") {
+    renderItinerary(main, dayObj);
+    if (!(preserveScroll && opts && opts.skipDateScroll)) {
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(scrollActiveDateIntoView);
+      else scrollActiveDateIntoView();
+    }
+  } else if (state.activeTab === "bookings") {
+    renderBookings(main);
+  } else {
+    renderTransit(main);
+  }
+  if (window.lucide) lucide.createIcons();
+  if (preserveScroll && savedScrollY > 0) {
+    const restore = () => {
+      try {
+        if (typeof window.scrollTo === "function") window.scrollTo({ top: savedScrollY, behavior: "instant" });
+      } catch (e) {
+        try {
+          window.scrollTo(0, savedScrollY);
+        } catch (e2) {}
+      }
+      if (main && main.style) main.style.minHeight = prevMinHeight;
+    };
+    restore();
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => {
+        restore();
+        requestAnimationFrame(restore);
+      });
+    }
+  } else if (main && main.style && main.style.minHeight !== prevMinHeight) {
+    main.style.minHeight = prevMinHeight;
+  }
+}
+
+function renderTagBadge(tag, isHard) {
+  let pills = "";
+  if (tag) {
+    let cls = "bg-slate-100 text-slate-600";
+    if (tag.includes("已预付")) cls = "bg-emerald-100 text-emerald-800";
+    else if (tag.includes("已订") || tag.includes("已预约")) cls = "bg-sky-100 text-sky-800";
+    else if (tag.includes("需预约")) cls = "bg-amber-100 text-amber-800";
+    else if (tag.includes("暂定")) cls = "bg-violet-100 text-violet-800";
+    else if (tag.includes("硬性")) cls = "bg-rose-100 text-rose-700";
+    pills += `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${cls}">${escapeHtml(tag)}</span>`;
+  }
+  if (isHard && !(tag && tag.includes("硬性"))) {
+    pills += '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">🔒 硬性</span>';
+  }
+  return pills;
+}
+
+function renderItinerary(container, dayObj) {
+  const oldStrip = document.getElementById("date-strip");
+  const prevStripScrollLeft = oldStrip ? oldStrip.scrollLeft : null;
+  state._dateStripScrollLeft = prevStripScrollLeft;
+  state._dateStripScrollBehavior = prevStripScrollLeft !== null ? "smooth" : "auto";
+  const idx = DAYS.findIndex((d) => d.date === dayObj.date);
+  const tomorrowObj = idx < DAYS.length - 1 ? DAYS[idx + 1] : null;
+  const city = CITIES[dayObj.cityKey] || CITIES.Tokyo;
+  const matchingDeadlines = IS_FRIEND_APP ? [] : HOTELS.filter((h) => h.cancelDeadline === dayObj.date);
+  const tlInfo = getEffectiveTimelineInfo(dayObj.date);
+  const activeTimeline = tlInfo.timeline;
+
+  const datePillsHtml = DAYS.map((d, i) => {
+    const active = d.date === dayObj.date;
+    const mDay = d.date.slice(5).replace("-", "/");
+    const hasDeadline = !IS_FRIEND_APP && HOTELS.some((h) => h.cancelDeadline === d.date);
+    let cls = "bg-white border-slate-200 text-slate-700";
+    if (d.friend && !active) cls = "bg-amber-50 border-amber-300 text-amber-900";
+    if (active) {
+      cls = d.friend
+        ? "bg-amber-500 border-amber-600 text-white shadow-md scale-[1.03]"
+        : "bg-[#1b365d] border-[#1b365d] text-white shadow-md scale-[1.03]";
+    }
+    return `
+      <button data-date="${d.date}" onclick="selectDate('${d.date}')" class="shrink-0 flex flex-col items-center px-3 py-2 rounded-2xl border transition ${cls} relative">
+        ${hasDeadline ? '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-white" title="酒店退订截止日"></span>' : ""}
+        <span class="text-[10px] opacity-80">D${i + 1} · ${d.weekday}</span>
+        <span class="text-xs font-bold mt-0.5">${mDay}</span>
+        <span class="text-[10px] truncate max-w-[46px] mt-0.5 ${active ? "text-white/90" : d.friend ? "text-amber-700 font-medium" : "text-slate-500"}">${(CITIES[d.cityKey] || CITIES.Tokyo).name.split("/")[0].split("·")[0]}</span>
+      </button>
+    `;
+  }).join("");
+
+  const dropdownOptions = DAYS.map(
+    (d, i) => `
+      <option value="${d.date}" ${d.date === dayObj.date ? "selected" : ""}>
+        Day ${i + 1} (${d.date} ${d.weekday}) - ${(CITIES[d.cityKey] || CITIES.Tokyo).name} ${d.friend ? "★共同行程" : ""}${d.tentative ? " [暂定]" : ""}
+      </option>
+    `
+  ).join("");
+
+  const farewellText = IS_FRIEND_APP
+    ? "祝返回福州一路平安顺遂，期待下一次冬日之约！"
+    : "祝返回温哥华一路平安，期待下一次日本冬日之旅。";
+
+  container.innerHTML = `
+    <section class="space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <select id="date-dropdown" onchange="selectDate(this.value)" class="w-full text-xs font-medium bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#1b365d]">
+          ${dropdownOptions}
+        </select>
+      </div>
+      <div id="date-strip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 pt-1">
+        ${datePillsHtml}
+      </div>
+    </section>
+
+    <section id="deadline-advisor-slot" class="${IS_FRIEND_APP ? "hidden" : ""}"></section>
+
+    <section class="rounded-2xl p-4 shadow-sm border ${dayObj.friend ? "friend-glow border-amber-300" : "bg-white border-slate-200"}">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${dayObj.friend ? "bg-amber-500 text-white" : "bg-[#1b365d] text-white"}">Day ${idx + 1}</span>
+            <span class="text-xs font-medium text-slate-500">${dayObj.date} ${dayObj.weekday}</span>
+            ${dayObj.friend ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">👥 共同行程</span>' : IS_FRIEND_APP ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">✈️ 个人往返</span>' : ""}
+            ${dayObj.tentative ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200">⏳ 暂定/待定方案</span>' : ""}
+          </div>
+          <h1 class="text-lg font-bold text-slate-900 mt-1.5 leading-snug">${dayObj.title}</h1>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 mt-3 text-xs">
+        <div class="bg-white/80 rounded-xl p-2.5 border border-slate-200/70">
+          <div class="text-slate-400 text-[10px] flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> 建议出发时间</div>
+          <div class="font-semibold text-slate-800 mt-0.5">${dayObj.departTime}</div>
+        </div>
+        <div class="bg-white/80 rounded-xl p-2.5 border border-slate-200/70">
+          <div class="text-slate-400 text-[10px] flex items-center gap-1"><i data-lucide="bed-double" class="w-3 h-3"></i> 当晚住宿</div>
+          <div class="font-semibold text-slate-800 mt-0.5 line-clamp-2">${dayObj.hotelName}</div>
+        </div>
+      </div>
+
+      <div id="today-weather-box" class="mt-2.5 bg-sky-50/90 border border-sky-200/80 rounded-xl p-2.5 flex items-center justify-between">
+        <div class="text-xs text-sky-900">正在加载 ${city.name} 天气...</div>
+      </div>
+
+      ${DRIFT_ICE_DATES.includes(dayObj.date) ? '<div id="drift-ice-slot"></div>' : ""}
+
+      <div class="mt-2.5 bg-white/85 rounded-xl p-2.5 border border-slate-200/70 text-xs text-slate-700 leading-relaxed space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-semibold text-slate-900">${IS_FRIEND_APP ? "📌 专属安全与出行贴士" : "📌 注意事项"}</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${state.aiDailyNotes[dayObj.date]?.text ? `<button type="button" onclick="resetAiDailyNotes('${dayObj.date}')" class="text-[10px] font-semibold text-slate-500 hover:text-slate-800 px-1.5 py-0.5 rounded border border-slate-200 bg-white">↺ 恢复预设</button>` : ""}
+            <button type="button" onclick="runAiDailyNotes('${dayObj.date}')" ${state.aiDailyNotesLoading[dayObj.date] ? "disabled" : ""} class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-gradient-to-r from-[#1b365d] to-indigo-600 text-white hover:opacity-95 disabled:opacity-60 transition">
+              ${state.aiDailyNotesLoading[dayObj.date] ? "更新中..." : "✨ AI 更新提醒"}
+            </button>
+          </div>
+        </div>
+        ${
+          state.aiDailyNotesLoading[dayObj.date]
+            ? `<div class="text-[11px] text-indigo-700">⏳ 正在结合今日天气、路面防滑与交通情报生成${IS_FRIEND_APP ? "专属健康防滑" : "实时"}提醒...</div>`
+            : state.aiDailyNotes[dayObj.date]?.error
+            ? `<div class="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1">⚠️ ${escapeHtml(state.aiDailyNotes[dayObj.date].error)}</div><div>${dayObj.notes}</div>`
+            : state.aiDailyNotes[dayObj.date]?.text
+            ? `<div class="text-[11px] text-slate-800 bg-indigo-50/70 border border-indigo-100 rounded-lg p-2 space-y-1"><div class="flex items-center justify-between text-[10px] font-bold text-indigo-900"><span>✨ ${IS_FRIEND_APP ? "AI 专属安全与防滑提醒（仅本人可见）" : "AI 实时行动提醒"}</span><span class="font-normal text-indigo-500">${state.aiDailyNotes[dayObj.date].updatedAt || ""}</span></div><div class="leading-relaxed">${formatAiText(state.aiDailyNotes[dayObj.date].text)}</div></div><details class="text-[10px] text-slate-500"><summary class="cursor-pointer select-none">查看预设原始提醒</summary><div class="mt-1 text-slate-600">${dayObj.notes}</div></details>`
+            : `<div>${dayObj.notes}</div>`
+        }
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="list-ordered" class="w-4 h-4 text-[#1b365d]"></i>
+          <span>当日时间轴与市内/城际交通</span>
+        </h2>
+        ${
+          tlInfo.isCustomized
+            ? `<button onclick="resetAiTimeline('${dayObj.date}')" class="text-[11px] font-semibold text-indigo-600 hover:underline">↺ 恢复原定行程</button>`
+            : '<span class="text-[11px] text-slate-400">含冬季低频班次实刻</span>'
+        }
+      </div>
+      <button onclick="openReplanModal()" class="w-full mb-3 text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition">
+        <span>✨ AI 分析调整当日后续行程</span>
+      </button>
+      ${
+        tlInfo.isCustomized
+          ? `<div class="mb-3 p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950"><div class="flex items-center justify-between text-[11px] font-bold text-indigo-900 mb-0.5"><span>✨ 已应用 AI 调整方案</span><span class="font-normal text-indigo-500">${tlInfo.updatedAt}</span></div><p class="leading-relaxed">${escapeHtml(tlInfo.summary)}</p></div>`
+          : ""
+      }
+      <div class="relative timeline-line space-y-2.5">
+        ${activeTimeline
+          .map((item, itemIdx) => {
+            const typeMap = {
+              transit: { bg: "bg-blue-100 text-blue-700", icon: "train-front" },
+              flight: { bg: "bg-indigo-100 text-indigo-700", icon: "plane" },
+              spot: { bg: "bg-emerald-100 text-emerald-700", icon: "camera" },
+              food: { bg: "bg-orange-100 text-orange-700", icon: "utensils" },
+              hotel: { bg: "bg-purple-100 text-purple-700", icon: "building-2" },
+              friend: { bg: "bg-amber-100 text-amber-700", icon: "users" },
+            };
+            const t = typeMap[item.type] || typeMap.spot;
+            const showMealBtn = isMealNode(item);
+            return `
+              ${
+                item.transitFromPrev
+                  ? `<div class="relative pl-10 py-0.5"><span class="absolute left-[12px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-300 border border-white"></span><div class="inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100/90 border border-slate-200/80 rounded-full px-2.5 py-0.5 leading-tight"><span>${escapeHtml(item.transitFromPrev)}</span></div></div>`
+                  : ""
+              }
+              <div class="relative pl-10 pb-1">
+                <div class="absolute left-0 top-0.5 w-8 h-8 rounded-full ${t.bg} flex items-center justify-center border-2 border-white shadow-sm">
+                  <i data-lucide="${t.icon}" class="w-4 h-4"></i>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold text-[#1b365d]">${escapeHtml(item.time)}</span>
+                  ${renderTagBadge(item.tag, item.isHard)}
+                  ${renderRiskBadge(item.riskLevel)}
+                </div>
+                ${
+                  item.aiMealDetail
+                    ? `<button type="button" onclick="openSavedMealDetail('${dayObj.date}', ${itemIdx})" class="text-left inline-flex items-center gap-1.5 mt-0.5 text-[15px] font-bold text-slate-900 hover:text-orange-700 leading-snug transition"><span>${escapeHtml(item.title)}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-orange-100 text-orange-800">详情</span></button>`
+                    : `<div class="inline-flex items-center gap-1.5 mt-0.5 text-[15px] font-bold text-slate-900 leading-snug"><span>${escapeHtml(item.title)}</span></div>`
+                }
+                <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(item.detail)}</p>
+                ${renderRiskNoteHtml(item)}
+                <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                  ${renderMapButtons(item, city)}
+                  ${
+                    showMealBtn
+                      ? `<button type="button" onclick="openMealModal('${dayObj.date}', ${itemIdx})" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 transition">🍽️ AI 推荐餐厅</button>`
+                      : ""
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+
+      ${
+        dayObj.nearby && dayObj.nearby.length
+          ? `<div class="mt-4 pt-3 border-t border-slate-100"><div class="text-[11px] font-semibold text-slate-500 mb-1.5">✨ 顺路推荐 / 周边补给</div><div class="flex flex-wrap gap-1.5">${dayObj.nearby.map((n) => `<span class="text-[11px] bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">${escapeHtml(n)}</span>`).join("")}</div></div>`
+          : ""
+      }
+    </section>
+
+    ${
+      tomorrowObj
+        ? `
+          <section class="bg-slate-800 text-white rounded-2xl p-4 shadow-md">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="text-xs font-bold text-sky-300 uppercase tracking-wider">明日预览 · ${tomorrowObj.date} ${tomorrowObj.weekday}</div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="runAiTomorrowNotes('${tomorrowObj.date}')" ${state.aiTomorrowNotesLoading[tomorrowObj.date] ? "disabled" : ""} class="text-[10px] font-bold bg-indigo-500/90 hover:bg-indigo-400 text-white px-2.5 py-1 rounded-lg transition disabled:opacity-60">
+                  ${state.aiTomorrowNotesLoading[tomorrowObj.date] ? "更新中..." : "✨ AI 更新明日提醒"}
+                </button>
+                <button onclick="selectDate('${tomorrowObj.date}')" class="text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg font-medium transition">
+                  切到明天 →
+                </button>
+              </div>
+            </div>
+            <div class="text-base font-bold mt-1 flex items-center gap-2 flex-wrap">
+              <span>${tomorrowObj.title}</span>
+              ${tomorrowObj.friend ? '<span class="text-[10px] bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">共同行程</span>' : ""}
+              ${tomorrowObj.tentative ? '<span class="text-[10px] bg-violet-400 text-slate-900 px-2 py-0.5 rounded-full">暂定</span>' : ""}
+            </div>
+            <div class="mt-2.5 grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-white/10 rounded-xl p-2.5">
+                <div class="text-slate-300 text-[10px]">建议起床 / 出发</div>
+                <div class="font-semibold mt-0.5">${tomorrowObj.departTime}</div>
+              </div>
+              <div id="tomorrow-weather-box" class="bg-white/10 rounded-xl p-2.5">
+                <div class="text-slate-300 text-[10px]">${(CITIES[tomorrowObj.cityKey] || CITIES.Tokyo).name} 明日天气</div>
+                <div class="font-semibold mt-0.5">加载中...</div>
+              </div>
+            </div>
+            <div class="mt-2.5 text-xs text-slate-200 leading-relaxed bg-white/5 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-amber-300">${IS_FRIEND_APP ? "明日专属准备提示" : "明日提示"}</span>
+                ${state.aiTomorrowNotes[tomorrowObj.date]?.text ? `<button type="button" onclick="resetAiTomorrowNotes('${tomorrowObj.date}')" class="text-[10px] text-slate-300 hover:text-white px-1.5 py-0.5 rounded bg-white/10">↺ 恢复预设</button>` : ""}
+              </div>
+              ${
+                state.aiTomorrowNotesLoading[tomorrowObj.date]
+                  ? `<div class="text-[11px] text-sky-200">⏳ 正在结合明日天气、交通与防滑装备需求生成准备清单...</div>`
+                  : state.aiTomorrowNotes[tomorrowObj.date]?.error
+                  ? `<div class="text-[11px] text-rose-300">⚠️ ${escapeHtml(state.aiTomorrowNotes[tomorrowObj.date].error)}</div><div>${tomorrowObj.notes}</div>`
+                  : state.aiTomorrowNotes[tomorrowObj.date]?.text
+                  ? `<div class="text-[11px] text-slate-100 bg-white/10 border border-white/15 rounded-lg p-2 space-y-1"><div class="flex items-center justify-between text-[10px] font-bold text-sky-300"><span>✨ ${IS_FRIEND_APP ? "AI 今晚打包 & 明日专属防滑提醒（仅本人可见）" : "AI 今晚准备 & 明日提醒"}</span><span class="font-normal text-slate-300">${state.aiTomorrowNotes[tomorrowObj.date].updatedAt || ""}</span></div><div class="leading-relaxed">${formatAiText(state.aiTomorrowNotes[tomorrowObj.date].text)}</div></div><details class="text-[10px] text-slate-300"><summary class="cursor-pointer select-none">查看预设原始提示</summary><div class="mt-1 text-slate-200">${tomorrowObj.notes}</div></details>`
+                  : `<div>${tomorrowObj.notes}</div>`
+              }
+            </div>
+          </section>
+        `
+        : `<section class="bg-slate-800 text-white rounded-2xl p-4 text-center"><div class="text-sm font-bold">🎉 旅程圆满收官！</div><p class="text-xs text-slate-300 mt-1">${farewellText}</p></section>`
+    }
+  `;
+
+  getWeatherForCityDate(dayObj.cityKey, dayObj.date).then((w) => {
+    const box = document.getElementById("today-weather-box");
+    if (box) {
+      box.innerHTML = `
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">${w.icon}</span>
+          <div>
+            <div class="text-xs font-bold text-slate-900">${city.name} · ${w.desc}</div>
+            <div class="text-[11px] text-slate-600">风速 ${w.wind} km/h · 降雪参考 ${w.snow} cm/月日均</div>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="text-sm font-bold text-[#1b365d]">${w.min}° / ${w.max}°C</div>
+          <div class="text-[10px] ${w.source === "live" ? "text-emerald-600 font-semibold" : "text-slate-400"}">
+            ${w.source === "live" ? "Open-Meteo 预报" : "2月历史气候参考"}
+          </div>
+        </div>
+      `;
+    }
+  });
+
+  if (tomorrowObj) {
+    getWeatherForCityDate(tomorrowObj.cityKey, tomorrowObj.date).then((w) => {
+      const tbox = document.getElementById("tomorrow-weather-box");
+      if (tbox) {
+        tbox.innerHTML = `
+          <div class="text-slate-300 text-[10px]">${(CITIES[tomorrowObj.cityKey] || CITIES.Tokyo).name} 明日天气</div>
+          <div class="font-semibold mt-0.5">${w.icon} ${w.min}°~${w.max}°C · ${w.desc}</div>
+        `;
+      }
+    });
+  }
+
+  renderDeadlineAdvisor(matchingDeadlines);
+  if (DRIFT_ICE_DATES.includes(dayObj.date)) {
+    updateDriftIceSlots();
+    if (!state.driftIceWeather && !state.driftIceLoading) fetchDriftIceWeather(false);
+  }
+}
+
+function renderAiDeadlineBox(aiData) {
+  if (!aiData) return "";
+  if (aiData.error) {
+    return `<div class="mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">⚠️ AI 请求失败：${escapeHtml(aiData.error)}</div>`;
+  }
+  if (aiData.text) {
+    return `
+      <div class="mt-2 p-3 rounded-xl bg-indigo-50/90 border border-indigo-200 text-xs text-slate-800 space-y-1">
+        <div class="flex items-center justify-between text-[11px] font-bold text-indigo-900">
+          <span>✨ Gemini AI 退订/调整建议</span>
+          <span class="font-normal text-indigo-500">${aiData.updatedAt || ""}</span>
+        </div>
+        <div class="leading-relaxed">${formatAiText(aiData.text)}</div>
+      </div>
+    `;
+  }
+  return "";
+}
+
+async function renderDeadlineAdvisor(matchingDeadlines) {
+  const slot = document.getElementById("deadline-advisor-slot");
+  if (!slot) return;
+  if (IS_FRIEND_APP) {
+    slot.innerHTML = "";
+    slot.classList.add("hidden");
+    return;
+  }
+  const remainingDeadlines = [
+    ...new Set(HOTELS.filter((h) => h.cancelDeadline && h.cancelDeadline >= state.selectedDate).map((h) => h.cancelDeadline)),
+  ].sort();
+  if (remainingDeadlines.length === 0) {
+    slot.innerHTML = "";
+    slot.classList.add("hidden");
+    return;
+  }
+  slot.classList.remove("hidden");
+  if (matchingDeadlines.length === 0) {
+    if (!state.selectedDeadlineCheck || !remainingDeadlines.includes(state.selectedDeadlineCheck)) {
+      state.selectedDeadlineCheck = remainingDeadlines[0];
+    }
+    const activeDl = state.selectedDeadlineCheck;
+    const aiData = state.aiDeadlineCache[activeDl];
+    slot.innerHTML = `
+      <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-rose-500"></i>
+            <span>酒店最晚退订日天气检查器</span>
+          </div>
+          <select onchange="state.selectedDeadlineCheck=this.value; renderDeadlineAdvisor(HOTELS.filter(h=>h.cancelDeadline===state.selectedDate));" class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700">
+            ${remainingDeadlines.map((dl) => `<option value="${dl}" ${activeDl === dl ? "selected" : ""}>截止 ${dl}</option>`).join("")}
+          </select>
+        </div>
+        <div id="deadline-preview-result" class="mt-2 text-xs text-slate-600">正在分析天气与退订建议...</div>
+        <div class="mt-2.5 flex items-center justify-between gap-2">
+          <button type="button" onclick="runAiDeadlineAdvice('${activeDl}')" ${state.aiDeadlineLoading ? "disabled" : ""} class="w-full text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition disabled:opacity-60">
+            <span>${state.aiDeadlineLoading ? "⏳ Gemini 正在分析天气与行程..." : "✨ AI 生成调整建议"}</span>
+          </button>
+        </div>
+        ${renderAiDeadlineBox(aiData)}
+      </div>
+    `;
+    const targets = HOTELS.filter((h) => h.cancelDeadline === activeDl);
+    if (targets.length) {
+      const cards = await Promise.all(
+        targets.map(async (h) => {
+          const ev = evaluateCancellationRisk(h, await getWeatherForCityDate(h.cityKey, h.checkIn));
+          return `
+            <div class="p-2.5 rounded-xl border ${ev.level === "action" ? "bg-rose-50 border-rose-300 text-rose-900" : ev.level === "warn" ? "bg-amber-50 border-amber-300 text-amber-900" : "bg-emerald-50 border-emerald-200 text-emerald-900"} mt-1.5">
+              <div class="font-bold text-xs">${h.city} · ${h.name.split(" (")[0]} (入住 ${h.checkIn})</div>
+              <div class="font-semibold text-[11px] mt-0.5">${ev.headline}</div>
+              <p class="text-[11px] mt-1 leading-relaxed opacity-90">${ev.advice}</p>
+            </div>
+          `;
+        })
+      );
+      const prevEl = document.getElementById("deadline-preview-result");
+      if (prevEl) prevEl.innerHTML = cards.join("");
+    }
+    return;
+  }
+  const activeDl = state.selectedDate;
+  const aiData = state.aiDeadlineCache[activeDl];
+  const cards = await Promise.all(
+    matchingDeadlines.map(async (h) => {
+      const w = await getWeatherForCityDate(h.cityKey, h.checkIn);
+      const ev = evaluateCancellationRisk(h, w);
+      return `
+        <div class="rounded-2xl p-3.5 border-2 ${ev.level === "action" ? "bg-rose-50 border-rose-400 text-rose-950" : "bg-amber-50 border-amber-400 text-amber-950"} shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-600 text-white">⏰ 今日为酒店最晚可退日 (${h.cancelDeadline})</span>
+            <span class="text-xs font-bold">${w.icon} ${w.min}°~${w.max}°C</span>
+          </div>
+          <div class="text-sm font-bold mt-2">${h.city} · ${h.name}</div>
+          <div class="text-xs font-bold mt-1">${ev.headline}</div>
+          <p class="text-xs mt-1 leading-relaxed">${ev.advice}</p>
+        </div>
+      `;
+    })
+  );
+  slot.innerHTML = `
+    <div class="space-y-2">
+      ${cards.join("")}
+      <button type="button" onclick="runAiDeadlineAdvice('${activeDl}')" ${state.aiDeadlineLoading ? "disabled" : ""} class="w-full text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition disabled:opacity-60">
+        <span>${state.aiDeadlineLoading ? "⏳ Gemini 正在分析天气与行程..." : "✨ AI 生成调整建议"}</span>
+      </button>
+      ${renderAiDeadlineBox(aiData)}
+    </div>
+  `;
+}
+
+function renderFlightSummaryCard() {
+  if (IS_FRIEND_APP) {
+    return `
+      <section class="bg-gradient-to-br from-sky-50 to-indigo-50 rounded-2xl p-3.5 shadow-sm border border-sky-200">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-[#1b365d]">✈️ 你的往返航班 &amp; 东京中转</h3>
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-sky-800 border border-sky-200">行李均免费</span>
+        </div>
+        <div class="mt-2 space-y-1.5 text-[11px] text-slate-700">
+          <div class="bg-white/85 rounded-xl px-2.5 py-1.5 border border-sky-100">
+            <div class="font-bold text-slate-900">国泰航空 · 2027-02-10 (周三) → 02-11 (周四)</div>
+            <div>厦门 XMN 20:40 → 东京成田 NRT T2 06:30+1（1次中转 · 往返 CNY 2,688）</div>
+          </div>
+          <div class="bg-white/85 rounded-xl px-2.5 py-1.5 border border-sky-100">
+            <div class="font-bold text-slate-900">AIR DO ADO59 · 2027-02-11 (周四) · 直航</div>
+            <div>羽田 HND T2 14:40 → 函馆 HKD 16:00（跨机场中转 8h10m · 往返 CNY 1,135）</div>
+          </div>
+          <div class="bg-white/85 rounded-xl px-2.5 py-1.5 border border-indigo-100">
+            <div class="font-bold text-slate-900">AIR DO ADO80 · 2027-02-24 (周三) · 直航</div>
+            <div>女满别 MMB 19:05 → 羽田 HND T2 21:00 · 当晚京急转山手线宿日暮里（末班 00:05）</div>
+          </div>
+          <div class="bg-white/85 rounded-xl px-2.5 py-1.5 border border-indigo-100">
+            <div class="font-bold text-slate-900">国泰航空 · 2027-02-25 (周四)</div>
+            <div>成田 NRT T2 08:50 → 福州 FOC 19:30（推荐 06:05 日暮里 Skyliner 5号 → 06:41 空港第2ビル駅）</div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+  return `
+    <section class="bg-gradient-to-br from-sky-50 to-indigo-50 rounded-2xl p-3.5 shadow-sm border border-sky-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold text-[#1b365d]">✈️ 往返国际航班 &amp; 旧金山中转</h3>
+        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-sky-800 border border-sky-200">SFO 转机 11h19m</span>
+      </div>
+      <div class="mt-2 space-y-1.5 text-[11px] text-slate-700">
+        <div class="bg-white/85 rounded-xl px-2.5 py-1.5 border border-sky-100">
+          <div class="font-bold text-slate-900">AC 572 · 2027-02-05 (周五) · 座位 01A</div>
+          <div>YVR 21:35 PT → SFO 23:01 PT</div>
+        </div>
+        <div class="bg-white/85 rounded-xl px-2.5 py-1.5 border border-rose-100">
+          <div class="font-bold text-slate-900">🏨 DoubleTree by Hilton San Francisco-Airport</div>
+          <div>02/05–02/06 (1晚) · <b>$153.58 USD</b> · 24h免费班车(每15分)</div>
+          <div class="text-rose-600 font-semibold">免费取消截止：2027-01-31 23:59</div>
+        </div>
+        <div class="bg-white/85 rounded-xl px-2.5 py-1.5 border border-sky-100">
+          <div class="font-bold text-slate-900">UA 875 · 2027-02-06 (周六) · 座位 01L</div>
+          <div>SFO 10:20 PT → HND 2027-02-07 14:50 JST</div>
+        </div>
+        <div class="bg-white/85 rounded-xl px-2.5 py-1.5 border border-indigo-100">
+          <div class="font-bold text-slate-900">ZG 022 (ZIPAIR) · 2027-02-28 (周日) · STANDARD</div>
+          <div>NRT 第1航站楼 16:00 JST → YVR 2027-02-28 08:40 PT</div>
+          <div class="text-slate-500">手提7kg(2件) · 托运付费(≤30kg) · 不含餐食 · 15:00截止值机</div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderBookings(container) {
+  const unified = [
+    ...HOTELS.map((h) => ({ kind: "hotel", sortDate: h.checkIn, data: h })),
+    ...TICKETS.map((t) => ({ kind: "ticket", sortDate: t.date, data: t })),
+  ].sort((a, b) => a.sortDate.localeCompare(b.sortDate));
+  const filtered = unified.filter((item) => state.bookingFilter === "all" || item.kind === state.bookingFilter);
+  const cadTotal = HOTELS.reduce((acc, h) => acc + (Number(h.cad) || 0), 0);
+  const usdTotal = HOTELS.reduce((acc, h) => acc + (Number(h.usd) || 0), 0);
+
+  const authBannerHtml = IS_FRIEND_APP
+    ? ""
+    : `
+      <div class="mt-2.5 flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border ${state.unlockedAuth ? "bg-emerald-50 border-emerald-200 text-emerald-900" : "bg-amber-50 border-amber-200 text-amber-900"}">
+        ${
+          state.unlockedAuth
+            ? `<span class="text-[11px] font-semibold">🔓 已解锁 (${escapeHtml(state.unlockedAuth.username)}) 的预约号与会员号</span><button type="button" onclick="logoutAuth()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 transition shrink-0">退出登录</button>`
+            : '<span class="text-[11px] font-semibold">🔒 预约号与会员号已加密保护</span><button type="button" onclick="openAuthModal()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#1b365d] text-white hover:opacity-90 transition shrink-0">🔐 登录解锁</button>'
+        }
+      </div>
+    `;
+
+  container.innerHTML = `
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">${IS_FRIEND_APP ? "共同住宿与个人票务" : "票务与酒店管理"}</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">${IS_FRIEND_APP ? "仅含你的机票交通与共同北海道住宿/活动" : "按日期排序 · 点击编号可一键复制"}</p>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] text-slate-400">${IS_FRIEND_APP ? "共同酒店总计" : "酒店总计 (表格核算)"}</div>
+          <div class="text-sm font-bold text-[#1b365d]">$${cadTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} CAD</div>
+          ${usdTotal > 0 ? `<div class="text-[10px] font-semibold text-sky-700">+ $${usdTotal.toFixed(2)} USD (SFO)</div>` : IS_FRIEND_APP ? '<div class="text-[10px] font-semibold text-sky-700">+ 2/24 日暮里待定</div>' : ""}
+        </div>
+      </div>
+
+      ${authBannerHtml}
+
+      <div class="mt-3 flex gap-2">
+        ${[
+          { key: "all", label: `全部 (${unified.length})` },
+          { key: "hotel", label: `酒店 (${HOTELS.length})` },
+          { key: "ticket", label: `车票/活动 (${TICKETS.length})` },
+        ]
+          .map(
+            (f) =>
+              `<button onclick="setBookingFilter('${f.key}')" class="flex-1 text-xs font-semibold py-2 rounded-xl border transition ${state.bookingFilter === f.key ? "bg-[#1b365d] text-white border-[#1b365d]" : "bg-slate-50 text-slate-600 border-slate-200"}">${f.label}</button>`
+          )
+          .join("")}
+      </div>
+    </section>
+
+    ${renderFlightSummaryCard()}
+
+    <section class="space-y-3">
+      ${filtered
+        .map((entry) => {
+          if (entry.kind === "hotel") {
+            const h = entry.data;
+            const checked = !!state.checkedItems[h.id];
+            const showWarning = !IS_FRIEND_APP && !!h.warningNote;
+            const priceHtml = h.usd
+              ? `$${h.usd.toFixed(2)} USD`
+              : h.cad != null
+              ? `$${h.cad.toFixed(2)} CAD`
+              : "待定";
+            const secretHtml = IS_FRIEND_APP
+              ? ""
+              : (() => {
+                  const sec = getSecretFor("hotels", h.id);
+                  if (sec && sec.value) {
+                    return `<div class="mt-2 flex gap-2"><button onclick="copyText('${escapeHtml(sec.value)}')" class="text-[11px] bg-amber-50 border border-amber-200 text-amber-900 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1">🔑 ${escapeHtml(sec.label || h.secretLabel || "编号")}: ${escapeHtml(sec.value)} <i data-lucide="copy" class="w-3 h-3"></i></button></div>`;
+                  }
+                  if (h.hasSecret) {
+                    return `<div class="mt-2 flex gap-2"><button type="button" onclick="openAuthModal()" class="text-[11px] bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1">🔒 登录后查看${escapeHtml(h.secretLabel || "预约号/会员号")}</button></div>`;
+                  }
+                  return "";
+                })();
+
+            return `
+              <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${showWarning ? "border-rose-300 ring-1 ring-rose-100" : "border-slate-200"} ${checked ? "opacity-75" : ""}">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCheck('${h.id}')" class="w-4 h-4 accent-[#1b365d] rounded cursor-pointer" />
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-[#1b365d]">🏨 ${h.city} · ${h.nights}晚</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${h.status === "已预付" ? "bg-emerald-100 text-emerald-800" : h.status === "待订" ? "bg-amber-100 text-amber-800" : "bg-sky-100 text-sky-800"}">${h.status}</span>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-sm font-bold text-slate-900">${priceHtml}</div>
+                    ${h.jpy ? `<div class="text-[10px] text-slate-500">¥${h.jpy.toLocaleString()}</div>` : ""}
+                  </div>
+                </div>
+
+                <div class="mt-2 font-bold text-sm text-slate-900">${h.name}</div>
+                <div class="mt-1 text-xs text-slate-600 flex flex-wrap gap-x-3 gap-y-1">
+                  <span>📅 ${h.checkIn} → ${h.checkOut}</span>
+                  <span>🛏️ ${h.roomType}</span>
+                </div>
+
+                <div class="mt-2 flex items-center justify-between text-[11px] bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">
+                  ${
+                    !IS_FRIEND_APP && h.cancelDeadline
+                      ? `<span class="text-rose-600 font-semibold">最晚可退：${h.cancelDeadline}${h.cancelDeadlineTime ? " " + h.cancelDeadlineTime : ""}</span>`
+                      : `<span class="text-slate-500 font-medium">${h.profiles && h.profiles.length === 2 ? "👥 共同入住" : "🛏️ 个人住宿"}</span>`
+                  }
+                  <a href="${h.link}" target="_blank" rel="noopener" class="text-blue-600 font-semibold flex items-center gap-1 hover:underline">
+                    <span>${h.linkLabel}</span>
+                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                  </a>
+                </div>
+
+                ${secretHtml}
+                ${h.note ? `<p class="mt-2 text-[11px] ${showWarning ? "text-rose-700 font-semibold bg-rose-50 p-2 rounded-lg" : "text-slate-500"} leading-relaxed">${h.note}</p>` : ""}
+              </div>
+            `;
+          }
+
+          const t = entry.data;
+          const checked = !!state.checkedItems[t.id];
+          const ticketPriceHtml = t.cny
+            ? `<div class="text-right"><div class="text-sm font-bold text-slate-900">¥${t.cny.toLocaleString()} CNY</div>${t.priceNote ? `<div class="text-[10px] text-slate-500">${escapeHtml(t.priceNote)}</div>` : ""}</div>`
+            : t.jpy
+            ? `<div class="text-sm font-bold text-slate-900">¥${t.jpy.toLocaleString()}</div>`
+            : '<div class="text-xs text-slate-400">待定/自购</div>';
+          const ticketSecretHtml = IS_FRIEND_APP
+            ? ""
+            : (() => {
+                const sec = getSecretFor("tickets", t.id);
+                if (sec && sec.value) {
+                  return `<div class="mt-2"><button onclick="copyText('${escapeHtml(sec.value)}')" class="text-[11px] bg-emerald-50 border border-emerald-200 text-emerald-900 px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1.5"><span>📋 ${escapeHtml(sec.label || t.secretLabel || "预约号")}：${escapeHtml(sec.value)}</span><i data-lucide="copy" class="w-3 h-3"></i></button></div>`;
+                }
+                if (t.hasSecret) {
+                  return `<div class="mt-2"><button type="button" onclick="openAuthModal()" class="text-[11px] bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1.5">🔒 登录后查看${escapeHtml(t.secretLabel || "预约号")}</button></div>`;
+                }
+                return "";
+              })();
+
+          return `
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 ${checked ? "opacity-75" : ""}">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCheck('${t.id}')" class="w-4 h-4 accent-[#1b365d] rounded cursor-pointer" />
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800">🎫 ${t.date} ${t.time}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${t.status === "已预付" || t.status === "已订" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}">${t.status}</span>
+                </div>
+                ${ticketPriceHtml}
+              </div>
+
+              <div class="mt-2 font-bold text-sm text-slate-900">${t.title}</div>
+
+              <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">
+                <div class="space-x-2">
+                  ${t.seat ? `<span class="text-[#1b365d] font-semibold">座位：<b>${t.seat}</b></span>` : ""}${t.openDate ? `<span class="text-slate-600">开售：<b>${t.openDate}</b></span>` : ""}
+                  ${!IS_FRIEND_APP && t.cancelDeadline ? `<span class="text-rose-600 font-semibold">最晚退：${t.cancelDeadline}</span>` : ""}
+                </div>
+                ${
+                  t.link
+                    ? `<a href="${t.link}" target="_blank" rel="noopener" class="text-blue-600 font-semibold flex items-center gap-1 hover:underline"><span>${t.linkLabel}</span><i data-lucide="external-link" class="w-3 h-3"></i></a>`
+                    : ""
+                }
+              </div>
+
+              ${ticketSecretHtml}
+              ${t.note ? `<p class="mt-2 text-[11px] text-slate-500 leading-relaxed">${t.note}</p>` : ""}
+            </div>
+          `;
+        })
+        .join("")}
+    </section>
+  `;
+}
+
+function renderTransit(container) {
+  container.innerHTML = `
+    <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">北海道交通预警中心</h2>
+          <p class="text-[11px] text-slate-500 mt-0.5">覆盖 <b>未来 2 天（今明两日）</b> · 含JR计划停运窗口</p>
+        </div>
+        <button id="btn-refresh-transit" onclick="fetchLiveCorridorWeather()" class="text-xs font-semibold bg-[#1b365d] text-white px-3 py-2 rounded-xl flex items-center gap-1.5 active:scale-95 transition shrink-0">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>刷新状态</span>
+        </button>
+      </div>
+      ${state.transitUpdatedAt ? `<div class="text-[10px] text-emerald-600 font-medium mt-2">上次刷新：${state.transitUpdatedAt} · Open-Meteo 未来 2 天（今明两日）风雪评估</div>` : ""}
+
+      <button type="button" onclick="runAiTransitStatus()" ${state.aiTransitLoading ? "disabled" : ""} class="mt-3 w-full text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition disabled:opacity-60">
+        <span>${state.aiTransitLoading ? "⏳ Gemini 正在联网检索今明2日 JR 与封路情报..." : "✨ AI 实时抓取 JR & 封路情报 (今明2日)"}</span>
+      </button>
+
+      ${
+        state.aiTransitAdvice
+          ? state.aiTransitAdvice.error
+            ? `<div class="mt-2.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">⚠️ AI 情报抓取失败：${escapeHtml(state.aiTransitAdvice.error)}</div>`
+            : `
+              <div class="mt-2.5 p-3 rounded-xl bg-indigo-50/90 border border-indigo-200 text-xs text-slate-800 space-y-2">
+                <div class="flex items-center justify-between text-[11px] font-bold text-indigo-900">
+                  <span>✨ Gemini 实时交通运行情报 ${state.aiTransitAdvice.usedSearch ? "(已联网)" : "(气象推理)"}</span>
+                  <span class="font-normal text-indigo-500">${state.aiTransitAdvice.updatedAt || ""}</span>
+                </div>
+                ${state.aiTransitAdvice.fallbackNote ? `<div class="text-[11px] bg-amber-50 border border-amber-200 text-amber-900 p-2 rounded-lg">${escapeHtml(state.aiTransitAdvice.fallbackNote)}</div>` : ""}
+                <div class="leading-relaxed">${formatAiText(state.aiTransitAdvice.text)}</div>
+                ${
+                  state.aiTransitAdvice.sources && state.aiTransitAdvice.sources.length
+                    ? `<div class="pt-1.5 border-t border-indigo-200/70 flex flex-wrap gap-1.5">${state.aiTransitAdvice.sources.map((s) => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener" class="text-[10px] bg-white border border-indigo-200 text-indigo-700 px-2 py-0.5 rounded-full hover:underline truncate max-w-[200px]">🔗 ${escapeHtml(s.title)}</a>`).join("")}</div>`
+                    : ""
+                }
+              </div>
+            `
+          : ""
+      }
+
+      <div class="grid grid-cols-1 gap-2 mt-3">
+        <a href="https://www3.jrhokkaido.co.jp/webunkou/index.asp" target="_blank" rel="noopener" class="flex items-center justify-between p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-950 hover:bg-sky-100 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">🚆</span>
+            <div>
+              <div class="text-xs font-bold">JR北海道 列车运行情报 (官方实时停运/延误)</div>
+              <div class="text-[10px] text-sky-700">jrhokkaido.co.jp/webunkou · 每日早晚必查</div>
+            </div>
+          </div>
+          <i data-lucide="external-link" class="w-4 h-4 text-sky-700"></i>
+        </a>
+
+        <a href="https://info-road.hdb.hkd.mlit.go.jp/RoadInfo/index.htm" target="_blank" rel="noopener" class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 hover:bg-amber-100 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">🚧</span>
+            <div>
+              <div class="text-xs font-bold">北海道道路情报 (国土交通省·封路/暴风雪通行止)</div>
+              <div class="text-[10px] text-amber-700">info-road.hdb.hkd.mlit.go.jp · 巴士与山道必备</div>
+            </div>
+          </div>
+          <i data-lucide="external-link" class="w-4 h-4 text-amber-700"></i>
+        </a>
+
+        <a href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener" class="flex items-center justify-between p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 hover:bg-rose-100 transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">🌀</span>
+            <div>
+              <div class="text-xs font-bold">日本气象厅 (JMA) 暴风雪/大雪警报</div>
+              <div class="text-[10px] text-rose-700">jma.go.jp/bosai/warning · 极光号出海参考</div>
+            </div>
+          </div>
+          <i data-lucide="external-link" class="w-4 h-4 text-rose-700"></i>
+        </a>
+      </div>
+    </section>
+
+    <section class="space-y-2.5">
+      <div class="text-xs font-bold text-slate-600 px-1">实际乘坐 JR / 巴士路段（共 ${CORRIDORS.length} 段 · 按日期排序）</div>
+      ${CORRIDORS.map((c) => {
+        const w = state.transitWeather[c.id];
+        const omBadge = w
+          ? w.risk === "high"
+            ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">🔴 高风险</span>'
+            : w.risk === "warn"
+            ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 注意</span>'
+            : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">🟢 正常</span>'
+          : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">待刷新</span>';
+        const aiAdvice = state.aiTransitAdvice;
+        const aiRoute = aiAdvice?.routes?.[c.id];
+        let aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">AI 实况：待抓取</span>';
+        let aiReasonHtml = "";
+        if (aiAdvice && !aiAdvice.error) {
+          if (aiAdvice.usedSearch) {
+            if (aiRoute) {
+              const imp = aiRoute.impact || aiRoute.status || "normal";
+              aiBadge =
+                imp === "affected" || imp === "danger"
+                  ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">🔴 本段停运/封路</span>'
+                  : imp === "other_section"
+                  ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">🟢 本段正常（他段停运）</span>'
+                  : imp === "caution"
+                  ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 延误/警戒/部分受影响</span>'
+                  : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">🟢 本段运行正常</span>';
+              if (aiRoute.reason) {
+                aiReasonHtml = `<span class="text-[11px] ${imp === "affected" || imp === "danger" ? "text-rose-800" : imp === "other_section" ? "text-teal-800" : "text-indigo-900"} font-medium">${escapeHtml(aiRoute.reason)}</span>`;
+              }
+            } else {
+              aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold">AI 实况：已联网汇总(见上方)</span>';
+            }
+          } else {
+            aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">AI 实况：仅气象推理（未联网）</span>';
+          }
+        }
+        const modeBadgeCls =
+          c.mode === "JR"
+            ? "bg-blue-50 text-blue-700 border-blue-200"
+            : c.mode === "巴士"
+            ? "bg-amber-50 text-amber-800 border-amber-200"
+            : "bg-indigo-50 text-indigo-700 border-indigo-200";
+        return `
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-900 text-white">${c.dateLabel}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${modeBadgeCls}">${c.mode}</span>
+                </div>
+                <div class="text-sm font-bold text-slate-900 mt-1">${c.title}</div>
+              </div>
+            </div>
+            <div class="text-[11px] text-[#1b365d] bg-slate-50 rounded-lg px-2 py-1.5 mt-1.5 border border-slate-100 leading-snug">
+              <span class="font-semibold">参考依据：</span>${c.refBasis}
+            </div>
+
+            <div class="mt-2.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-100">
+                <span class="text-[11px] font-semibold text-slate-700">🌦️ Open-Meteo 风雪风险 (今明2日)</span>
+                ${omBadge}
+              </div>
+              ${
+                w
+                  ? `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 px-2"><span>${w.icon} ${w.desc}</span><span>🌡️ ${w.min2d}~${w.max2d}°C</span><span>💨 最高风 ${w.wind} km/h</span><span>❄️ 2日雪 ${w.snow} cm</span></div>`
+                  : ""
+              }
+
+              <div class="flex flex-wrap items-center justify-between gap-1.5 bg-indigo-50/70 rounded-xl px-2.5 py-1.5 border border-indigo-100">
+                <span class="text-[11px] font-semibold text-indigo-950">🤖 AI 实况联动状态</span>
+                ${aiBadge}
+              </div>
+              ${aiReasonHtml ? `<div class="px-2">${aiReasonHtml}</div>` : ""}
+            </div>
+
+            <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">${c.roadNote}</p>
+          </div>
+        `;
+      }).join("")}
+    </section>
+
+    <section id="transit-drift-ice-slot"></section>
+  `;
+  updateDriftIceSlots();
+  if (!state.driftIceWeather && !state.driftIceLoading) fetchDriftIceWeather(false);
+  if (!state.transitUpdatedAt) fetchLiveCorridorWeather();
+}
+
+function getSecretFor(kind, id) {
+  if (IS_FRIEND_APP || !state.unlockedAuth || !state.unlockedAuth.secrets) return null;
+  const group = state.unlockedAuth.secrets[kind];
+  if (!group || !group[id]) return null;
+  const entry = group[id];
+  if (typeof entry === "string") return entry.trim() ? { label: "", value: entry.trim() } : null;
+  return entry && String(entry.value || "").trim() ? { label: entry.label || "", value: String(entry.value).trim() } : null;
+}
+
+function updateAuthHeaderBtn() {
+  const btn = document.getElementById("btn-auth-unlock");
+  if (IS_FRIEND_APP) {
+    if (btn) btn.classList.add("hidden");
+    return;
+  }
+  const lbl = document.getElementById("auth-btn-label");
+  if (lbl) lbl.textContent = state.unlockedAuth ? "🔓 " + state.unlockedAuth.username : "🔐 登录";
+}
+
+function authB64ToBuf(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+async function decryptAccountPayload(account, password) {
+  const salt = new Uint8Array(authB64ToBuf(account.salt));
+  const iv = new Uint8Array(authB64ToBuf(account.iv));
+  const cipherBuf = authB64ToBuf(account.ciphertext);
+  const baseKey = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, [
+    "deriveKey",
+  ]);
+  const aesKey = await crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations: AUTH_PBKDF2_ITERATIONS, hash: "SHA-256" },
+    baseKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt"]
+  );
+  const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, aesKey, cipherBuf);
+  return JSON.parse(new TextDecoder().decode(plainBuf));
+}
+
+function openAuthModal() {
+  if (IS_FRIEND_APP) return;
+  const modal = document.getElementById("auth-modal");
+  const body = document.getElementById("auth-modal-body");
+  if (!modal || !body) return;
+  if (state.unlockedAuth) {
+    const hCount =
+      state.unlockedAuth.secrets && state.unlockedAuth.secrets.hotels
+        ? Object.values(state.unlockedAuth.secrets.hotels).filter((x) => x && String(x.value || "").trim()).length
+        : 0;
+    const tCount =
+      state.unlockedAuth.secrets && state.unlockedAuth.secrets.tickets
+        ? Object.values(state.unlockedAuth.secrets.tickets).filter((x) => x && String(x.value || "").trim()).length
+        : 0;
+    body.innerHTML = `
+      <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900 space-y-1">
+        <div class="font-bold">✅ 当前已解锁账号：${escapeHtml(state.unlockedAuth.username)}</div>
+        <div>已加载 ${hCount} 项酒店编号、${tCount} 项票务预约号（持久化保存在本地浏览器）。</div>
+      </div>
+      <button type="button" onclick="logoutAuth()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">
+        🚪 退出登录（重新隐藏编号）
+      </button>
+    `;
+  } else {
+    const emptyHint =
+      ENCRYPTED_ACCOUNTS.length === 0
+        ? '<div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-900 leading-relaxed">⚠️ 当前尚未嵌入加密账号密文。请先使用「旅行账号加密生成器」生成密文 JSON 并发给助手嵌入，之后即可在此输入用户名与密码解锁。</div>'
+        : '<p class="text-[11px] text-slate-600 leading-relaxed bg-sky-50 border border-sky-200 rounded-xl p-2.5">🔒 本地 Web Crypto AES-GCM 解密，密码不会上传。解锁后将在当前浏览器持久化保存，直到您退出登录。</p>';
+    body.innerHTML = `
+      ${emptyHint}
+      <div class="space-y-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="input-auth-user">用户名</label>
+          <input id="input-auth-user" type="text" value="" placeholder="输入用户名" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1" for="input-auth-pass">解锁密码</label>
+          <div class="flex gap-1.5">
+            <input id="input-auth-pass" type="password" placeholder="输入密码" class="flex-1 text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" />
+            <button type="button" onclick="toggleAuthPassVis()" id="btn-toggle-auth-pass" class="text-xs px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">显示</button>
+          </div>
+        </div>
+      </div>
+      <div id="auth-error-msg" class="hidden text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-2"></div>
+      <button type="button" onclick="submitAuthLogin()" class="w-full py-2.5 rounded-xl bg-[#1b365d] hover:opacity-95 text-white text-xs font-semibold transition">
+        🔓 登录解锁
+      </button>
+    `;
+  }
+  modal.classList.remove("hidden");
+  if (window.lucide) lucide.createIcons();
+}
+
+function closeAuthModal() {
+  const modal = document.getElementById("auth-modal");
+  if (modal) modal.classList.add("hidden");
+}
+
+function toggleAuthPassVis() {
+  const inp = document.getElementById("input-auth-pass");
+  const btn = document.getElementById("btn-toggle-auth-pass");
+  if (!inp || !btn) return;
+  const isPwd = inp.type === "password";
+  inp.type = isPwd ? "text" : "password";
+  btn.textContent = isPwd ? "隐藏" : "显示";
+}
+
+async function submitAuthLogin() {
+  const errEl = document.getElementById("auth-error-msg");
+  const showErr = (msg) => {
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.classList.remove("hidden");
+    }
+  };
+  if (ENCRYPTED_ACCOUNTS.length === 0) {
+    return void showErr("尚未嵌入加密账号密文，请先使用「旅行账号加密生成器」生成密文并发给助手嵌入。");
+  }
+  const username = (document.getElementById("input-auth-user")?.value || "").trim();
+  const password = document.getElementById("input-auth-pass")?.value || "";
+  if (!username || !password) return void showErr("请输入用户名和密码。");
+  const acc = ENCRYPTED_ACCOUNTS.find((a) => a.username === username);
+  if (!acc) return void showErr("未找到该用户名。");
+  try {
+    const secrets = await decryptAccountPayload(acc, password);
+    state.unlockedAuth = { username: acc.username, secrets };
+    try {
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(state.unlockedAuth));
+    } catch (e) {}
+    updateAuthHeaderBtn();
+    closeAuthModal();
+    render();
+    showToast("🔓 已解锁预约号与会员号！");
+  } catch (e) {
+    showErr("密码错误或密文校验失败，请重试。");
+  }
+}
+
+function logoutAuth() {
+  state.unlockedAuth = null;
+  try {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+  } catch (e) {}
+  updateAuthHeaderBtn();
+  closeAuthModal();
+  render();
+  showToast("已退出登录，敏感编号已重新隐藏");
+}
+
+function resetAiTimeline(dateStr) {
+  const dayObj = DAYS.find((d) => d.date === dateStr);
+  if (!dayObj) return;
+  if (dayObj.friend && !dayObj.isBridgeDay) {
+    delete state.aiTimelines[dateStr];
+    try {
+      localStorage.setItem(AI_TIMELINES_KEY, JSON.stringify(state.aiTimelines));
+    } catch (e) {}
+    pushToCloud(`timelines/${dateStr}`, null);
+  } else if (!dayObj.friend) {
+    delete state.privateTimelines[dateStr];
+    try {
+      localStorage.setItem(PRIVATE_TIMELINES_KEY, JSON.stringify(state.privateTimelines));
+    } catch (e) {}
+    pushToCloud(`${CLOUD_PATHS.privateTimelines}/${dateStr}`, null);
+    if (!IS_FRIEND_APP && state.aiTimelines[dateStr]) {
+      delete state.aiTimelines[dateStr];
+      try {
+        localStorage.setItem(AI_TIMELINES_KEY, JSON.stringify(state.aiTimelines));
+      } catch (e) {}
+      pushToCloud(`timelines/${dateStr}`, null);
+    }
+  } else {
+    // Bridge day: restore both private and shared overrides if present
+    if (state.privateTimelines[dateStr]) {
+      delete state.privateTimelines[dateStr];
+      try {
+        localStorage.setItem(PRIVATE_TIMELINES_KEY, JSON.stringify(state.privateTimelines));
+      } catch (e) {}
+      pushToCloud(`${CLOUD_PATHS.privateTimelines}/${dateStr}`, null);
+    }
+    if (state.aiTimelines[dateStr]) {
+      delete state.aiTimelines[dateStr];
+      try {
+        localStorage.setItem(AI_TIMELINES_KEY, JSON.stringify(state.aiTimelines));
+      } catch (e) {}
+      pushToCloud(`timelines/${dateStr}`, null);
+    }
+  }
+  state.replanResult = null;
+  showToast("已恢复原定行程");
+  render();
+}
+
+window.selectDate = function (dateStr) {
+  state.selectedDate = dateStr;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+window.setBookingFilter = function (filter) {
+  state.bookingFilter = filter;
+  render();
+};
+window.toggleCheck = function (id) {
+  state.checkedItems[id] = !state.checkedItems[id];
+  saveChecked();
+  render({ preserveScroll: true, skipDateScroll: true });
+};
+window.copyText = copyText;
+window.fetchLiveCorridorWeather = fetchLiveCorridorWeather;
+window.runAiDeadlineAdvice = runAiDeadlineAdvice;
+window.runAiTransitStatus = runAiTransitStatus;
+window.openReplanModal = openReplanModal;
+window.locateForReplan = locateForReplan;
+window.setReplanSpotStatus = setReplanSpotStatus;
+window.runAiReplan = runAiReplan;
+window.applyAiReplan = applyAiReplan;
+window.toggleReplanFollowup = toggleReplanFollowup;
+window.cancelAiReplan = cancelAiReplan;
+window.resetAiTimeline = resetAiTimeline;
+
+document.getElementById("btn-close-replan-modal")?.addEventListener("click", closeReplanModal);
+document.getElementById("btn-ai-settings")?.addEventListener("click", () => openAiSettingsModal());
+document.getElementById("btn-close-ai-modal")?.addEventListener("click", closeAiSettingsModal);
+document.getElementById("btn-toggle-key-vis")?.addEventListener("click", () => {
+  const inp = document.getElementById("input-gemini-key");
+  const btn = document.getElementById("btn-toggle-key-vis");
+  if (!inp || !btn) return;
+  if (inp.type === "password") {
+    inp.type = "text";
+    btn.textContent = "隐藏";
+  } else {
+    inp.type = "password";
+    btn.textContent = "显示";
+  }
+});
+document.getElementById("btn-save-ai-key")?.addEventListener("click", () => {
+  const key = document.getElementById("input-gemini-key").value.trim();
+  const model = document.getElementById("select-gemini-model").value;
+  state.geminiApiKey = key;
+  state.geminiModel = model;
+  try {
+    if (key) localStorage.setItem("jp2027_gemini_key", key);
+    else localStorage.removeItem("jp2027_gemini_key");
+    localStorage.setItem("jp2027_gemini_model", model);
+  } catch (e) {}
+  updateAiKeyDot();
+  closeAiSettingsModal();
+  showToast(key ? "Gemini API 设置已保存" : "已保存（未设置密钥）");
+  if (key && typeof state.pendingAiAction === "function") {
+    const fn = state.pendingAiAction;
+    state.pendingAiAction = null;
+    fn();
+  }
+});
+document.getElementById("btn-clear-ai-key")?.addEventListener("click", () => {
+  state.geminiApiKey = "";
+  state.pendingAiAction = null;
+  document.getElementById("input-gemini-key").value = "";
+  try {
+    localStorage.removeItem("jp2027_gemini_key");
+  } catch (e) {}
+  updateAiKeyDot();
+  showToast("已清除本地 API Key");
+});
+document.querySelectorAll(".nav-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.activeTab = btn.dataset.tab;
+    render({ preserveScroll: false });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
+document.getElementById("btn-jump-today")?.addEventListener("click", () => {
+  state.activeTab = "itinerary";
+  state.selectedDate = getDefaultDate();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+try {
+  updateAuthHeaderBtn();
+  updateCloudIndicator();
+  render();
+} catch (initErr) {
+  console.error("Init render error:", initErr);
+  const mc = document.getElementById("main-content");
+  if (mc) {
+    mc.innerHTML = `<div style="margin:20px;padding:16px;background:#fff;border:1px solid #fecaca;border-radius:12px;color:#991b1b;font-size:13px;">
+      <div style="font-weight:700;margin-bottom:6px;">页面初始化出错</div>
+      <div style="color:#475569;margin-bottom:10px;">${String(initErr && initErr.message ? initErr.message : initErr)}</div>
+      <button onclick="try{localStorage.clear();}catch(e){}location.reload();" style="padding:6px 12px;background:#1b365d;color:#fff;border:none;border-radius:8px;font-size:12px;cursor:pointer;">清除缓存并刷新</button>
+    </div>`;
+  }
+}
+
+try {
+  if (getCloudBaseUrl()) pullAllFromCloud(true).catch(() => {});
+  setInterval(() => {
+    try {
+      if (getCloudBaseUrl() && document.visibilityState === "visible") {
+        pullAllFromCloud(true).catch(() => {});
+      }
+    } catch (e) {}
+  }, 45000);
+} catch (syncInitErr) {
+  console.error("Cloud sync init error:", syncInitErr);
+}

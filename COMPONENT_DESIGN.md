@@ -46,46 +46,53 @@
   ```
 - **双币种显示**：`DoubleTree SFO` 单独标注 `$153.58 USD`，其余 9 家北海道酒店以 `CAD` 汇总统计（`$2,822.70 CAD`）。
 
-## 6. 双层时间轴组件
+## 6. 双层时间轴与风险徽章组件
 
-- **数据源**：`DAYS`（22 天，126 个节点）优先被 `state.aiTimelines[date]` 覆盖（仅在用户主动采纳重排或餐厅后写入）。
-- **核心函数**：`renderItinerary()`、`renderTagBadge()`、`buildGoogleMapsUrl()`、`renderMapButtons()`、`isMealNode()`、`extractTimeHHMM()`。
+- **数据源**：由 `resolvePresetsForProfile(activePresets, APP_PROFILE)` 生成 `DAYS`（owner 22 天 / friend 16 天），优先与云端覆盖层通过 `getEffectiveTimelineInfo(dateStr)` 合成展示（衔接日 `02/11`、`02/24` 自动按 `scope` 拼接个人段 + 共同段）。
+- **核心函数**：`renderItinerary()`、`renderTagBadge()`、`renderRiskBadge()`、`renderRiskNoteHtml()`、`buildGoogleMapsUrl()`、`renderMapButtons()`、`isMealNode()`、`extractTimeHHMM()`、`getEffectiveTimelineInfo()`、`saveTimelineOverride()`。
+- **中高危风险标注**：节点可选 `riskLevel`（`"high"` / `"medium"`）与 `riskNote`，双方时间轴及 `#replan-modal` 新行程对比预览均展示对应徽章与防滑提示；低危与个人独行活动不显示。
 - **节点交互分离**：
   - 一级节点标题为纯 `<div>`，**不可点击跳转 Google Maps**。
-  - 地图按钮由 `renderMapButtons()` 依据 `mapsLocations`（优先，64 个节点）或 `mapsQuery` 渲染。
+  - 地图按钮由 `renderMapButtons()` 依据 `mapsLocations` 或 `mapsQuery` 渲染。
   - 若节点含 `aiMealDetail`，点击标题触发 `openSavedMealDetail(dateStr, idx)` 打开餐厅详情弹窗。
 
 ## 7. 票务与酒店管理页（`bookings` Tab）
 
-- **`TICKETS`（13 项）**：覆盖 `AC 572`、`UA 875`、`ZG 022`、各段 JR 特急、巴士、破冰船、流冰漫步、独木舟及 SL 蒸汽火车。支持 `status`、`openDate`、`cancelDeadline`、`link`、`hasSecret` 字段。
-- **`HOTELS`（10 家）**：覆盖 `2027-02-05` 至 `2027-02-26`，支持 `usd` / `cad` 双币种与 `cancelDeadline` 追踪。
+- **主页面（`index.html`）**：13 项 `TICKETS` + 10 家 `HOTELS`（总计 `$2,822.70 CAD` + `$153.58 USD (SFO)`）+ 登录解锁横幅与按钮。
+- **朋友专属页（`friend.html`）**：13 项 `TICKETS`（朋友 4 段航班 + 知床机场巴士 + 8 项共同交通/活动）+ 9 家 `HOTELS`（8 家共同北海道酒店总计 `$2,695.39 CAD` + `02/24` 日暮里过夜占位）。**显示价格与实用备注，隐藏退改截止日、缩短天数警告、顶部退改检查器及登录解锁按钮**。
 
-## 8. 全部 5 个弹窗组件
+## 8. 全部弹窗组件
 
 | 弹窗 DOM ID | 关键子元素与函数 | 核心设计说明 |
 |---|---|---|
-| `#restaurant-modal` | `#meal-modal-body`、`#meal-time-input`、`#meal-location-input`、`#meal-custom-input`、`#btn-meal-locate`；`openMealModal()` / `runAiMealRecommend()` / `renderMealModal()` / `applySelectedMeal()` | 含 `16` 个 `MEAL_TAGS` 组合筛选；配图使用 `ja/en.wikipedia.org` `prop=pageimages&gsrnamespace=0` + `38` 项 `DISH_JA_MAP`；`<img>` 带 `referrerpolicy="no-referrer"` 与 `onerror="this.style.display='none'"`；异步图加载完成重绘时保留 `#meal-modal-body.scrollTop`；顶部展示 `mealSources` 外链与 Google Maps/官网说明 |
-| `#replan-modal` | `#replan-spots-list`、`#replan-result`、`#replan-followup-box`、`#replan-followup-input`、`#replan-hard-box`、`#btn-run-replan`；`openReplanModal()` / `runAiReplan()` / `applyAiReplan()` / `toggleReplanFollowup()` / `cancelAiReplan()` | 强制展示新旧时间轴对比预览 + 3 个操作按钮（替换 / 追问重新生成 / 取消），禁止静默覆盖 |
-| `#auth-modal` | `#auth-modal-body`、`#input-auth-user`、`#input-auth-pass`、`#btn-auth-unlock`、`#auth-error-msg`；`openAuthModal()` / `submitAuthLogin()` / `logoutAuth()` | Web Crypto `PBKDF2`（`AUTH_PBKDF2_ITERATIONS = 120000`）+ `AES-GCM 256-bit` 前端解密 |
+| `#restaurant-modal` | `#meal-modal-body`、`#meal-time-input`、`#meal-location-input`、`#meal-custom-input`、`#btn-meal-locate`；`openMealModal()` / `runAiMealRecommend()` / `renderMealModal()` / `applySelectedMeal()` | 含 `16` 个 `MEAL_TAGS` 组合筛选；配图使用 `ja/en.wikipedia.org` `prop=pageimages&gsrnamespace=0` + `38` 项 `DISH_JA_MAP`；`<img>` 带 `referrerpolicy="no-referrer"` 与 `onerror="this.style.display='none'"`；异步图加载完成重绘时保留 `#meal-modal-body.scrollTop` |
+| `#replan-modal` | `#replan-spots-list`、`#replan-result`、`#replan-followup-box`、`#replan-followup-input`、`#replan-hard-box`、`#btn-run-replan`；`openReplanModal()` / `runAiReplan()` / `applyAiReplan()` / `toggleReplanFollowup()` / `cancelAiReplan()` | 强制展示新旧时间轴对比预览 + 3 个操作按钮（替换 / 追问重新生成 / 取消），含 `riskLevel` / `riskNote` 展示；按 `scope` 拆分同步，禁止静默覆盖 |
+| `#auth-modal` | `#auth-modal-body`、`#input-auth-user`、`#input-auth-pass`、`#btn-auth-unlock`、`#auth-error-msg`；`openAuthModal()` / `submitAuthLogin()` / `logoutAuth()` | 仅注入 `index.html`；Web Crypto `PBKDF2`（`120000` 次）+ `AES-GCM 256-bit` 前端解密 |
 | `#ai-settings-modal` | `#input-gemini-key`、`#select-gemini-model`、`#btn-save-ai-key`、`#btn-clear-ai-key`、`#btn-toggle-key-vis`；`openAiSettingsModal()` | 仅保存至浏览器本地 `localStorage`（`jp2027_gemini_key` / `jp2027_gemini_model`），绝不同步云端 |
 | `#cloud-sync-modal` | `#cloud-sync-status-bar`、`#input-fb-url`、`#input-fb-room`；`openCloudSyncModal()` / `saveAndTestCloudSync()` / `disconnectCloudSync()` | 配置与测试 Firebase RTDB 地址和 `roomId` |
 
-## 9. Firebase Realtime Database 云同步架构
+## 9. Firebase Realtime Database 云同步与双端隔离架构
 
 - **默认配置**：`DEFAULT_FIREBASE_CONFIG = { databaseURL: "https://hokkaido-trip-2fcb8-default-rtdb.asia-southeast1.firebasedatabase.app", roomId: "hokkaido-2027" }`。
-- **配置存储**：`localStorage["jp2027_firebase_config"]`。
-- **同步子路径（`pushToCloud(subPath, data)`）**：`timelines/{date}`、`driftIce`、`trafficAi`、`aiNotes/{date}`、`aiTomorrow/{date}`、`checkedItems`。
+- **共享路径**：
+  - `presets`：全量脱敏预设（由 `tools/build_and_sync.mjs --sync-firebase` 上传，前端内嵌基线离线兜底，云端有更新时热刷新）
+  - `timelines/{date}`：纯共同日（`02/12–02/23`）及衔接日（`02/11`、`02/24`）的共同行程段
+  - `driftIce`：4 日流冰 AI 情报
+  - `trafficAi`：12 段交通走廊 AI 实况
+- **双端隔离路径**：
+  - 主页面（`owner`）：`ownerPrivateTimelines/{date}`、`aiNotes/{date}`、`aiTomorrow/{date}`、`checkedItems`
+  - 朋友专属页（`friend`）：`friend/timelines/{date}`、`friend/aiNotes/{date}`、`friend/aiTomorrow/{date}`、`friend/checkedItems`
 - **防抖防跳顶**：`pullAllFromCloud(silent = true)` 每 45 秒轮询一次，拉取后对比 `JSON.stringify`；**数据未变更直接跳过重绘**，有变更时传入 `{ preserveScroll: true, skipDateScroll: true }` 锁定 `window.scrollY`。
 
-## 10. Gemini API 服务层（7 个主调用全量联网）
+## 10. Gemini API 服务层（全量联网 + 朋友专属安全 Prompt）
 
 - **统一函数**：`callGeminiApi(promptText, useSearchGrounding = true)`
 - **模型选项**：默认 `gemini-3.5-flash-lite`；下拉菜单可选 `gemini-3.8-flash`、`gemini-3.1-pro-preview`。
-- **联网规范**：默认注入 `tools: [{ google_search: {} }]`；全文件 **`0` 处** `responseMimeType` / `responseSchema`（避免 400 冲突）。统一通过提示词约束 JSON 输出 + 正则提取解析器，并从 `candidate?.groundingMetadata?.groundingChunks` 提取 `{ title, uri }` 到 `sources`。
-- **7 个主调用点**：`runAiTransitStatus`、`runAiDriftIceCheck`、`runAiMealRecommend`、`runAiDeadlineAdvice`、`runAiReplan`、`runAiDailyNotes`、`runAiTomorrowNotes`（均默认传 `!0`；仅 3 个 `catch(searchErr)` 降级重试分支传 `!1` 并明确提示未联网，不永久缓存失败结果）。
+- **联网规范**：默认注入 `tools: [{ google_search: {} }]`；全文件 **`0` 处** `responseMimeType` / `responseSchema`。
+- **朋友端个性化 Prompt**：`friend.html` 的 `runAiDailyNotes` 与 `runAiTomorrowNotes` 自动注入轻度血友病出行安全上下文、当日/明日气温风雪与中高危节点，针对性提醒佩戴防滑冰爪、药物保温随身携带与防摔节奏控制；`runAiReplan` 同样支持中高危活动风险评估与标注。
 
 ## 11. 前端加密模块
 
-- **密文常量**：`ENCRYPTED_ACCOUNTS`（当前用户名 `9Kami`）。
+- **密文常量**：`ENCRYPTED_ACCOUNTS`（仅注入 `index.html`，当前用户名 `9Kami`；`friend.html` 中为空数组且隐藏登录入口）。
 - **核心函数**：`authB64ToBuf()`、`decryptAccountPayload()`、`getSecretFor()`、`updateAuthHeaderBtn()`、`submitAuthLogin()`、`logoutAuth()`。
-- **会话存储**：`AUTH_STORAGE_KEY = "jp2027_unlocked_auth"`（仅存本地浏览器，严禁同步至 Firebase，支持点击退出一键清除）。
+- **会话存储**：`AUTH_STORAGE_KEY = "jp2027_unlocked_auth"`（仅存本地浏览器，严禁同步至 Firebase）。

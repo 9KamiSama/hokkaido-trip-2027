@@ -15,20 +15,20 @@
 
 ## 2. 环境与已知坑点（必读）
 
-1. **权威构建产物原则**：Gemini 桌面端 Canvas 预览存在白屏与导出丢失 `<!DOCTYPE html>` 的平台问题，**始终以 zip 包内的 `index.html` 为唯一权威源码**。
-2. **代码压缩格式**：`index.html` 内的主 `<script>` 经过 `terser --compress`（未 `--mangle`）压缩，全部函数名与全局变量名保持原样，可直接检索修改。
-3. **常量命名纠偏**：11 段交通监测走廊的真实顶层常量名是 **`CORRIDORS`**（不是 `TRAFFIC_ROUTES`）。
-4. **滚动跳顶坑点**：严禁在任何地方恢复 `scrollIntoView()`；日期条必须使用纯横向 `strip.scrollTo()`；背景 `pullAllFromCloud()` 必须保留 `JSON.stringify` diff 判断。
-5. **Gemini 联网冲突坑点**：启用 `tools: [{ google_search: {} }]` 时**严禁同时传 `responseMimeType` 或 `responseSchema`**（会直接报 HTTP 400）。
-6. **维基菜图坑点**：英文维基 `gsrnamespace=6` 文件搜索对 `jingisukan`/`kaisendon` 返回 0 图；必须维持 `prop=pageimages&gsrnamespace=0` + `DISH_JA_MAP` + `referrerpolicy="no-referrer"`，且不永久缓存失败结果。
+1. **单源双产原则**：修改行程数据统一改 [`data/trip-presets.json`](./data/trip-presets.json)，修改交互逻辑统一改 [`src/app.js`](./src/app.js)，然后运行 `node tools/build_and_sync.mjs`（加 `--sync-firebase` 同步预设到 Firebase `/presets`），切勿只手改单个 HTML 导致 `index.html` 与 `friend.html` 漂移。
+2. **常量命名纠偏**：交通监测走廊的真实顶层变量名是 **`CORRIDORS`**（不是 `TRAFFIC_ROUTES`；主页面 11 段，朋友版 10 段）。
+3. **滚动跳顶坑点**：严禁在任何地方恢复 `scrollIntoView()`；日期条必须使用纯横向 `strip.scrollTo()`；背景 `pullAllFromCloud()` 必须保留 `JSON.stringify` diff 判断。
+4. **Gemini 联网冲突坑点**：启用 `tools: [{ google_search: {} }]` 时**严禁同时传 `responseMimeType` 或 `responseSchema`**（会直接报 HTTP 400）。
+5. **维基菜图坑点**：英文维基 `gsrnamespace=6` 文件搜索对 `jingisukan`/`kaisendon` 返回 0 图；必须维持 `prop=pageimages&gsrnamespace=0` + `DISH_JA_MAP` + `referrerpolicy="no-referrer"`，且不永久缓存失败结果。
+6. **双端同步隔离坑点**：朋友端的 AI 当日贴士/明日提醒、勾选状态与个人日程写入 `friend/` 子路径；衔接日（`02/11`、`02/24`）仅共同段写入 `timelines/{date}`，绝不覆盖对方个人航班段。
 
 ---
 
 ## 3. 安全与隐私红线
 
-- **加密凭据**：`ENCRYPTED_ACCOUNTS`（用户名 `9Kami`）采用 Web Crypto `PBKDF2`（120,000 次 SHA-256）+ `AES-GCM 256-bit` 解密，仅用于保护预约号/会员号。
+- **加密凭据**：`src/encrypted-accounts.json`（仅用户名 `9Kami` 的 AES-GCM 密文）仅注入 `index.html`，采用 Web Crypto `PBKDF2`（120,000 次 SHA-256）+ `AES-GCM 256-bit` 解密；`friend.html` 隐藏登录入口且不注入密文。
 - **严禁提交或硬编码**：
-  - 任何航班/酒店确认号、票号、预约番号、证件号
+  - 任何航班/酒店确认号、票号、预约番号、乘客真实姓名/拼音、证件号
   - 任何个人邮箱、手机号、家庭住址或 GitHub PAT
   - 将 `state.geminiApiKey` 或 `state.unlockedAuth`（解密明文）同步至 Firebase
 
@@ -36,17 +36,17 @@
 
 ## 4. 修改与验收 Checklist
 
-每次修改 `index.html` 后，交付前必须逐项打钩确认：
+每次修改源码或预设并重新生成 `index.html` & `friend.html` 后，交付前必须逐项打钩确认：
 
-- [ ] 文件首行严格以 `<!DOCTYPE html>` 开头
-- [ ] 提取主 `<script>` 执行 `node --check` 通过（0 语法错误）
-- [ ] Node VM 全量渲染 `DAYS`（22 天）与 3 个 Tab（`itinerary` / `bookings` / `transit`）0 报错
+- [ ] `index.html` 与 `friend.html` 首行均严格以 `<!DOCTYPE html>` 开头
+- [ ] 提取两文件主 `<script>` 执行 `node --check` 通过（0 语法错误）
+- [ ] Node VM 全量渲染 `index.html`（22 天 + 3 Tab）与 `friend.html`（16 天 + 3 Tab）0 报错，且朋友端隐藏退改检查器与登录按钮
 - [ ] `grep -En "scrollIntoView|responseMimeType|responseSchema"` 无命中
-- [ ] 敏感信息/密钥扫描无命中（无确认号、无邮箱/电话、无 `ghp_` / `AIza`）
+- [ ] 敏感信息/密钥扫描无命中（无姓名、无确认号、无邮箱/电话、无 `ghp_` / `AIza`）
 - [ ] `callGeminiApi` 默认参数保持 `useSearchGrounding = true`
 - [ ] 餐厅配图 `<img>` 保留 `referrerpolicy="no-referrer"` 与 `onerror` 优雅回退
-- [ ] AI 行程重排保留对比预览与 3 按钮（替换 / 追问 / 取消）
-- [ ] `hokkaido-trip.zip` 内 `index.html` 与部署根目录文件字节完全一致
+- [ ] AI 行程重排保留对比预览、3 按钮（替换 / 追问 / 取消）及中高危 Risk Tag
+- [ ] 若改动了 `data/trip-presets.json`，已运行 `node tools/build_and_sync.mjs --sync-firebase` 同步至 Firebase `/presets`
 
 ---
 
