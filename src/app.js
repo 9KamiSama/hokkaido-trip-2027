@@ -3608,6 +3608,8 @@ function renderItinerary(container, dayObj) {
         `
         : `<section class="bg-slate-800 text-white rounded-2xl p-4 text-center"><div class="text-sm font-bold">🎉 旅程圆满收官！</div><p class="text-xs text-slate-300 mt-1">${farewellText}</p></section>`
     }
+
+    ${renderKmlExportCard()}
   `;
 
   getWeatherForCityDate(dayObj.cityKey, dayObj.date).then((w) => {
@@ -3842,6 +3844,367 @@ function renderFlightSummaryCard() {
   `;
 }
 
+function escapeXml(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function generateTripKml() {
+  const docTitle = IS_FRIEND_APP
+    ? "2027冬·北海道行程地图（小姜专属版）"
+    : "2027冬·东京北海道行程地图";
+
+  const ROUTE_COLORS = [
+    "cc2563eb",
+    "cc059669",
+    "cc0284c7",
+    "ccd97706",
+    "cc9333ea",
+    "ccdc2626",
+    "cc0d9488",
+    "ccdb2777",
+  ];
+
+  const stylesXml = `
+    <Style id="style-hotel">
+      <IconStyle><color>ffaa4488</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/lodging.png</href></Icon></IconStyle>
+    </Style>
+    <Style id="style-airport">
+      <IconStyle><color>ffd27619</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/airports.png</href></Icon></IconStyle>
+    </Style>
+    <Style id="style-station">
+      <IconStyle><color>ffbd6b02</color><scale>1.05</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/rail.png</href></Icon></IconStyle>
+    </Style>
+    <Style id="style-meal">
+      <IconStyle><color>ff007cf5</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/dining.png</href></Icon></IconStyle>
+    </Style>
+    <Style id="style-snack">
+      <IconStyle><color>ff0ba0f5</color><scale>1.05</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/coffee.png</href></Icon></IconStyle>
+    </Style>
+    <Style id="style-sight">
+      <IconStyle><color>ff7b8900</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/camera.png</href></Icon></IconStyle>
+    </Style>
+    <Style id="style-backup">
+      <IconStyle><color>ff757575</color><scale>0.95</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle>
+    </Style>
+    ${ROUTE_COLORS.map(
+      (c, i) => `
+    <Style id="style-route-${i}">
+      <LineStyle><color>${c}</color><width>3.5</width></LineStyle>
+    </Style>`
+    ).join("")}
+  `;
+
+  const folders = {
+    hotels: [],
+    transit: [],
+    meals: [],
+    snacks: [],
+    sights: [],
+    backups: [],
+    routes: [],
+  };
+
+  const transitMap = new Map();
+  const seenCoords = new Set();
+  const coordKey = (lat, lng, bucket) => `${bucket}:${lat.toFixed(4)},${lng.toFixed(4)}`;
+
+  const makePointPm = (name, lat, lng, styleId, descLines) => {
+    const desc = (descLines || []).filter(Boolean).join("\n");
+    return `
+      <Placemark>
+        <name>${escapeXml(name)}</name>
+        <description>${escapeXml(desc)}</description>
+        <styleUrl>#${styleId}</styleUrl>
+        <Point><coordinates>${lng.toFixed(6)},${lat.toFixed(6)},0</coordinates></Point>
+      </Placemark>`;
+  };
+
+  // 1. Hotels
+  (HOTELS || []).forEach((h) => {
+    if (typeof h.lat !== "number" || typeof h.lng !== "number") return;
+    const isPending = /待定|自订/.test(h.name || "");
+    const title = isPending ? `【备选/待定】${h.name}` : h.name;
+    const stayStr = h.checkIn && h.checkOut ? `${h.checkIn} ~ ${h.checkOut}` : h.checkIn || "";
+    const lines = [
+      `类别：住宿酒店`,
+      stayStr ? `入住退房：${stayStr}` : "",
+      h.city ? `城市：${h.city}` : "",
+      h.cad != null ? `费用：$${Number(h.cad).toFixed(2)} CAD` : h.usd != null ? `费用：$${Number(h.usd).toFixed(2)} USD` : "",
+      !IS_FRIEND_APP && h.cancelDeadline ? `最晚免费退订日：${h.cancelDeadline}` : "",
+      h.note ? `备注：${h.note}` : "",
+    ];
+    folders.hotels.push(makePointPm(title, h.lat, h.lng, "style-hotel", lines));
+    seenCoords.add(coordKey(h.lat, h.lng, "hotel"));
+  });
+
+  const isTransitItem = (it) => {
+    const t = `${it.title || ""} ${it.mapsQuery || ""}`;
+    return /JR|特急|巴士|空港|机场|駅|バスターミナル|AIR DO|ZIPAIR|国泰|Skyliner|飞往|返程|抵达|退房前往/.test(t);
+  };
+
+  const isHotelCheckinItem = (it) => {
+    const t = it.title || "";
+    return /入住|存行李|寄存行李|办理入住/.test(t) && !it.aiMealDetail && !it.walkFoodGuide;
+  };
+
+  const isBackupItem = (it) => {
+    const t = `${it.tag || ""} ${it.title || ""}`;
+    return /备选|弹性可选|弹性\s*·/.test(t);
+  };
+
+  // 2. Days in chronological order
+  (DAYS || []).forEach((dayObj, dayIdx) => {
+    const dateLabel = dayObj.date.slice(5).replace("-", "/");
+    const tl = getEffectiveTimelineInfo(dayObj.date).timeline || [];
+    const dayRoutePts = [];
+    const dayRouteNames = [];
+
+    const addRoutePoint = (lat, lng, label) => {
+      if (typeof lat !== "number" || typeof lng !== "number") return;
+      if (lat < 24 || lat > 46 || lng < 122 || lng > 146) return;
+      const last = dayRoutePts[dayRoutePts.length - 1];
+      if (last && Math.abs(last[0] - lat) < 0.0002 && Math.abs(last[1] - lng) < 0.0002) return;
+      dayRoutePts.push([lat, lng]);
+      dayRouteNames.push(label);
+    };
+
+    tl.forEach((it) => {
+      const hasGeo = typeof it.lat === "number" && typeof it.lng === "number";
+      const timePrefix = `${dateLabel} ${it.time || ""}`.trim();
+
+      if (it.walkFoodGuide && Array.isArray(it.walkFoodGuide.stops)) {
+        const g = it.walkFoodGuide;
+        g.stops.forEach((s) => {
+          if (typeof s.lat !== "number" || typeof s.lng !== "number") return;
+          const isBk = !!s.isBackup;
+          const isSight = !!s.isSight;
+          const lines = [
+            `日期：${timePrefix}（${g.title || it.title}）`,
+            `类别：${isBk ? (isSight ? "备选景点" : "备选小吃/店铺") : isSight ? "景点/体验" : "推荐逛吃美食"}`,
+            s.openHours ? `营业时间：${s.openHours}` : "",
+            s.whatToOrder ? `${isSight ? "看什么/怎么玩" : "点什么/逛什么"}：${s.whatToOrder}` : "",
+            s.note ? `备注：${s.note}` : "",
+          ];
+          if (isBk) {
+            const k = coordKey(s.lat, s.lng, "backup");
+            if (!seenCoords.has(k)) {
+              seenCoords.add(k);
+              const prefix = isSight ? "【备选·景点】" : "【备选·小吃】";
+              folders.backups.push(makePointPm(`${prefix}${s.name}`, s.lat, s.lng, "style-backup", lines));
+            }
+          } else {
+            addRoutePoint(s.lat, s.lng, s.name);
+            if (isSight) {
+              const k = coordKey(s.lat, s.lng, "sight");
+              if (!seenCoords.has(k)) {
+                seenCoords.add(k);
+                folders.sights.push(makePointPm(s.name, s.lat, s.lng, "style-sight", lines));
+              }
+            } else {
+              const k = coordKey(s.lat, s.lng, "snack");
+              if (!seenCoords.has(k)) {
+                seenCoords.add(k);
+                folders.snacks.push(makePointPm(s.name, s.lat, s.lng, "style-snack", lines));
+              }
+            }
+          }
+        });
+        return;
+      }
+
+      if (!hasGeo) return;
+      if (/机上餐食|打包行李/.test(it.title || "")) return;
+
+      if (isHotelCheckinItem(it)) {
+        addRoutePoint(it.lat, it.lng, it.title);
+        return;
+      }
+
+      if (isTransitItem(it) && !it.aiMealDetail) {
+        addRoutePoint(it.lat, it.lng, it.mapsQuery || it.title);
+        const stName = (it.mapsQuery || it.title || "").trim();
+        const isAirport = /空港|机场|Airport/i.test(stName);
+        const key = `${it.lat.toFixed(3)},${it.lng.toFixed(3)}`;
+        if (!transitMap.has(key)) {
+          transitMap.set(key, {
+            name: stName,
+            lat: it.lat,
+            lng: it.lng,
+            isAirport,
+            entries: [],
+          });
+        }
+        transitMap.get(key).entries.push(`${timePrefix} · ${it.title}${it.note ? `（${it.note}）` : ""}`);
+        return;
+      }
+
+      if (it.aiMealDetail || isMealNode(it)) {
+        const d = it.aiMealDetail;
+        const isSnackStandalone =
+          /Soft Cream|冰激凌|冰淇淋|咖啡|帕菲|茶屋/.test(it.title || "") && !/午餐|晚餐/.test(it.title || "");
+        const isBk = isBackupItem(it);
+        const name = d?.name || it.title;
+        const lines = [
+          `日期时段：${timePrefix}`,
+          d?.cuisine ? `菜系：${d.cuisine}` : "",
+          d?.googleRating ? `评分：⭐ ${d.googleRating}${d.reviewCount ? ` (${d.reviewCount})` : ""}` : "",
+          d?.pricePerPerson ? `人均：${d.pricePerPerson}` : "",
+          d?.signatureDishes?.length ? `特色菜：${d.signatureDishes.join(" / ")}` : "",
+          d?.recommendedOrder ? `推荐点餐：${d.recommendedOrder}` : "",
+          d?.bookingNote ? `预约/排队：${d.bookingNote}` : "",
+          d?.bookingUrl || it.bookingUrl ? `在线预约：${d?.bookingUrl || it.bookingUrl}` : "",
+          it.note ? `备注：${it.note}` : "",
+        ];
+        if (!isBk) addRoutePoint(it.lat, it.lng, name);
+        if (isBk) {
+          const k = coordKey(it.lat, it.lng, "backup");
+          if (!seenCoords.has(k)) {
+            seenCoords.add(k);
+            folders.backups.push(makePointPm(`【备选·餐厅】${name}`, it.lat, it.lng, "style-backup", lines));
+          }
+        } else if (isSnackStandalone) {
+          const k = coordKey(it.lat, it.lng, "snack");
+          if (!seenCoords.has(k)) {
+            seenCoords.add(k);
+            folders.snacks.push(makePointPm(name, it.lat, it.lng, "style-snack", lines));
+          }
+        } else {
+          const k = coordKey(it.lat, it.lng, "meal");
+          if (!seenCoords.has(k)) {
+            seenCoords.add(k);
+            folders.meals.push(makePointPm(name, it.lat, it.lng, "style-meal", lines));
+          }
+        }
+        return;
+      }
+
+      const isBk = isBackupItem(it);
+      const lines = [
+        `日期时段：${timePrefix}`,
+        it.tag ? `状态/门票：${it.tag}` : "",
+        it.riskNote ? `⚠️ 风险提示：${it.riskNote}` : "",
+        it.note ? `备注：${it.note}` : "",
+        it.bookingUrl ? `预约链接：${it.bookingUrl}` : "",
+      ];
+      if (isBk) {
+        const k = coordKey(it.lat, it.lng, "backup");
+        if (!seenCoords.has(k)) {
+          seenCoords.add(k);
+          folders.backups.push(makePointPm(`【备选·景点】${it.title}`, it.lat, it.lng, "style-backup", lines));
+        }
+      } else {
+        addRoutePoint(it.lat, it.lng, it.title);
+        const k = coordKey(it.lat, it.lng, "sight");
+        if (!seenCoords.has(k)) {
+          seenCoords.add(k);
+          folders.sights.push(makePointPm(it.title, it.lat, it.lng, "style-sight", lines));
+        }
+      }
+    });
+
+    if (dayRoutePts.length >= 2) {
+      const styleId = `style-route-${dayIdx % ROUTE_COLORS.length}`;
+      const coordsStr = dayRoutePts.map(([la, ln]) => `${ln.toFixed(6)},${la.toFixed(6)},0`).join(" ");
+      const routeDesc = `${dayObj.date} ${dayObj.title}\n顺序：\n${dayRouteNames
+        .map((n, idx) => `${idx + 1}. ${n}`)
+        .join("\n")}`;
+      folders.routes.push(`
+      <Placemark>
+        <name>${escapeXml(`${dateLabel} 路线 · ${dayObj.title}`)}</name>
+        <description>${escapeXml(routeDesc)}</description>
+        <styleUrl>#${styleId}</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>${coordsStr}</coordinates>
+        </LineString>
+      </Placemark>`);
+    }
+  });
+
+  transitMap.forEach((st) => {
+    folders.transit.push(
+      makePointPm(
+        st.name,
+        st.lat,
+        st.lng,
+        st.isAirport ? "style-airport" : "style-station",
+        [`类别：${st.isAirport ? "机场" : "车站 / 巴士站"}`, ...st.entries]
+      )
+    );
+  });
+
+  const makeFolder = (name, items) =>
+    items.length
+      ? `
+    <Folder>
+      <name>${escapeXml(name)}</name>${items.join("")}
+    </Folder>`
+      : "";
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>${escapeXml(docTitle)}</name>
+    <description>${escapeXml("按类别分层（酒店/车站机场/正餐/逛吃/景点/备选）+ 每日景点连线。导入 Google My Maps (mymaps.google.com) 后即可在手机 Google Maps App 的「已保存 → 地图」中直接查看和导航。")}</description>
+    ${stylesXml}
+    ${makeFolder("🏨 住宿酒店", folders.hotels)}
+    ${makeFolder("🚉 车站与机场", folders.transit)}
+    ${makeFolder("🍽️ 预设正餐餐厅", folders.meals)}
+    ${makeFolder("🍡 逛吃美食与小吃", folders.snacks)}
+    ${makeFolder("🏛️ 景点与体验", folders.sights)}
+    ${makeFolder("🔘 备选（景点 / 小吃 / 餐厅）", folders.backups)}
+    ${makeFolder("🗺️ 每日行程连线", folders.routes)}
+  </Document>
+</kml>
+`;
+}
+
+function exportGoogleMapsKml() {
+  try {
+    const kml = generateTripKml();
+    const filename = IS_FRIEND_APP
+      ? "hokkaido-2027-friend-google-maps.kml"
+      : "hokkaido-2027-google-maps.kml";
+    const blob = new Blob([kml], { type: "application/vnd.google-earth.kml+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 200);
+    showToast(`已导出 ${filename}，拖入 Google My Maps 即可批量导入`);
+  } catch (err) {
+    showToast("导出 KML 失败：" + (err.message || "未知错误"));
+  }
+}
+
+function renderKmlExportCard() {
+  return `
+    <section class="bg-gradient-to-r from-sky-50 to-indigo-50 rounded-2xl p-3.5 border border-sky-200/90 shadow-sm space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">🗺️ 批量导入 Google Maps（我的地图）</div>
+          <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">按类别分层（酒店 / 车站机场 / 正餐 / 逛吃 / 景点 / 备选）+ 每日路线连线，含完整备注与图标。</p>
+        </div>
+        <button type="button" onclick="exportGoogleMapsKml()" class="shrink-0 px-3 py-2 rounded-xl bg-[#1b365d] hover:bg-[#152a49] text-white text-xs font-bold shadow-sm active:scale-95 transition">📥 导出 Google Maps (.kml)</button>
+      </div>
+      <div class="text-[10px] text-slate-500 flex items-center justify-between flex-wrap gap-1 pt-1 border-t border-sky-200/60">
+        <span>导入：打开 <a href="https://www.google.com/maps/d/" target="_blank" rel="noopener" class="text-sky-700 font-semibold underline">mymaps.google.com</a> → 创建新地图 → 导入该 .kml</span>
+        <span>手机 Google Maps「已保存 → 地图」查看</span>
+      </div>
+    </section>
+  `;
+}
+
 function renderBookings(container) {
   const unified = [
     ...HOTELS.map((h) => ({ kind: "hotel", sortDate: h.checkIn, data: h })),
@@ -3892,6 +4255,8 @@ function renderBookings(container) {
           .join("")}
       </div>
     </section>
+
+    ${renderKmlExportCard()}
 
     ${IS_FRIEND_APP ? "" : '<section id="bookings-deadline-advisor-slot"></section>'}
 

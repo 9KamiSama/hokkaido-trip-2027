@@ -1,6 +1,6 @@
 # 网页各组件与系统设计文档（COMPONENT_DESIGN）
 
-本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`126` 个函数）及双端产物 `index.html`（`435,493` 字节）/ `friend.html`（`433,129` 字节）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
+本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`130` 个函数）及双端产物 `index.html`（`454,834` 字节）/ `friend.html`（`452,470` 字节）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
 
 ## 1. 总体布局壳层与 3 个主 Tab
 
@@ -56,8 +56,8 @@
 
 ## 7. 票务与酒店管理页（`bookings` Tab）
 
-- **主页面（`index.html`）**：内置 `#bookings-deadline-advisor-slot`（完整酒店最晚退订日天气检查器）+ 14 项 `TICKETS` + 10 家 `HOTELS`（总计 `$2,822.70 CAD` + `$153.58 USD (SFO)`）+ 登录解锁横幅与按钮。
-- **朋友专属页（`friend.html`）**：13 项 `TICKETS`（朋友 4 段航班 + 知床机场巴士 + 8 项共同交通/活动）+ 9 家 `HOTELS`（8 家共同北海道酒店总计 `$2,695.39 CAD` + `02/24` 日暮里过夜占位）。**显示价格与实用备注，隐藏退改截止日、缩短天数警告、退改天气检查器及登录解锁按钮**。
+- **主页面（`index.html`）**：内置 `#bookings-deadline-advisor-slot`（完整酒店最晚退订日天气检查器）+ 14 项 `TICKETS` + 10 家 `HOTELS`（总计 `$2,822.70 CAD` + `$153.58 USD (SFO)`）+ 登录解锁横幅与按钮 + **`📥 导出 Google Maps (.kml)`** 卡片（`renderKmlExportCard()` / `generateTripKml()` / `exportGoogleMapsKml()`，同步导出 7 个分类图层与每日顺序路线连线，亦在每日行程页底部展示）。
+- **朋友专属页（`friend.html`）**：13 项 `TICKETS`（朋友 4 段航班 + 知床机场巴士 + 8 项共同交通/活动）+ 9 家 `HOTELS`（8 家共同北海道酒店总计 `$2,695.39 CAD` + `02/24` 日暮里过夜占位）+ 朋友版 `📥 导出 Google Maps (.kml)`。**显示价格与实用备注，隐藏退改截止日、缩短天数警告、退改天气检查器及登录解锁按钮**。
 
 ## 8. 全部弹窗组件
 

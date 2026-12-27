@@ -1,0 +1,1482 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>2027冬·北海道行程地图（小姜专属版）</name>
+    <description>按类别分层（酒店/车站机场/正餐/逛吃/景点/备选）+ 每日景点连线。导入 Google My Maps (mymaps.google.com) 后即可在手机 Google Maps App 的「已保存 → 地图」中直接查看和导航。</description>
+    
+    <Style id="style-hotel">
+      <IconStyle><color>ffaa4488</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/lodging.png</href></Icon></IconStyle>
+    </Style>
+    <Style id="style-airport">
+      <IconStyle><color>ffd27619</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/airports.png</href></Icon></IconStyle>
+    </Style>
+    <Style id="style-station">
+      <IconStyle><color>ffbd6b02</color><scale>1.05</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/rail.png</href></Icon></IconStyle>
+    </Style>
+    <Style id="style-meal">
+      <IconStyle><color>ff007cf5</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/dining.png</href></Icon></IconStyle>
+    </Style>
+    <Style id="style-snack">
+      <IconStyle><color>ff0ba0f5</color><scale>1.05</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/coffee.png</href></Icon></IconStyle>
+    </Style>
+    <Style id="style-sight">
+      <IconStyle><color>ff7b8900</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/camera.png</href></Icon></IconStyle>
+    </Style>
+    <Style id="style-backup">
+      <IconStyle><color>ff757575</color><scale>0.95</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle>
+    </Style>
+    
+    <Style id="style-route-0">
+      <LineStyle><color>cc2563eb</color><width>3.5</width></LineStyle>
+    </Style>
+    <Style id="style-route-1">
+      <LineStyle><color>cc059669</color><width>3.5</width></LineStyle>
+    </Style>
+    <Style id="style-route-2">
+      <LineStyle><color>cc0284c7</color><width>3.5</width></LineStyle>
+    </Style>
+    <Style id="style-route-3">
+      <LineStyle><color>ccd97706</color><width>3.5</width></LineStyle>
+    </Style>
+    <Style id="style-route-4">
+      <LineStyle><color>cc9333ea</color><width>3.5</width></LineStyle>
+    </Style>
+    <Style id="style-route-5">
+      <LineStyle><color>ccdc2626</color><width>3.5</width></LineStyle>
+    </Style>
+    <Style id="style-route-6">
+      <LineStyle><color>cc0d9488</color><width>3.5</width></LineStyle>
+    </Style>
+    <Style id="style-route-7">
+      <LineStyle><color>ccdb2777</color><width>3.5</width></LineStyle>
+    </Style>
+  
+    
+    <Folder>
+      <name>🏨 住宿酒店</name>
+      <Placemark>
+        <name>富楼GRANTIA函馆站前店 (Hotel Route Inn Grantia Hakodate Ekimae)</name>
+        <description>类别：住宿酒店
+入住退房：2027-02-11 ~ 2027-02-13
+城市：函馆
+费用：$230.80 CAD
+备注：紧邻 JR 函馆站，2/11 红眼班机抵达后可先回房补觉，方便 2/13 一早乘北斗号。</description>
+        <styleUrl>#style-hotel</styleUrl>
+        <Point><coordinates>140.728900,41.773100,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>洞爷太阳皇宫度假村及水疗中心 (Toya Sun Palace Resort &amp; Spa)</name>
+        <description>类别：住宿酒店
+入住退房：2027-02-13 ~ 2027-02-14
+城市：洞爷湖
+费用：$241.78 CAD
+备注：含自助早晚餐及露天温泉，可预约酒店免费接驳巴士或从洞爷站乘道南巴士。</description>
+        <styleUrl>#style-hotel</styleUrl>
+        <Point><coordinates>140.818000,42.562800,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>第一滝本馆 (Dai-ichi Takimotokan)</name>
+        <description>类别：住宿酒店
+入住退房：2027-02-14 ~ 2027-02-15
+城市：登别
+费用：$408.00 CAD
+备注：紧邻地狱谷，含早晚餐，拥有 7 种泉质、35 个浴池的温泉大浴场。</description>
+        <styleUrl>#style-hotel</styleUrl>
+        <Point><coordinates>141.144900,42.495700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>札幌蒙特利埃德尔霍夫酒店 (Hotel Monterey Edelhof Sapporo)</name>
+        <description>类别：住宿酒店
+入住退房：2027-02-15 ~ 2027-02-18
+城市：札幌
+费用：$467.16 CAD
+备注：连住 3 晚（含 2/17 小樽一日游），距 JR 札幌站南口步行约 7 分钟。</description>
+        <styleUrl>#style-hotel</styleUrl>
+        <Point><coordinates>141.355400,43.065000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>富楼GRAND酒店旭川站前店 (Hotel Route Inn Grand Asahikawa Ekimae)</name>
+        <description>类别：住宿酒店
+入住退房：2027-02-18 ~ 2027-02-20
+城市：旭川
+费用：$318.66 CAD
+备注：JR 旭川站正对面，2/20 早上 07:50 乘 SUNRISE 巴士就在站前乘车，极其方便。</description>
+        <styleUrl>#style-hotel</styleUrl>
+        <Point><coordinates>142.357500,43.763400,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>新阿寒酒店 (New Akan Hotel)</name>
+        <description>类别：住宿酒店
+入住退房：2027-02-20 ~ 2027-02-21
+城市：阿寒湖
+费用：$320.39 CAD
+备注：湖景房含早晚餐，可观阿寒湖冰上嘉年华烟花；2/21 早 09:50 左右观光巴士可在酒店门口上车。</description>
+        <styleUrl>#style-hotel</styleUrl>
+        <Point><coordinates>144.095600,43.432800,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>东横INN 北海道鄂霍次克网走站前 (Toyoko Inn)</name>
+        <description>类别：住宿酒店
+入住退房：2027-02-21 ~ 2027-02-23
+城市：网走
+费用：$376.09 CAD
+备注：东横INN 网走站前，单人房 × 2，出 JR 网走站步行约 2 分钟即达。</description>
+        <styleUrl>#style-hotel</styleUrl>
+        <Point><coordinates>144.254700,44.019300,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>知床第一酒店 (Shiretoko Daiichi Hotel)</name>
+        <description>类别：住宿酒店
+入住退房：2027-02-23 ~ 2027-02-24
+城市：知床
+费用：$332.51 CAD
+备注：双床房含自助早晚餐，露天温泉可赏鄂霍次克海流冰日落；2/24 12:20 知床机场巴士请至宇登吕温泉巴士总站上车。</description>
+        <styleUrl>#style-hotel</styleUrl>
+        <Point><coordinates>144.996400,44.069500,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选/待定】日暮里站周边酒店 (待定/自订)</name>
+        <description>类别：住宿酒店
+入住退房：2027-02-24 ~ 2027-02-25
+城市：东京(日暮里)
+备注：2/24 晚 21:00 抵羽田 T2 后乘电车约 45 分钟直达日暮里（末班至 00:05），避免晚点错过双机场大巴；次日早 06:05 乘京成 Skyliner 5 号 36 分钟直达成田机场 T2（空港第2ビル駅）。</description>
+        <styleUrl>#style-hotel</styleUrl>
+        <Point><coordinates>139.771000,35.727800,0</coordinates></Point>
+      </Placemark>
+    </Folder>
+    
+    <Folder>
+      <name>🚉 车站与机场</name>
+      <Placemark>
+        <name>厦门高崎国际机场</name>
+        <description>类别：机场
+02/10 18:30 · 抵达厦门高崎国际机场办理国泰航空值机托运
+02/10 19:30 · 晚餐 · 机场出发厅简餐</description>
+        <styleUrl>#style-airport</styleUrl>
+        <Point><coordinates>118.127700,24.544000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Narita International Airport Terminal 2</name>
+        <description>类别：机场
+02/10 20:40 · 国泰航空出发（厦门 XMN → 东京成田 NRT）
+02/11 06:30 · 抵达东京成田空港 (NRT T2) 入境提取行李
+02/25 06:50 · 成田机场 T2 国泰航空值机托运 &amp; 早餐
+02/25 08:50 · 国泰航空返程航班 (东京成田 NRT T2 → 福州 FOC)</description>
+        <styleUrl>#style-airport</styleUrl>
+        <Point><coordinates>140.387400,35.773200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>羽田空港 第2ターミナル</name>
+        <description>类别：机场
+02/11 08:00 · 跨机场移动：成田 T2 → 羽田空港第2航站楼 (HND T2)
+02/11 11:30 · 羽田空港 T2 汇合 &amp; 午餐休整
+02/24 19:05 · AIR DO ADO80 飞往东京羽田 (MMB → HND T2)</description>
+        <styleUrl>#style-airport</styleUrl>
+        <Point><coordinates>139.788500,35.551700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>函館空港</name>
+        <description>类别：机场
+02/11 14:40 · AIR DO ADO59 同机飞往函馆 (HND T2 → HKD)</description>
+        <styleUrl>#style-airport</styleUrl>
+        <Point><coordinates>140.822200,41.770000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>函館山ロープウェイ 山麓駅</name>
+        <description>类别：车站 / 巴士站
+02/12 17:00 · 八幡坂 &amp; 函馆山缆车夜景（含 18:00 はこだて冬花火）</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>140.714500,41.761100,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>JR函館駅</name>
+        <description>类别：车站 / 巴士站
+02/13 08:54 · JR 特急北斗5号 (函館 → 洞爺)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>140.726400,41.773700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>サイロ展望台</name>
+        <description>类别：车站 / 巴士站
+02/13 12:50 · 道南巴士前往赛罗展望台</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>140.783400,42.601500,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>洞爺湖汽船 本社駅前桟橋</name>
+        <description>类别：车站 / 巴士站
+02/14 10:00 · 洞爺湖汽船 冬季游船 (10:00–10:45)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>140.821100,42.564300,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>JR洞爺駅</name>
+        <description>类别：车站 / 巴士站
+02/14 11:58 · JR 特急北斗 (洞爺 → 登別 · 11:58 或 12:38)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>140.764700,42.549300,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>JR登別駅</name>
+        <description>类别：车站 / 巴士站
+02/15 10:15 · JR 特急北斗3号 (登别 → 札幌)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>141.174300,42.456300,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>札幌もいわ山ロープウェイ 山麓駅</name>
+        <description>类别：车站 / 巴士站
+02/16 17:30 · 藻岩山缆车（札幌夜景 · 17:30–19:30）</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>141.331600,43.031900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>小樽駅</name>
+        <description>类别：车站 / 巴士站
+02/17 09:00 · 札幌 → JR 小樽站 (09:00–09:40)
+02/17 19:56 · 小樽 → 札幌 返程 JR（19:27 快速末班 / 19:56 普通车弹性）</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>140.993700,43.197700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>小樽天狗山ロープウェイ 山麓駅</name>
+        <description>类别：车站 / 巴士站
+02/17 15:15 · 天狗山缆车（提前卡 17:09 日落 · 15:15–17:55）</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>140.977600,43.175700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>JR札幌駅</name>
+        <description>类别：车站 / 巴士站
+02/18 08:00 · JR 特急丁香5号 (札幌 → 旭川)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>141.350800,43.068700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>JR旭川駅</name>
+        <description>类别：车站 / 巴士站
+02/19 08:40 · JR 富良野线 (旭川 → 美瑛)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>142.358700,43.762700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>JR美瑛駅</name>
+        <description>类别：车站 / 巴士站
+02/19 14:30 · JR 富良野线 (美瑛 → 富良野)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>142.463100,43.591000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>JR富良野駅</name>
+        <description>类别：车站 / 巴士站
+02/19 20:47 · JR 富良野线末班返旭川 (20:47 → 21:47)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>142.391700,43.346800,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>旭川駅 バス乗り場</name>
+        <description>类别：车站 / 巴士站
+02/20 07:50 · SUNRISE 旭川钏路号 (旭川 → 阿寒湖)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>142.358400,43.763200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>阿寒湖温泉バスターミナル</name>
+        <description>类别：车站 / 巴士站
+02/21 09:45 · 钏路知床号观光巴士 (阿寒湖 → 网走)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>144.095100,43.432300,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>道の駅 ぐるっとパノラマ美幌峠</name>
+        <description>类别：车站 / 巴士站
+02/21 12:45 · 美幌峠展望台 (随车停靠 60 分·午餐)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>144.244900,43.640300,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>JR網走駅</name>
+        <description>类别：车站 / 巴士站
+02/23 09:50 · JR 流冰物语号1号 (网走 → 知床斜里)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>144.254100,44.019900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>斜里バスターミナル</name>
+        <description>类别：车站 / 巴士站
+02/23 12:00 · 斜里巴士知床线 (斜里 → 知床自然中心)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>144.662600,43.910400,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ウトロ温泉バスターミナル</name>
+        <description>类别：车站 / 巴士站
+02/24 08:30 · 知床流冰漫步 (约1.5小时)
+02/24 12:20 · 知床机场直达巴士 (宇登吕BT → 女满别机场 MMB)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>144.991200,44.067200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>京成日暮里駅</name>
+        <description>类别：车站 / 巴士站
+02/25 06:05 · 京成 Skyliner 5 号 (日暮里 → 成田机场 T2 · 空港第2ビル駅)</description>
+        <styleUrl>#style-station</styleUrl>
+        <Point><coordinates>139.770600,35.728100,0</coordinates></Point>
+      </Placemark>
+    </Folder>
+    
+    <Folder>
+      <name>🍽️ 预设正餐餐厅</name>
+      <Placemark>
+        <name>はこだて塩らーめん しなの（信浓）</name>
+        <description>日期时段：02/11 19:15
+评分：⭐ 4.1 (1,235条评价)
+特色菜：はこだて塩らーめん（函馆盐味拉面） / 焦がし背脂塩らーめん / 半炒饭（半チャーハン） / 煎饺（ギョーザ）
+推荐点餐：2人分享推荐：はこだて塩らーめん ×2（各 ¥850）+ 半炒饭 ×1（¥450）+ 煎饺 6 枚 ×1（¥480）｜合计约 ¥2,630。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>140.728100,41.772200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>幸运小丑汉堡 五稜郭公园前店（ラッキーピエロ）</name>
+        <description>日期时段：02/12 12:00
+评分：⭐ 3.9 (3,609条评价)
+特色菜：中华炸鸡汉堡（チャイニーズチキンバーガー） / 幸运芝士肉酱薯条（ラキポテ） / 幸运蛋包饭 / 招牌乌龙茶
+推荐点餐：2人推荐：中华炸鸡汉堡套餐 ×1（含薯条+乌龙茶约 ¥900）+ 单点中华炸鸡汉堡（特上/荷包蛋款约 ¥550）+ 幸运芝士肉酱薯条（ラキポテ ¥420）+ 乌龙茶 ×1｜合计约 ¥2,100。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>140.757000,41.796900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>グルメ回転ずし 函太郎（宇贺浦本店 / 五棱郭公园店）</name>
+        <description>日期时段：02/12 19:15
+评分：⭐ 4.2 (2,400+条评价)
+特色菜：函馆产活真乌贼握寿司 / 本鲔鱼中腹（本まぐろ中トロ） / 牡丹虾 / 北海三贯拼盘 / 现烤玉子烧 &amp; 蟹肉味噌汤
+推荐点餐：2人推荐：北海三贯拼盘 ×2 + 本鲔鱼三贯 ×1 + 活真乌贼 ×2 + 牡丹虾 ×2 + 炙烤三文鱼/比目鱼鳍边 ×2 + 铁炮汁（蟹汤）×2｜合计约 ¥6,000–7,500。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>140.751000,41.768200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>レストラン 望羊蹄（洞爷湖温泉）</name>
+        <description>日期时段：02/13 11:00
+评分：⭐ 4.3 (1,908条评价)
+特色菜：招牌铁板汉堡排（ハンバーグステーキ） / 香煎厚切猪排（ポークチャップ） / 海鲜焗烤通心粉（マカロニグラタン） / 复古奶油苏打 / 圣代
+推荐点餐：2人推荐：招牌铁板汉堡排套餐（配米饭/汤约 ¥2,100）+ 厚切猪排ポークチャップ套餐（约 ¥2,300）+ 玉米浓汤或冰沙饮品｜合计约 ¥4,800–5,500。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>140.820800,42.564900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>洞爷太阳皇宫自助晚餐</name>
+        <description>日期时段：02/13 18:30</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>140.818000,42.562800,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>温泉市场（登别温泉极乐通）</name>
+        <description>日期时段：02/14 13:30
+评分：⭐ 4.0 (1,100+条评价)
+特色菜：登别阎魔炒面（閻魔やきそば） / 现烤喷火湾帆立贝（ホタテ焼き） / 活海鲜丼 / 炙烤花鱼定食
+推荐点餐：2人推荐：登别阎魔炒面 ×1（约 ¥1,100）+ 招牌海鲜丼或烤花鱼定食 ×1（约 ¥2,200）+ 现烤大扇贝（帆立贝）×2（若同行者忌贝类可换烤三文鱼/炸鸡）｜合计约 ¥3,800–4,800。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>141.144100,42.493700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>第一滝本馆自助晚餐 &amp; 7 种泉质大浴场</name>
+        <description>日期时段：02/14 17:30</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>141.144900,42.495700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>スープカレー GARAKU 札幌本店（备选 Suage+）</name>
+        <description>日期时段：02/15 18:30
+评分：⭐ 4.3 (5,509条评价)
+特色菜：嫩煮带骨鸡腿蔬菜汤咖喱（やわらかチキンレッグと野菜） / 炙烤角煮五花肉汤咖喱（とろとろ炙り焙煎角煮） / 炙烤芝士饭（チーズトッピング） / 拉西酸奶饮（ラッシー）
+推荐点餐：2人推荐：招牌带骨鸡腿蔬菜汤咖喱（辣度 3 中辣，配中碗姜黄饭加炙烤芝士约 ¥1,650）+ 炙烤角煮五花肉汤咖喱（约 ¥1,680）+ 原味/芒果拉西 ×2（各 ¥400）｜合计约 ¥4,100。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>141.354300,43.057400,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>白色恋人公园 &amp; 园区午餐 (11:45–13:30)</name>
+        <description>日期时段：02/16 11:45</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>141.270800,43.088600,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>えびそば一幻 総本店（薄野）</name>
+        <description>日期时段：02/16 20:00
+评分：⭐ 4.3 (6,548条评价)
+特色菜：えびしお（鲜虾盐味·粗面） / えびみそ（鲜虾味噌·粗面） / えびおにぎり（鲜虾饭团） / 鲜虾煎饺
+推荐点餐：2人推荐：えびみそ（鲜虾味噌 · 汤底选「そのまま」原汁虾汤 · 粗面太麺，¥950）+ えびしお（鲜虾盐味 · 汤底选「あじわい」豚骨浓厚虾汤 · 粗面，¥950）+ 鲜虾饭团 ×2（各 ¥220，吃完面泡进虾汤里绝赞！）｜合计约 ¥2,340。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>141.346900,43.051000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>小樽三角市场 · 北のどんぶり屋 滝波食堂</name>
+        <description>日期时段：02/17 10:20
+评分：⭐ 4.2 (3,400+条评价)
+特色菜：わがまま丼（3品/4品自选海鲜丼） / 现烤八角鱼 / 烤花鱼（ほっけ） / 螃蟹味噌汤（かに汁）
+推荐点餐：2人推荐：わがまま丼 3品普通碗 ×2（推荐选海胆/鲑鱼籽/甜虾或螃蟹，各约 ¥2,800–3,300）+ 升级螃蟹味噌汤 ×2（+¥350/碗）｜合计约 ¥6,500–7,300。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>140.992700,43.198100,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>中華食堂 桂苑（小樽都通商店街）</name>
+        <description>日期时段：02/17 18:15
+评分：⭐ 4.1 (1,100+条评价)
+特色菜：あんかけ焼そば（小樽浇汁炒面） / 五目拉面 / 炒饭 / 手打煎饺
+推荐点餐：2人推荐：あんかけ焼そば（小樽浇汁炒面）×2（各 ¥950，⚠️ 点餐务必告知店员「貝類抜き / かいぬき」去贝壳！）+ 煎饺或迷你炒饭分享｜合计约 ¥2,400。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>140.996700,43.196500,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>旭川成吉思汗 大黒屋（旭川五丁目店）</name>
+        <description>日期时段：02/18 18:30
+评分：⭐ 4.4 (4,381条评价)
+特色菜：生ラム成吉思汗（冰鲜小羔羊肩肉） / ハーブラム（香草腌制羊肉） / 厚切羊排（骨付きラムチョップ） / 大黒サラダ &amp; 烤蔬菜
+推荐点餐：2人推荐：生ラム成吉思汗 ×2 份（约 ¥950/份）+ ハーブラム（香草羊）×1 + 羊里脊（ラムヒレ）×1 + 大碗白米饭 ×2 + 免费续加烤蔬菜 + 札幌生啤/乌龙茶 ×2｜合计约 ¥6,500–8,000。
+在线预约：https://yoyaku.toreta.in/daikokuya-honten/</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>142.356300,43.766900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>ファミリーレストラン だいまる（美瑛）</name>
+        <description>日期时段：02/19 12:45
+评分：⭐ 4.2 (950+条评价)
+特色菜：美瑛カレーうどん（美瑛豚炸猪排咖喱乌冬） / カツカレー（炸猪排咖喱饭） / 美瑛豚生姜烧定食
+推荐点餐：2人推荐：美瑛豚炸猪排咖喱乌冬（焼き麺/つけ麺，约 ¥1,200）+ 炸猪排咖喱饭（约 ¥1,150）｜合计约 ¥2,350，管饱暖胃又实惠。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>142.467500,43.588000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>創作料理 くまげら（富良野）</name>
+        <description>日期时段：02/19 18:20
+评分：⭐ 4.1 (2,841条评价)
+特色菜：和牛ローストビーフ丼（富良野生和牛刺身盖饭） / 富良野オムカレー（富良野招牌蛋包咖喱） / 山賊鍋（鸭肉/鹿肉/鸡肉味噌土锅） / 自家制芝士豆腐
+推荐点餐：2人推荐：和牛ローストビーフ丼（生和牛刺身盖饭，约 ¥2,300）+ 富良野蛋包咖喱（约 ¥1,600）+ 自家制芝士豆腐（チーズ豆腐 ¥600）+ 味噌汤/热茶｜合计约 ¥4,800–5,500（胃口大可加点 2 人份山贼锅）。
+在线预约：https://www.furano.ne.jp/kumagera/cn/top.html</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>142.388600,43.344600,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>民芸喫茶 ポロンノ（阿寒湖阿伊努村）</name>
+        <description>日期时段：02/20 13:30
+评分：⭐ 4.1 (380+条评价)
+特色菜：ポッチェイモ（传统发酵土豆饼配黄油） / ユク丼（烤虾夷鹿肉盖饭） / オハウ（阿伊努风味鲑鱼山菜汤） / メフン / 艾草茶
+推荐点餐：2人推荐：ユク丼（虾夷鹿肉盖饭套餐，含鲑鱼山菜汤约 ¥1,600）+ 阿伊努料理拼盘「ポロンノ定食」（含发酵土豆饼+山菜汤约 ¥1,800）｜合计约 ¥3,400（全餐无贝类）。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>144.094000,43.434200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>回転寿し かに源（网走）</name>
+        <description>日期时段：02/21 18:00
+评分：⭐ 4.1 (650+条评价)
+特色菜：炙烤喜知次鱼握寿司（炙りキンキ） / 鄂霍次克时令白身鱼 / 鲑鱼籽 / 熟甜虾 / 蟹肉军舰 / 铁炮汁 / 蟹汤
+推荐点餐：2人推荐：炙烤喜知次鱼（キンキ）×2 + 本鲔鱼中腹 ×2 + 三文鱼/鲑鱼籽/熟虾各 ×2 + 蟹肉味噌汤 ×2（全程避开贝类）｜合计约 ¥5,000–6,500。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>144.273800,44.022000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>博物馆网走监狱 · 监狱食堂</name>
+        <description>日期时段：02/22 11:45
+评分：⭐ 3.9 (520+条评价)
+特色菜：監獄食A（烤秋刀鱼定食 · 麦饭+番茶） / 監獄食B（烤远东多线鱼/花鱼定食） / 网走当地拉面
+推荐点餐：2人推荐：監獄食A（烤秋刀鱼定食 ¥950）+ 監獄食B（烤花鱼定食 ¥1,050），两者各点一份体验完整狱中麦饭与番茶｜合计约 ¥2,000。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>144.231400,43.997100,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>しれとこ 来々軒（斜里站前）</name>
+        <description>日期时段：02/23 11:00
+评分：⭐ 4.0 (320+条评价)
+特色菜：味噌/酱油拉面 / 锅气五目炒饭（チャーハン） / 炸猪排咖喱 / 手工煎饺
+推荐点餐：2人推荐：招牌味噌拉面 ×1（约 ¥900）+ 锅气炒饭 ×1（约 ¥850）+ 煎饺 1 份（约 ¥500）｜合计约 ¥2,250，40 分钟内吃完从容赶 12:00 巴士。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>144.661900,43.910100,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>らーめん 波飛沫（知床宇登吕）</name>
+        <description>日期时段：02/24 11:00
+评分：⭐ 4.1 (760+条评价)
+特色菜：特選とろチャーシュー麺（特选嫩叉烧拉面 · 盐/酱油/味噌） / 辛味噌らーめん（微辣味噌拉面） / 焦香叉烧饭（チャーシュー丼）
+推荐点餐：2人推荐：特选嫩叉烧拉面（盐味/酱油各一碗，各约 ¥1,150）+ 迷你叉烧饭 ×1 分享（¥450）｜合计约 ¥2,750（不含贝类）。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>144.993500,44.069000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>レストラン ピリカ（女满别机场 2F）</name>
+        <description>日期时段：02/24 17:00
+评分：⭐ 3.9 (410+条评价)
+特色菜：炭烤北海道豚丼（网走/十胜风味） / 北海道味噌拉面 / 厚切炸猪排饭（カツ丼）
+推荐点餐：1人登机前推荐：炭烤北海道豚丼套餐（含味噌汤，约 ¥1,350，纯猪肉无贝壳）或厚切炸猪排饭（约 ¥1,250）+ 热茶｜合计约 ¥1,350–¥1,600。</description>
+        <styleUrl>#style-meal</styleUrl>
+        <Point><coordinates>144.164100,43.880600,0</coordinates></Point>
+      </Placemark>
+    </Folder>
+    
+    <Folder>
+      <name>🍡 逛吃美食与小吃</name>
+      <Placemark>
+        <name>函馆朝市 駅二市场（元祖活乌贼钓池 &amp; 海鲜丼）</name>
+        <description>日期时段：02/12 08:00
+评分：⭐ 4.1 (2,800+条评价)
+特色菜：现钓活乌贼透明刺身（活いか釣り） / 三色海鲜丼（海胆/鲑鱼籽/甜虾） / 墨鱼汁软冰淇淋（イカスミソフト）
+推荐点餐：2人推荐：活乌贼现场钓体验 1–2 只（约 ¥1,500–2,000/只，现切刺身分享）+ 三色海鲜丼 ×2（各约 ¥2,200）+ 墨鱼汁冰淇淋 ×1（¥450）｜合计约 ¥6,500–8,000。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>140.725900,41.772000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>やきだんご 銀月</name>
+        <description>日期：02/12 13:45（汤之川温泉街 · 热带植物园与下午茶逛吃攻略）
+类别：推荐逛吃美食
+营业时间：08:30–17:30（售完即止）
+点什么/逛什么：现烤酱油团子（しょうゆ）与红豆/胡麻团子（各约 ¥160–¥200/串），热乎软糯不腻。
+备注：百年老铺，就在汤之川温泉电车站步行 3 分钟处，适合边走边吃。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>140.789700,41.778400,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>美鈴珈琲（汤川店）</name>
+        <description>日期：02/12 13:45（汤之川温泉街 · 热带植物园与下午茶逛吃攻略）
+类别：推荐逛吃美食
+营业时间：10:00–18:00
+点什么/逛什么：招牌咖啡软冰淇淋（珈琲ソフトクリーム 约 ¥400）或现冲热美铃咖啡暖手。
+备注：创业于 1932 年的北海道最古老咖啡品牌，室内可短暂歇脚取暖。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>140.785200,41.779600,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Pastry Snaffle&apos;s（金森洋物馆店）</name>
+        <description>日期：02/12 15:30（金森红砖仓库 · 湾区雪景与甜品逛吃攻略）
+类别：推荐逛吃美食
+营业时间：09:30–19:00
+点什么/逛什么：招牌「チーズオムレット（轻乳酪蛋糕，约 ¥250–¥300/个）」站食配咖啡套装（キャッチケーキバー）。
+备注：入口即化的半熟芝士口感，原味与蒸巧克力味都很经典。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>140.716600,41.766100,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Petite Merveille（赤レンガ倉庫 BAY はこだて店）</name>
+        <description>日期：02/12 15:30（金森红砖仓库 · 湾区雪景与甜品逛吃攻略）
+类别：推荐逛吃美食
+营业时间：09:30–19:00
+点什么/逛什么：招牌「かぼちゃのプリン（栗南瓜布丁，约 ¥400）」与「メルチーズ（一口轻乳酪）」。
+备注：与 Snaffle&apos;s 步行仅 2 分钟，可两家各买一个对比试吃。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>140.717600,41.767600,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Angelique Voyage（アンジェリック ヴォヤージュ）</name>
+        <description>日期：02/12 16:15（元町坡道 · 教堂群、八幡坂与老铺逛吃攻略）
+类别：推荐逛吃美食
+营业时间：10:00–19:00（周一休，周五正常开）
+点什么/逛什么：赏味期限 30 分钟现做「草莓千层鲜奶油可丽饼（いちごのミルフィーユクレープ，约 ¥850）」。
+备注：软糯饼皮配北海道鲜奶油与酥脆派皮，人多时需略等现做。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>140.708200,41.766200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>千秋庵総本家 宝来町本店</name>
+        <description>日期：02/12 16:15（元町坡道 · 教堂群、八幡坂与老铺逛吃攻略）
+类别：推荐逛吃美食
+营业时间：09:30–18:00
+点什么/逛什么：招牌现烤「どらやき（铜锣烧，约 ¥300）」与函馆名菓「山親爺」。
+备注：创业于 1860 年的函馆和菓子老铺，不想排可丽饼可直接来这家买热铜锣烧。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>140.717700,41.761500,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>わかさいも本舗 洞爷湖本店（1F 现炸窗口）</name>
+        <description>日期：02/13 13:56（洞爷湖 · 赛罗展望台、温泉街小吃与灯光隧道攻略）
+类别：推荐逛吃美食
+营业时间：冬季 09:00–17:00
+点什么/逛什么：1F 现炸「いもてん（炸番薯天妇罗，约 ¥150–¥200/个）」趁热吃外酥里糯，顺买伴手礼「わかさいも」。
+备注：就在洞爷湖畔主街上，2F 也有面向湖景的座位。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>140.822600,42.564800,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>狐温懇 KONKON（原道产子布丁）</name>
+        <description>日期：02/14 14:05（登别极乐通 · 鬼像、布丁与地狱谷连逛攻略）
+类别：推荐逛吃美食
+营业时间：10:00–17:30（不定休）
+点什么/逛什么：招牌「白老鸡蛋布丁（白老たまごプリン）」或现烤「焦糖烤布蕾帕菲」（各约 ¥450–¥700）。
+备注：就在阎魔堂正对面！⚠️ 避雷「南瓜蒙布朗布丁」（含微量朗姆酒）。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>141.143600,42.493200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>六花亭 札幌本店（2F 喫茶室）</name>
+        <description>日期时段：02/15 14:00
+评分：⭐ 4.4 (4,500+条评价)
+特色菜：雪こんチーズ（雪融芝士可可夹心饼干） / マルセイアイスサンド（兰姆葡萄黄油夹心冰淇淋） / 现烤厚松饼 / 草莓千层派（2F 喫茶室）
+推荐点餐：2人推荐：雪こんチーズ ×2（约 ¥250/个）+ マルセイアイスサンド ×2（约 ¥300/个）+ 2F 喫茶室热咖啡/草莓甜品分享｜合计约 ¥1,800–2,500。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>141.348400,43.066000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>パフェ、珈琲、酒、佐藤（本店）</name>
+        <description>日期时段：02/15 20:30
+评分：⭐ 4.2 (2,012条评价)
+特色菜：盐焦糖与开心果帕菲（塩キャラメルとピスタチオ） / 季节限定草莓芝士帕菲 / 手冲精品咖啡 / 甜品配酒套餐
+推荐点餐：2人推荐：招牌「塩キャラメルとピスタチオ（盐焦糖开心果帕菲）」×1（约 ¥1,800）+ 季节限定水果帕菲 ×1（约 ¥1,900）+ 手冲热咖啡或红茶 ×2｜合计约 ¥4,800–5,500。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>141.354900,43.057200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>どんぐり (Donguri) 大通店</name>
+        <description>日期：02/16 15:15（札幌市中心轴 · 旧本厅舍、时计台与大通逛吃攻略）
+类别：推荐逛吃美食
+营业时间：10:00–21:00（Le trois 1F，电视塔正对面）
+点什么/逛什么：札幌灵魂面包「竹轮面包（ちくわパン，内馅金枪鱼沙拉，约 ¥240）」+ 炸串串鸡（串ザンギ，约 ¥300）。
+备注：本地人最爱国民面包店，买来边走边吃或带去排队刚好垫肚子。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>141.356300,43.060400,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>LeTAO 本店（2F 喫茶 + 3F 免费钟楼）</name>
+        <description>日期：02/17 11:25（小樽堺町通 · 音乐盒堂、甜品街至小樽运河攻略）
+类别：推荐逛吃美食
+营业时间：09:30–19:00（2F 喫茶 L.O. 17:30）
+点什么/逛什么：只吃本店 2F 才有的未冷冻「生双层芝士蛋糕（生ドゥーブルフロマージュ）」奇迹口感套餐（约 ¥1,200–¥1,500），顺便免费登 3F 钟楼俯瞰雪屋顶！
+备注：普通冷冻版新千岁机场就有，本店 2F 未冷冻版口感完全不同。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>141.007300,43.191200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>北菓楼 小樽本馆</name>
+        <description>日期：02/17 11:25（小樽堺町通 · 音乐盒堂、甜品街至小樽运河攻略）
+类别：推荐逛吃美食
+营业时间：09:30–18:00
+点什么/逛什么：现灌鲜奶油泡芙「夢不思議（酥皮） / 北の夢ドーム（脆皮）」（约 ¥300/个）+ 妖精之森年轮蛋糕试吃。
+备注：⚠️ 现灌泡芙下午经常售罄，路过务必第一时间买！</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>141.006300,43.192000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>六花亭 小樽运河店 &amp; 史努比茶屋</name>
+        <description>日期：02/17 11:25（小樽堺町通 · 音乐盒堂、甜品街至小樽运河攻略）
+类别：推荐逛吃美食
+营业时间：六花亭 09:30–17:30 / 史努比茶屋 09:30–17:30
+点什么/逛什么：六花亭 2F 甜品角（雪融芝士/泡芙配免费咖啡），史努比茶屋买限定小樽玻璃/和风周边。
+备注：紧邻北菓楼，几步路顺道逛完。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>141.006000,43.192200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>北一硝子三号馆 &amp; 北一厅（煤油灯咖啡厅）</name>
+        <description>日期：02/17 11:25（小樽堺町通 · 音乐盒堂、甜品街至小樽运河攻略）
+类别：推荐逛吃美食
+营业时间：三号馆 10:00–18:00 / 北一厅 09:00–17:30
+点什么/逛什么：在 167 盏手工煤油灯摇曳的旧石仓库里喝招牌「皇家奶茶」或吃 8 层彩虹冰淇淋。
+备注：⚠️ 周三（2/17）北一厅仅提供饮品与甜品（不供餐食），正好喝热茶歇脚。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>141.005200,43.193000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>かま栄 工厂直营店（堺町通北口）</name>
+        <description>日期：02/17 11:25（小樽堺町通 · 音乐盒堂、甜品街至小樽运河攻略）
+类别：推荐逛吃美食
+营业时间：09:00–18:00
+点什么/逛什么：小樽名物现炸鱼板面包卷「パンロール（约 ¥250）」与「ひら天（原味鱼饼）」趁热吃！
+备注：就在逛完堺町通转向小樽运河的出口处，热乎咸香解甜腻绝佳。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>141.002000,43.196100,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>旭川成吉思汗 大黒屋（旭川五丁目店 · 18:30 晚餐终点）</name>
+        <description>日期：02/18 16:15（旭川站前 · 平和通灯光秀、雪景公园与晚餐衔接攻略）
+类别：推荐逛吃美食
+营业时间：17:00–22:30
+点什么/逛什么：必点生羔羊肩肉（生ラム）与草本羊排，已提前在线预约
+备注：逛完平和通买物公园向西步行约 3 分钟直达，无缝衔接 18:30 晚餐。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>142.356300,43.766900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>北海まりも製菓（绿球藻羊羹）</name>
+        <description>日期：02/20 14:15（阿寒湖温泉街 · 阿伊努村落、小吃与冰上钓鱼连逛攻略）
+类别：推荐逛吃美食
+营业时间：10:00–17:00
+点什么/逛什么：阿寒湖招牌「まりも羊羹（绿球藻气球羊羹）」牙签一戳即开，Q 弹清甜。
+备注：阿寒湖限定伴手礼，温泉街顺路买。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>144.098700,43.433700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Pan de Pan（足汤面包店）</name>
+        <description>日期：02/20 14:15（阿寒湖温泉街 · 阿伊努村落、小吃与冰上钓鱼连逛攻略）
+类别：推荐逛吃美食
+营业时间：09:00–16:00（周六正常开）
+点什么/逛什么：现烤北海道小麦面包、苹果派或热汤（约 ¥300–¥600），可买来当次日早车点心。
+备注：店外设有免费足汤，氛围温馨。</description>
+        <styleUrl>#style-snack</styleUrl>
+        <Point><coordinates>144.100300,43.432600,0</coordinates></Point>
+      </Placemark>
+    </Folder>
+    
+    <Folder>
+      <name>🏛️ 景点与体验</name>
+      <Placemark>
+        <name>五稜郭公园 &amp; 五稜郭塔</name>
+        <description>日期时段：02/12 09:45
+状态/门票：现场购票</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>140.757000,41.796900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>函馆市热带植物园（猴子泡温泉）</name>
+        <description>日期：02/12 13:45（汤之川温泉街 · 热带植物园与下午茶逛吃攻略）
+类别：景点/体验
+营业时间：09:30–16:30（冬季）
+看什么/怎么玩：冬季限定「温泉猿山」看猕猴泡露天温泉、园内免费足汤
+备注：本段路线起点，逛完后向西北步行约 6 分钟顺路进入汤之川温泉街吃现烤团子与喝咖啡。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>140.793100,41.775300,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>金森红砖仓库（BAY 函馆运河广场）</name>
+        <description>日期：02/12 15:30（金森红砖仓库 · 湾区雪景与甜品逛吃攻略）
+类别：景点/体验
+营业时间：09:30–19:00（室外全天）
+看什么/怎么玩：港湾红砖仓库群、运河雪景拍照、金森洋物馆内逛伴手礼
+备注：起点打卡海湾雪景，两家必吃芝士蛋糕店均在仓库群内步行 2 分钟范围。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>140.716900,41.766900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>元町教堂群（圣约翰教堂 / 东正教堂）</name>
+        <description>日期：02/12 16:15（元町坡道 · 教堂群、八幡坂与老铺逛吃攻略）
+类别：景点/体验
+营业时间：外观全天开放
+看什么/怎么玩：哈リストス正教会、圣约翰教堂与雪坡异国建筑群合影
+备注：从旧公会堂向东南平缓步行约 5 分钟即可串连全部教堂，雪天注意坡道防滑。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>140.712400,41.762800,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>八幡坂（直通港湾绝景坡道）</name>
+        <description>日期：02/12 16:15（元町坡道 · 教堂群、八幡坂与老铺逛吃攻略）
+类别：景点/体验
+营业时间：全天开放（冬季傍晚亮灯）
+看什么/怎么玩：函馆最具代表性的直坡通海视角，傍晚蓝调时刻灯光最出片
+备注：就在元町教堂群旁步行 2 分钟，拍完顺坡往山麓站方向走即可。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>140.711500,41.763200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>函馆山缆车山麓站（衔接 17:00 夜景 &amp; 冬花火）</name>
+        <description>日期：02/12 16:15（元町坡道 · 教堂群、八幡坂与老铺逛吃攻略）
+类别：景点/体验
+营业时间：10:00–21:00（冬季）
+看什么/怎么玩：乘 3 分钟空中缆车登顶看百万夜景 + 18:00 冬季花火
+备注：本段路线终点，从八幡坂/教堂群步行 5–7 分钟直达山麓站。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>140.714500,41.761100,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>赛罗展望台全景拍照 &amp; 下午茶</name>
+        <description>日期时段：02/13 13:01
+状态/门票：免门票</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>140.783400,42.601500,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>洞爷湖温泉灯光隧道（イルミネーショントンネル）</name>
+        <description>日期：02/13 13:56（洞爷湖 · 赛罗展望台、温泉街小吃与灯光隧道攻略）
+类别：景点/体验
+营业时间：17:00–22:00（冬季限定）
+看什么/怎么玩：40 万颗 LED 打造的 70 米湖畔光之隧道，免费通行打卡
+备注：就在温泉街中心广场，紧邻 わかさいも本舗，17:00 亮灯后饭前散步正合适。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>140.822100,42.564300,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>閻魔堂（阎罗王变脸秀）</name>
+        <description>日期：02/14 14:05（登别极乐通 · 鬼像、布丁与地狱谷连逛攻略）
+类别：景点/体验
+营业时间：变脸秀每日 13:00 / 15:00 / 17:00 / 20:00
+看什么/怎么玩：整点观看 2 分钟机械声光变脸秀，从慈祥面孔瞬间变怒目阎罗。
+备注：可卡 15:00 场，或晚饭后散步看 20:00 夜间场更有氛围。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>141.144400,42.493900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>泉源公園の間欠泉 &amp; 湯かけ鬼蔵</name>
+        <description>日期：02/14 14:05（登别极乐通 · 鬼像、布丁与地狱谷连逛攻略）
+类别：景点/体验
+营业时间：全天免费（间歇泉约每 3 小时喷发 50 分钟）
+看什么/怎么玩：打卡滚烫冒泡喷发高达 8 米的天然间歇泉，顺路在「湯かけ鬼蔵」浇温泉水祈福。
+备注：就在去地狱谷的必经坡道旁，热气腾腾拍照很出片。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>141.145600,42.495600,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>登别地狱谷展望台（衔接 14:30 主景点）</name>
+        <description>日期：02/14 14:05（登别极乐通 · 鬼像、布丁与地狱谷连逛攻略）
+类别：景点/体验
+营业时间：全天开放（冬季 17:00 鬼火之路亮灯）
+看什么/怎么玩：白雪与硫磺蒸汽交织的火山口地貌、木栈道近观铁泉池
+备注：从泉源公园沿坡道向北步行 5 分钟直达地狱谷主入口，雪面湿滑建议提前穿冰爪。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>141.148900,42.497900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Queen&apos;s Soft Cream Cafe モユクサッポロ店（狸小路打卡）</name>
+        <description>日期时段：02/15 17:00</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>141.352200,43.056600,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>北海道神宫 &amp; 六花亭神宫茶屋「判官さま」 (09:30–11:15)</name>
+        <description>日期时段：02/16 09:30
+状态/门票：免门票</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>141.307700,43.054100,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>札幌市时计台（旧札幌农学校演武场）</name>
+        <description>日期：02/16 15:15（札幌市中心轴 · 旧本厅舍、时计台与大通逛吃攻略）
+类别：景点/体验
+营业时间：08:45–17:10（外观全天）
+看什么/怎么玩：札幌标志性白色木造钟楼，在门口拍照台快速打卡
+备注：从旧本厅舍/赤れんがテラス向东步行约 5 分钟顺路经过。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>141.353500,43.062600,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>大通公园 &amp; 札幌电视塔</name>
+        <description>日期：02/16 15:15（札幌市中心轴 · 旧本厅舍、时计台与大通逛吃攻略）
+类别：景点/体验
+营业时间：公园全天 / 电视塔 09:00–22:00
+看什么/怎么玩：大通公园 1–3 丁目雪景与札幌电视塔同框机位
+备注：过马路即达 どんぐり 大通店（Le Trois 1F），买完竹轮面包正好去藻岩山。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>141.356400,43.061100,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>船见坂（晨光顺路打卡 · 09:45–10:15）</name>
+        <description>日期时段：02/17 09:45
+状态/门票：免门票
+⚠️ 风险提示：极陡积雪斜坡且晨间易结黑冰，务必佩戴防滑冰爪慢行</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>140.991800,43.195900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>小樽运河（浅草桥经典机位 · 衔接 14:00 漫步）</name>
+        <description>日期：02/17 11:25（小樽堺町通 · 音乐盒堂、甜品街至小樽运河攻略）
+类别：景点/体验
+营业时间：全天开放（日落后煤气灯亮灯）
+看什么/怎么玩：浅草桥拍摄红砖仓库群与雪映运河经典全景
+备注：从 かま栄 工厂直营店向北步行仅 3 分钟，全程零折返直达小樽运河。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>141.001700,43.197700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>旭山动物园 · 11:00 企鹅散步</name>
+        <description>日期时段：02/18 10:30
+状态/门票：现场购票</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>142.479600,43.768500,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>白鬚瀑布 (白金温泉)</name>
+        <description>日期时段：02/19 10:34
+状态/门票：免门票
+⚠️ 风险提示：蓝河大桥桥面与白金温泉雪道易结冰湿滑，注意防滑慢行</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>142.640000,43.475400,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>白金青池冬季雪原</name>
+        <description>日期时段：02/19 11:45
+状态/门票：免门票
+⚠️ 风险提示：雪原步道积雪压实易滑，建议穿防滑鞋或佩戴冰爪</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>142.614000,43.493500,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>富良野 Marche 农产市集</name>
+        <description>日期时段：02/19 15:30
+状态/门票：免门票</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>142.384900,43.342200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>精灵露台（Ningle Terrace）</name>
+        <description>日期：02/19 16:00（富良野 · 精灵露台、欢寒村与市集连逛攻略）
+类别：景点/体验
+营业时间：12:00–20:45（免费入场）
+看什么/怎么玩：15 栋藏在雪林里的手工艺小木屋，日落后暖黄灯光配厚雪极为童话，逛拍约 30–40 分钟。
+备注：木栈道积雪略滑注意防滑。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>142.358200,43.321200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>阿伊努村落（Ainu Kotan）木雕街</name>
+        <description>日期：02/20 14:15（阿寒湖温泉街 · 阿伊努村落、小吃与冰上钓鱼连逛攻略）
+类别：景点/体验
+营业时间：约 09:00–21:00（免费漫步）
+看什么/怎么玩：北海道最大阿伊努原住民聚落，逛猫头鹰木雕小店、原住民刺绣与传统剧院外观。
+备注：就在午餐 ポロンノ 门口。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>144.094200,43.434200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>あいすランド阿寒（冰上钓西太公鱼 · 衔接 14:45 体验）</name>
+        <description>日期：02/20 14:15（阿寒湖温泉街 · 阿伊努村落、小吃与冰上钓鱼连逛攻略）
+类别：景点/体验
+营业时间：08:00–17:00（冰封季限定）
+看什么/怎么玩：冰面帐篷手钓西太公鱼 + 现炸天妇罗（含在门票内）
+备注：从 Pan de Pan 往阿寒湖冰面步行仅 2 分钟直达冰上乐园入口。</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>144.101600,43.433400,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>阿寒湖冰上嘉年华 (冬华美) &amp; 烟花</name>
+        <description>日期时段：02/20 19:30
+状态/门票：现场购票
+⚠️ 风险提示：直接踏上冰封湖面行走，务必穿防滑冰爪并避开冰上香蕉船等剧烈碰撞项目</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>144.100500,43.434000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>摩周湖第一展望台 (随车停靠 30 分)</name>
+        <description>日期时段：02/21 11:25
+状态/门票：随车景点</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>144.525600,43.548000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>博物馆 网走监狱</name>
+        <description>日期时段：02/22 09:45
+状态/门票：现场购票</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>144.231900,43.997500,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>天都山 鄂霍次克流冰馆</name>
+        <description>日期时段：02/22 13:00
+状态/门票：现场购票</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>144.241400,43.997600,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>网走流冰破冰船「极光号」(15:30班次)</name>
+        <description>日期时段：02/22 15:30
+状态/门票：已预付
+⚠️ 风险提示：船体摇晃且露天甲板易结冰湿滑，优先室内观景、上甲板抓牢扶手</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>144.276800,44.019200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>知床自然中心雪地徒步 (Furepe瀑布)</name>
+        <description>日期时段：02/23 13:15
+状态/门票：现场购票
+⚠️ 风险提示：深雪不平地形雪鞋徒步约1小时且远离市区医疗点，务必防滑防扭伤并随身备妥应急药物</description>
+        <styleUrl>#style-sight</styleUrl>
+        <Point><coordinates>145.025200,44.105900,0</coordinates></Point>
+      </Placemark>
+    </Folder>
+    
+    <Folder>
+      <name>🔘 备选（景点 / 小吃 / 餐厅）</name>
+      <Placemark>
+        <name>【备选·景点】汤之川冬の灯り（竹灯灯饰 · 弹性散步）</name>
+        <description>日期时段：02/11 20:30
+状态/门票：弹性 · 免门票</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>140.785900,41.778900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·小吃】ハセガワストア（长谷川商店）</name>
+        <description>日期：02/12 13:45（汤之川温泉街 · 热带植物园与下午茶逛吃攻略）
+类别：备选小吃/店铺
+营业时间：各分店多为 07:00–22:00
+点什么/逛什么：招牌「やきとり弁当（猪肉大葱烤串便当，约 ¥680）」，现烤现做。
+备注：备选小吃/宵夜：不喝酒务必提前要求「塩味（盐味）」并免喷函馆红酒。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>140.716600,41.766700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·景点】旧函馆区公会堂（入馆避寒）</name>
+        <description>日期：02/12 16:15（元町坡道 · 教堂群、八幡坂与老铺逛吃攻略）
+类别：备选景点
+营业时间：09:00–17:00（最晚入馆 16:30，门票 ¥300）
+看什么/怎么玩：若 16:30 前到达且室外风雪大，可花 ¥300 入馆避寒看复古洋馆阳台；否则拍外观 2 分钟即走。
+备注：备选避寒点。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>140.708900,41.765100,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·小吃】Lake Hill Farm（牧场手工 Gelato）</name>
+        <description>日期：02/13 13:56（洞爷湖 · 赛罗展望台、温泉街小吃与灯光隧道攻略）
+类别：备选小吃/店铺
+营业时间：冬季 09:00–17:00
+点什么/逛什么：双球手工 Gelato（推荐白花豆/牛奶/蓝莓，约 ¥450–¥600）。
+备注：备选：仅建议购买冬季 I-Pass 坐巴士往返赛罗展望台时顺路停靠，不单独绕路。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>140.779400,42.587700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·景点】温泉街手汤 &amp; 洞龙之汤足汤</name>
+        <description>日期：02/13 13:56（洞爷湖 · 赛罗展望台、温泉街小吃与灯光隧道攻略）
+类别：备选景点
+营业时间：冬季 10:00–16:00（免费）
+看什么/怎么玩：湖畔免费手汤与足汤，泡完暖和全身再回酒店办入住（建议自备小毛巾）。
+备注：备选放松点，距温泉街步行 3–5 分钟。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>140.824000,42.563700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·小吃】ガトー・ド・ボヌール（乃之风酒店 1F 甜品）</name>
+        <description>日期：02/13 13:56（洞爷湖 · 赛罗展望台、温泉街小吃与灯光隧道攻略）
+类别：备选小吃/店铺
+营业时间：14:00–18:00
+点什么/逛什么：法式蛋糕套餐（约 ¥950）或单点咖啡（¥420–¥460）。
+备注：备选甜品：⚠️ 不收信用卡，仅限现金或 PayPay。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>140.826000,42.564000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·小吃】藤崎わさび園（百年山葵老铺）</name>
+        <description>日期：02/14 14:05（登别极乐通 · 鬼像、布丁与地狱谷连逛攻略）
+类别：备选小吃/店铺
+营业时间：10:00–20:00
+点什么/逛什么：札幌买不到的登别限定「鬼づけ（山葵腌菜）」与「山葵奶油芝士（わさびクリームチーズ，约 ¥600–¥1,200/罐）」。
+备注：备选伴手礼：就在极乐通街边，喜欢清爽山葵风味配米饭/饼干必逛。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>141.144900,42.494300,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·餐厅】旋转寿司 根室花丸（大同生命札幌ビル miredo 店）</name>
+        <description>日期时段：02/15 12:05
+评分：⭐ 4.3 (1,800+条评价)
+特色菜：二阶建生扇贝（二階建てほたて） / 红鲑鱼筋子酱油渍（紅鮭すじこ） / 炙烤大比目鱼鳍边（炙りえんがわ） / 花咲蟹铁炮汁
+推荐点餐：2人推荐：红鲑鱼筋子 ×2 + 炙烤比目鱼鳍边 ×2 + 本鲔鱼中腹 ×2 + 生三文鱼/牡丹虾 ×2 + 炸鸡块（ザンギ）×1 + 花咲蟹铁炮汁 ×2（忌贝类跳过扇贝）｜合计约 ¥5,500–7,000。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>141.351900,43.065200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·景点】北海道大学（弹性打卡 · 14:00–15:00）</name>
+        <description>日期时段：02/16 14:00
+状态/门票：弹性可选</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>141.341300,43.071400,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·景点】北海道厅旧本厅舍（赤れんが庁舎）</name>
+        <description>日期：02/16 15:15（札幌市中心轴 · 旧本厅舍、时计台与大通逛吃攻略）
+类别：备选景点
+营业时间：前庭 07:00–21:00 免费（入馆 ¥300）
+看什么/怎么玩：前庭雪景红砖外观拍 3 分钟打卡照即可，不必买票进馆。
+备注：备选：2025 翻新后馆内偏历史展陈，路过拍外观最省时。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>141.347900,43.064000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·小吃】中国料理 布袋（赤れんがテラス店）</name>
+        <description>日期：02/16 15:15（札幌市中心轴 · 旧本厅舍、时计台与大通逛吃攻略）
+类别：备选小吃/店铺
+营业时间：11:00–15:00 / 17:00–22:00（距酒店步 5–7 分）
+点什么/逛什么：超大块ザンギ炸鸡 6 个定食（¥940）或炸鸡+麻婆豆腐定食（¥930）。
+备注：备选正餐：没想好或懒得排队时的超强性价比保底店，避开 12:00–13:00 午高峰。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>141.350400,43.063700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·小吃】十勝豚丼 いっぴん（札幌 Stellar Place 6F）</name>
+        <description>日期：02/16 15:15（札幌市中心轴 · 旧本厅舍、时计台与大通逛吃攻略）
+类别：备选小吃/店铺
+营业时间：11:00–22:00 无休（札幌站地下直连避雪）
+点什么/逛什么：备长炭烤厚切猪里脊盖饭（¥1,150–¥1,820，可选特盛与酱汁加量）。
+备注：备选正餐：14:30–16:30 错峰几乎免排，风雪大不想出站时首选。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>141.352200,43.068100,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·景点】小樽音乐盒堂本馆 &amp; 蒸汽钟</name>
+        <description>日期：02/17 11:25（小樽堺町通 · 音乐盒堂、甜品街至小樽运河攻略）
+类别：备选景点
+营业时间：09:00–18:00 无休（免费）
+看什么/怎么玩：蒸汽钟每 15 分钟喷汽奏乐，门口拍 5 分钟照即可，对音乐盒有兴趣再进馆逛。
+备注：备选打卡：就在堺町通最南端起点、LeTAO 斜对面。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>141.007900,43.190500,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·小吃】小樽新倉屋（花园团子）</name>
+        <description>日期：02/17 11:25（小樽堺町通 · 音乐盒堂、甜品街至小樽运河攻略）
+类别：备选小吃/店铺
+营业时间：站前店 07:45–17:30 / 花园本店 09:30–18:00（周三开）
+点什么/逛什么：黑芝麻（黒あん/ごま）与酱油团子（约 ¥120–¥150/串）。
+备注：备选小吃：回 JR 小樽站路上顺手买一两串。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>140.995100,43.197300,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·餐厅】らーめんや天金 四条店（旭川酱油拉面百名店）</name>
+        <description>日期时段：02/18 13:45
+评分：⭐ 4.2 (2,200+条评价)
+特色菜：正油ラーメン（招牌酱油拉面） / 正油ハーフラーメン（半碗酱油拉面） / 味噌ラーメン / 叉烧加料
+推荐点餐：2人推荐：招牌正油ラーメン ×1（¥900）+ 半碗正油ハーフラーメン ×1（¥700，或两人各一常规碗配温泉蛋）｜合计约 ¥1,600–¥2,000，留足胃口吃 18:30 大黑屋！</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>142.362700,43.766400,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·景点】ユキノワ アサヒカワ（平和通冬季灯光秀）</name>
+        <description>日期：02/18 16:15（旭川站前 · 平和通灯光秀、雪景公园与晚餐衔接攻略）
+类别：备选景点
+营业时间：17:30–23:00（2026/10/30–2027/3/22）
+看什么/怎么玩：JR 站北广场直连平和通买物公园与 7 条绿道的梦幻冬日灯海，走去大黑屋路上顺路拍照。
+备注：备选顺路景：零绕路，饭前饭后都能看。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>142.359800,43.766200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·小吃】北海道四季彩馆 旭川西店（旭川限定 Jun Dog）</name>
+        <description>日期：02/18 16:15（旭川站前 · 平和通灯光秀、雪景公园与晚餐衔接攻略）
+类别：备选小吃/店铺
+营业时间：07:30–21:00 无休（JR 旭川站内）
+点什么/逛什么：旭川灵魂美食「ジュンドッグ（Jun Dog 炸鸡排米饭热狗，选チキンカツ款，约 ¥500–¥650）」，请店员微波加热！
+备注：备选小吃：免跑郊区总店，极适合 2/18 赶动物园巴士或 2/19 08:40 坐 JR 去美瑛当火车早饭。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>142.358700,43.762700,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·景点】あさひかわ北彩都花园（JR 站南口雪原）</name>
+        <description>日期：02/18 16:15（旭川站前 · 平和通灯光秀、雪景公园与晚餐衔接攻略）
+类别：备选景点
+营业时间：全天免费（JR 站南口直结步行 2 分钟）
+看什么/怎么玩：紧邻忠别川的安静雪原，晴天可远眺大雪山连峰，散步 15–20 分钟拍纯净雪景。
+备注：备选景点：完全无商业化，体力足可顺脚走走。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>142.358000,43.758900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·小吃】福吉咖啡 旭桥本店（トキワ焼き）</name>
+        <description>日期：02/18 16:15（旭川站前 · 平和通灯光秀、雪景公园与晚餐衔接攻略）
+类别：备选小吃/店铺
+营业时间：10:00–18:00 无休（站步 19 分或巴士 6 分）
+点什么/逛什么：招牌旭桥造型酥皮可颂派「トキワ焼き」配抹茶拿铁（约 ¥700–¥1,100）。
+备注：备选下午茶：百年红砖仓库赏旭桥雪景，精力充沛再去，不勉强。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>142.353000,43.773100,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·小吃】フラノマルシェ（富良野市集）</name>
+        <description>日期：02/19 16:00（富良野 · 精灵露台、欢寒村与市集连逛攻略）
+类别：备选小吃/店铺
+营业时间：冬季 10:00–18:00（富良野站步 7 分）
+点什么/逛什么：15:30 逛市集买富良野牛奶冰淇淋、热玉米浓汤与芝士零食（¥400–¥800）。
+备注：备选小吃：内「ばすすとっぷ2」周五休，其余商铺正常开。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>142.384900,43.342200,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·景点】富良野欢寒村（ふらの歓寒村 · 2月限定雪屋村）</name>
+        <description>日期：02/19 16:00（富良野 · 精灵露台、欢寒村与市集连逛攻略）
+类别：备选景点
+营业时间：16:00–20:00（门票 ¥500 免预约，至 2/28）
+看什么/怎么玩：就在精灵露台正隔壁零绕路！7 万球雪灯、冰雪酒吧/冰屋与温和雪地轮胎滑道，和精灵露台连逛 1.5 小时刚好填满等车时间。
+备注：备选体验：门票便宜免预约，现场视天气与体力决定是否入园。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>142.359200,43.322000,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·小吃】珈琲 森の時計（森林手磨咖啡屋）</name>
+        <description>日期：02/19 16:00（富良野 · 精灵露台、欢寒村与市集连逛攻略）
+类别：备选小吃/店铺
+营业时间：12:00–20:00（L.O. 19:00 无休）
+点什么/逛什么：坐吧台亲手用磨豆机磨咖啡豆，配雪景喝热咖啡（约 ¥700–¥900/杯）与蛋糕。
+备注：备选歇脚：距精灵露台雪林步行 5 分钟，户外冻僵时进去暖身极佳。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>142.356800,43.320400,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·小吃】唯我独尊（富良野黑咖喱）</name>
+        <description>日期：02/19 16:00（富良野 · 精灵露台、欢寒村与市集连逛攻略）
+类别：备选小吃/店铺
+营业时间：11:00–15:00 / 17:00–20:15（富良野站步 3 分）
+点什么/逛什么：自制烟熏香肠黑咖喱（¥1,130–¥1,750），喊暗号「ルールルル」免费无限续咖喱酱，纯肉无贝壳。
+备注：备选晚餐：若 くまげら 满座或想换平价咖喱时的绝佳备选。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>142.390500,43.344900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·景点】ボッケ（Bokke 泥火山雪林步栈道）</name>
+        <description>日期：02/20 14:15（阿寒湖温泉街 · 阿伊努村落、小吃与冰上钓鱼连逛攻略）
+类别：备选景点
+营业时间：全天免费（步行至入口 10–15 分，环线 30–45 分）
+看什么/怎么玩：近 100°C 冒泡泥火山融雪冒白烟奇景。
+备注：备选景点：因下午安排了冰钓时间较紧，列为机动备选，时间不够直接跳过。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>144.107900,43.434900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>【备选·餐厅】炉ばた 燈（網走番屋）</name>
+        <description>日期时段：02/22 17:00
+评分：⭐ 4.1 (480+条评价)
+特色菜：现焖鲑鱼鲑鱼籽釜饭（鮭いくら釜めし） / 炭烤知床鸡 / 烤真花鱼（ほっけ） / 网走当地炸物与热汤
+推荐点餐：2人控预算推荐：现焖鲑鱼鲑鱼籽釜饭 ×2（各约 ¥1,600）+ 炭烤大花鱼半身（约 ¥1,400）+ 炭烤知床鸡或土豆黄油（约 ¥800，避开毛蟹与贝类、不强点高价整条喜知次）｜合计约 ¥5,400–6,200。</description>
+        <styleUrl>#style-backup</styleUrl>
+        <Point><coordinates>144.271200,44.020900,0</coordinates></Point>
+      </Placemark>
+    </Folder>
+    
+    <Folder>
+      <name>🗺️ 每日行程连线</name>
+      <Placemark>
+        <name>02/11 路线 · 抵成田转羽田 T2 集合同飞函馆 (ADO59 14:40) · 补觉</name>
+        <description>2027-02-11 抵成田转羽田 T2 集合同飞函馆 (ADO59 14:40) · 补觉
+顺序：
+1. 成田空港 第2ターミナル
+2. 羽田空港 第2ターミナル
+3. 函館空港
+4. 入住 富楼GRANTIA函馆站前店 &amp; 酒店补觉休整
+5. はこだて塩らーめん しなの（信浓）</description>
+        <styleUrl>#style-route-1</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>140.387400,35.773200,0 139.788500,35.551700,0 140.822200,41.770000,0 140.728900,41.773100,0 140.728100,41.772200,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/12 路线 · 函馆市区经典一日游</name>
+        <description>2027-02-12 函馆市区经典一日游
+顺序：
+1. 函馆朝市 駅二市场（元祖活乌贼钓池 &amp; 海鲜丼）
+2. 五稜郭公园 &amp; 五稜郭塔
+3. 函馆市热带植物园（猴子泡温泉）
+4. やきだんご 銀月
+5. 美鈴珈琲（汤川店）
+6. 金森红砖仓库（BAY 函馆运河广场）
+7. Pastry Snaffle&apos;s（金森洋物馆店）
+8. Petite Merveille（赤レンガ倉庫 BAY はこだて店）
+9. Angelique Voyage（アンジェリック ヴォヤージュ）
+10. 元町教堂群（圣约翰教堂 / 东正教堂）
+11. 八幡坂（直通港湾绝景坡道）
+12. 千秋庵総本家 宝来町本店
+13. 函馆山缆车山麓站（衔接 17:00 夜景 &amp; 冬花火）
+14. グルメ回転ずし 函太郎（宇贺浦本店 / 五棱郭公园店）</description>
+        <styleUrl>#style-route-2</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>140.725900,41.772000,0 140.757000,41.796900,0 140.793100,41.775300,0 140.789700,41.778400,0 140.785200,41.779600,0 140.716900,41.766900,0 140.716600,41.766100,0 140.717600,41.767600,0 140.708200,41.766200,0 140.712400,41.762800,0 140.711500,41.763200,0 140.717700,41.761500,0 140.714500,41.761100,0 140.751000,41.768200,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/13 路线 · 函馆 → 洞爷湖 · 赛罗展望台与灯光隧道</name>
+        <description>2027-02-13 函馆 → 洞爷湖 · 赛罗展望台与灯光隧道
+顺序：
+1. JR函館駅
+2. レストラン 望羊蹄（洞爷湖温泉）
+3. サイロ展望台
+4. わかさいも本舗 洞爷湖本店（1F 现炸窗口）
+5. 洞爷湖温泉灯光隧道（イルミネーショントンネル）
+6. 入住 洞爷太阳皇宫酒店 &amp; 泡湖景温泉
+7. 洞爺湖温泉イルミネーショントンネル（灯光隧道）
+8. 洞爷太阳皇宫自助晚餐</description>
+        <styleUrl>#style-route-3</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>140.726400,41.773700,0 140.820800,42.564900,0 140.783400,42.601500,0 140.822600,42.564800,0 140.822100,42.564300,0 140.818000,42.562800,0 140.822100,42.564300,0 140.818000,42.562800,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/14 路线 · 洞爷湖冬季游船 → 登别地狱谷与大汤沼</name>
+        <description>2027-02-14 洞爷湖冬季游船 → 登别地狱谷与大汤沼
+顺序：
+1. 洞爺湖汽船 本社駅前桟橋
+2. JR洞爺駅
+3. 第一滝本馆存行李 / 办理入住
+4. 温泉市场（登别温泉极乐通）
+5. 狐温懇 KONKON（原道产子布丁）
+6. 閻魔堂（阎罗王变脸秀）
+7. 泉源公園の間欠泉 &amp; 湯かけ鬼蔵
+8. 登别地狱谷展望台（衔接 14:30 主景点）
+9. 第一滝本馆自助晚餐 &amp; 7 种泉质大浴场</description>
+        <styleUrl>#style-route-4</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>140.821100,42.564300,0 140.764700,42.549300,0 141.144900,42.495700,0 141.144100,42.493700,0 141.143600,42.493200,0 141.144400,42.493900,0 141.145600,42.495600,0 141.148900,42.497900,0 141.144900,42.495700,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/15 路线 · 上午登别 → 札幌 · 根室花丸、六花亭本店、汤咖喱与夜帕菲</name>
+        <description>2027-02-15 上午登别 → 札幌 · 根室花丸、六花亭本店、汤咖喱与夜帕菲
+顺序：
+1. JR登別駅
+2. 札幌蒙特利埃德尔霍夫酒店 寄存行李
+3. 六花亭 札幌本店（2F 喫茶室）
+4. 入住 札幌蒙特利埃德尔霍夫酒店稍作休整
+5. Queen&apos;s Soft Cream Cafe モユクサッポロ店（狸小路打卡）
+6. スープカレー GARAKU 札幌本店（备选 Suage+）
+7. パフェ、珈琲、酒、佐藤（本店）</description>
+        <styleUrl>#style-route-5</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>141.174300,42.456300,0 141.355400,43.065000,0 141.348400,43.066000,0 141.355400,43.065000,0 141.352200,43.056600,0 141.354300,43.057400,0 141.354900,43.057200,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/16 路线 · 札幌市区一日游（地铁东西线顺路版）</name>
+        <description>2027-02-16 札幌市区一日游（地铁东西线顺路版）
+顺序：
+1. 北海道神宫 &amp; 六花亭神宫茶屋「判官さま」 (09:30–11:15)
+2. 白色恋人公园 &amp; 园区午餐 (11:45–13:30)
+3. 札幌市时计台（旧札幌农学校演武场）
+4. 大通公园 &amp; 札幌电视塔
+5. どんぐり (Donguri) 大通店
+6. 札幌もいわ山ロープウェイ 山麓駅
+7. えびそば一幻 総本店（薄野）</description>
+        <styleUrl>#style-route-6</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>141.307700,43.054100,0 141.270800,43.088600,0 141.353500,43.062600,0 141.356400,43.061100,0 141.356300,43.060400,0 141.331600,43.031900,0 141.346900,43.051000,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/17 路线 · 小樽一日游（零折返 + 卡日落 + 返程班次）</name>
+        <description>2027-02-17 小樽一日游（零折返 + 卡日落 + 返程班次）
+顺序：
+1. 小樽駅
+2. 船见坂（晨光顺路打卡 · 09:45–10:15）
+3. 小樽三角市场 · 北のどんぶり屋 滝波食堂
+4. LeTAO 本店（2F 喫茶 + 3F 免费钟楼）
+5. 北菓楼 小樽本馆
+6. 六花亭 小樽运河店 &amp; 史努比茶屋
+7. 北一硝子三号馆 &amp; 北一厅（煤油灯咖啡厅）
+8. かま栄 工厂直营店（堺町通北口）
+9. 小樽运河（浅草桥经典机位 · 衔接 14:00 漫步）
+10. 小樽天狗山ロープウェイ 山麓駅
+11. 中華食堂 桂苑（小樽都通商店街）
+12. 小樽駅</description>
+        <styleUrl>#style-route-7</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>140.993700,43.197700,0 140.991800,43.195900,0 140.992700,43.198100,0 141.007300,43.191200,0 141.006300,43.192000,0 141.006000,43.192200,0 141.005200,43.193000,0 141.002000,43.196100,0 141.001700,43.197700,0 140.977600,43.175700,0 140.996700,43.196500,0 140.993700,43.197700,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/18 路线 · 一大早前往旭川 · 旭山动物园企鹅散步</name>
+        <description>2027-02-18 一大早前往旭川 · 旭山动物园企鹅散步
+顺序：
+1. JR札幌駅
+2. 旭山动物园 · 11:00 企鹅散步
+3. 旭川成吉思汗 大黒屋（旭川五丁目店 · 18:30 晚餐终点）</description>
+        <styleUrl>#style-route-0</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>141.350800,43.068700,0 142.479600,43.768500,0 142.356300,43.766900,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/19 路线 · 美瑛 · 富良野一日游 (白鬚瀑布 &amp; 精灵露台)</name>
+        <description>2027-02-19 美瑛 · 富良野一日游 (白鬚瀑布 &amp; 精灵露台)
+顺序：
+1. JR旭川駅
+2. 白鬚瀑布 (白金温泉)
+3. 白金青池冬季雪原
+4. ファミリーレストラン だいまる（美瑛）
+5. JR美瑛駅
+6. 富良野 Marche 农产市集
+7. 精灵露台（Ningle Terrace）
+8. 創作料理 くまげら（富良野）
+9. JR富良野駅</description>
+        <styleUrl>#style-route-1</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>142.358700,43.762700,0 142.640000,43.475400,0 142.614000,43.493500,0 142.467500,43.588000,0 142.463100,43.591000,0 142.384900,43.342200,0 142.358200,43.321200,0 142.388600,43.344600,0 142.391700,43.346800,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/20 路线 · 早乘旭川阿寒湖线巴士 · 阿寒湖冰上嘉年华</name>
+        <description>2027-02-20 早乘旭川阿寒湖线巴士 · 阿寒湖冰上嘉年华
+顺序：
+1. 旭川駅 バス乗り場
+2. 民芸喫茶 ポロンノ（阿寒湖阿伊努村）
+3. 阿伊努村落（Ainu Kotan）木雕街
+4. 北海まりも製菓（绿球藻羊羹）
+5. Pan de Pan（足汤面包店）
+6. あいすランド阿寒（冰上钓西太公鱼 · 衔接 14:45 体验）
+7. 入住 新阿寒酒店 &amp; 天空温泉 / 湖景晚餐
+8. 阿寒湖冰上嘉年华 (冬华美) &amp; 烟花</description>
+        <styleUrl>#style-route-2</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>142.358400,43.763200,0 144.094000,43.434200,0 144.094200,43.434200,0 144.098700,43.433700,0 144.100300,43.432600,0 144.101600,43.433400,0 144.095600,43.432800,0 144.100500,43.434000,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/21 路线 · 09:30 钏路知床号观光巴士 → 网走</name>
+        <description>2027-02-21 09:30 钏路知床号观光巴士 → 网走
+顺序：
+1. 阿寒湖温泉バスターミナル
+2. 摩周湖第一展望台 (随车停靠 30 分)
+3. 道の駅 ぐるっとパノラマ美幌峠
+4. 抵达网走 · 入住东横INN网走站前
+5. 回転寿し かに源（网走）</description>
+        <styleUrl>#style-route-3</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>144.095100,43.432300,0 144.525600,43.548000,0 144.244900,43.640300,0 144.254700,44.019300,0 144.273800,44.022000,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/22 路线 · 网走市区 · 博物馆网走监狱 &amp; 15:30破冰船</name>
+        <description>2027-02-22 网走市区 · 博物馆网走监狱 &amp; 15:30破冰船
+顺序：
+1. 博物馆 网走监狱
+2. 博物馆网走监狱 · 监狱食堂
+3. 天都山 鄂霍次克流冰馆
+4. 网走流冰破冰船「极光号」(15:30班次)</description>
+        <styleUrl>#style-route-4</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>144.231900,43.997500,0 144.231400,43.997100,0 144.241400,43.997600,0 144.276800,44.019200,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/23 路线 · 乘流冰物语号赴知床 · 知床自然中心徒步</name>
+        <description>2027-02-23 乘流冰物语号赴知床 · 知床自然中心徒步
+顺序：
+1. JR網走駅
+2. しれとこ 来々軒（斜里站前）
+3. 斜里バスターミナル
+4. 知床自然中心雪地徒步 (Furepe瀑布)
+5. 入住 知床第一酒店 &amp; 自助晚餐</description>
+        <styleUrl>#style-route-5</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>144.254100,44.019900,0 144.661900,43.910100,0 144.662600,43.910400,0 145.025200,44.105900,0 144.996400,44.069500,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/24 路线 · 上午流冰漫步 · 19:05飞羽田 &amp; 住日暮里</name>
+        <description>2027-02-24 上午流冰漫步 · 19:05飞羽田 &amp; 住日暮里
+顺序：
+1. ウトロ温泉バスターミナル
+2. らーめん 波飛沫（知床宇登吕）
+3. ウトロ温泉バスターミナル
+4. レストラン ピリカ（女满别机场 2F）
+5. 羽田空港 第2ターミナル
+6. 羽田 T2 → 日暮里电车 &amp; 入住日暮里酒店</description>
+        <styleUrl>#style-route-6</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>144.991200,44.067200,0 144.993500,44.069000,0 144.991200,44.067200,0 144.164100,43.880600,0 139.788500,35.551700,0 139.771000,35.727800,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/25 路线 · 日暮里 Skyliner → 成田 T2 返福州 (08:50)</name>
+        <description>2027-02-25 日暮里 Skyliner → 成田 T2 返福州 (08:50)
+顺序：
+1. 京成日暮里駅
+2. 成田空港 第2ターミナル</description>
+        <styleUrl>#style-route-7</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>139.770600,35.728100,0 140.387400,35.773200,0</coordinates>
+        </LineString>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>
