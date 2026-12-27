@@ -1,6 +1,6 @@
 {
-  "version": "2027.02.v3",
-  "updatedAt": 1798321049318,
+  "version": "2027.02.v4",
+  "updatedAt": 1798337480501,
   "cities": {
     "Tokyo": {
       "name": "东京",
@@ -156,6 +156,42 @@
         "snow": 22,
         "wind": 21,
         "desc": "道东晴冷，少雪但风大"
+      }
+    },
+    "HakodateAirport": {
+      "name": "函馆机场 (HKD)",
+      "lat": 41.77,
+      "lon": 140.8219,
+      "febAvg": {
+        "max": 1,
+        "min": -6,
+        "snow": 35,
+        "wind": 26,
+        "desc": "津轻海峡强海风，冬季偶发吹雪除雪"
+      }
+    },
+    "MemanbetsuAirport": {
+      "name": "女满别机场 (MMB)",
+      "lat": 43.8806,
+      "lon": 144.164,
+      "febAvg": {
+        "max": -3,
+        "min": -12,
+        "snow": 42,
+        "wind": 24,
+        "desc": "道东吹雪与跑道除雪敏感，强北风偶致延误"
+      }
+    },
+    "KushiroAirport": {
+      "name": "钏路机场 (KUH)",
+      "lat": 43.041,
+      "lon": 144.193,
+      "febAvg": {
+        "max": 0,
+        "min": -10,
+        "snow": 22,
+        "wind": 22,
+        "desc": "晴冷少雪，丘陵侧风与浓雾偶有影响"
       }
     }
   },
@@ -733,6 +769,56 @@
     }
   ],
   "corridors": [
+    {
+      "id": "a-0211-hkd",
+      "date": "2027-02-11",
+      "dateLabel": "2/11",
+      "airportCode": "HKD",
+      "title": "函馆机场 (HKD) · 羽田→函馆 ADO59 起降",
+      "mode": "机场",
+      "cityKey": "HakodateAirport",
+      "refBasis": "函馆机场官方航班动态 (hokkaido-airports.com/ja/hakodate) · AIR DO 运行情报",
+      "roadNote": "2/11 双方羽田 T2 汇合同乘 ADO59 (14:40→16:00) 飞抵函馆。津轻海峡强横风或大雪除雪时可能延误/备降，起飞前3小时务必核查航司与机场动态。",
+      "statusUrl": "https://www.hokkaido-airports.com/ja/hakodate/airport/",
+      "statusLabel": "函馆机场官方航班实况",
+      "profiles": [
+        "owner",
+        "friend"
+      ]
+    },
+    {
+      "id": "a-0224-mmb",
+      "date": "2027-02-24",
+      "dateLabel": "2/24",
+      "airportCode": "MMB",
+      "title": "女满别机场 (MMB) · 女满别→羽田 ADO80 起降",
+      "mode": "机场",
+      "cityKey": "MemanbetsuAirport",
+      "refBasis": "女满别机场官方航班动态 (hokkaido-airports.com/ja/memanbetsu) · AIR DO 运行情报",
+      "roadNote": "朋友 2/24 乘 ADO80 (19:05→21:00) 飞返羽田。鄂霍次克吹雪或跑道除雪易致晚班机延误/欠航，建议同步关注宇登吕机场巴士与次日成田国际段衔接。",
+      "statusUrl": "https://www.hokkaido-airports.com/ja/memanbetsu/airport/",
+      "statusLabel": "女满别机场官方航班实况",
+      "profiles": [
+        "owner",
+        "friend"
+      ]
+    },
+    {
+      "id": "a-0226-kuh",
+      "date": "2027-02-26",
+      "dateLabel": "2/26",
+      "airportCode": "KUH",
+      "title": "钏路机场 (KUH) · 钏路→羽田 晚班机起降",
+      "mode": "机场",
+      "cityKey": "KushiroAirport",
+      "refBasis": "钏路机场官方航班动态 (hokkaido-airports.com/ja/kushiro) · ANA / JAL / AIR DO 运行情报",
+      "roadNote": "2/26 SL湿原号返程后乘晚班机飞返羽田。钏路冬季多晴少雪，但机场丘陵地势偶有强侧风或低温浓雾，建议同步留意阿寒巴士机场接驳车时刻。",
+      "statusUrl": "https://www.hokkaido-airports.com/ja/kushiro/airport/",
+      "statusLabel": "钏路机场官方航班实况",
+      "profiles": [
+        "owner"
+      ]
+    },
     {
       "id": "l-0213-hokuto",
       "date": "2027-02-13",

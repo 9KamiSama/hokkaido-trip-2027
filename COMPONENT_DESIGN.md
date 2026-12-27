@@ -8,9 +8,9 @@
 - **全局异常兜底**：`#fatal-error-banner` 捕获未处理 `error` / `unhandledrejection`，避免白屏静默失败。
 - **底部/顶部提示**：`#toast`（`showToast()`）。
 - **3 个主 Tab（`state.activeTab`）**：
-  - `"itinerary"` → `renderItinerary()`（每日双层时间轴 + 天气 + 流冰 + 退改提醒 + 当日/明日贴士）
-  - `"bookings"` → `renderBookings()`（航班总览 + `TICKETS` 13 项 + `HOTELS` 10 家，含 `state.bookingFilter` 筛选）
-  - `"transit"` → `renderTransit()`（11 段 `CORRIDORS` 交通走廊天气与停运监测）
+  - `"itinerary"` → `renderItinerary()`（每日双层时间轴 + 天气 + 流冰 + 仅当日为酒店最晚可退日时显示退改提醒 + 当日/明日贴士）
+  - `"bookings"` → `renderBookings()`（酒店最晚退订日天气检查器[仅主页面] + 航班总览 + `TICKETS` + `HOTELS`，含 `state.bookingFilter` 筛选）
+  - `"transit"` → `renderTransit()`（函馆/女满别/钏路 3 座机场 + JR/巴士路段 `CORRIDORS` 天气与 AI 停运/起降监测，所有 AI 实况统一显示 `YYYY-MM-DD HH:mm` 上次更新日期与时间）
 - **渲染总控**：`render(opts)` 支持 `{ preserveScroll, skipDateScroll }`。在 `preserveScroll && savedScrollY > 0` 时临时锁定 `main.style.minHeight = main.offsetHeight + "px"`，防止 DOM 重绘瞬间高度塌陷导致页面跳回顶部。
 
 ## 2. 顶部导航与日期条组件
@@ -20,30 +20,27 @@
 
 ## 3. 天气卡片与流冰监测卡片
 
-- **Open-Meteo 天气**：`getWeatherForCityDate(cityKey, dateStr)` 缓存至 `state.weatherCache`，使用 `weatherCodeToText()` 转换 WMO 天气代码，城市坐标来自 `CITIES`。
+- **Open-Meteo 天气**：`getWeatherForCityDate(cityKey, dateStr)` 缓存至 `state.weatherCache`，使用 `weatherCodeToText()` 转换 WMO 天气代码，城市与机场坐标来自 `CITIES`。
 - **流冰监测卡片（`#drift-ice-slot`）**：
   - 触发日期：`DRIFT_ICE_DATES = ["2027-02-21", "2027-02-22", "2027-02-23", "2027-02-24"]`。
   - 函数：`fetchDriftIceWeather()`、`assessDriftIceWind()`、`windDegToCompass()`、`runAiDriftIceCheck()`、`parseAiDriftIce4Day()`、`driftStatusBadge()`、`renderDriftIceCardHtml()`、`renderDriftIceCompactHtml()`、`updateDriftIceSlots()`。
-  - 缓存：`DRIFT_ICE_CACHE_KEY`，同步到 Firebase `driftIce` 路径。
+  - 缓存：`DRIFT_ICE_CACHE_KEY`，同步到 Firebase `driftIce` 路径，时间戳统一采用 `formatDateTimeStamp()`（`YYYY-MM-DD HH:mm`）。
 
-## 4. 交通停运预警卡片（`CORRIDORS`）
+## 4. 交通与机场停运预警卡片（`CORRIDORS`）
 
-- **注意实际常量名**：源码中为 **`CORRIDORS`**（11 段，并非 `TRAFFIC_ROUTES`）：
-  `l-0213-hokuto`、`l-0214-hokuto`、`l-0215-sapporo`、`l-0217-otaru`、`l-0218-asahikawa`、`l-0219-biei`、`l-0220-sunrise`、`l-0221-kushiro-shiretoko`、`l-0223-ryuhyo`、`l-0224-kushiro`、`l-0226-sl`。
-- **单段字段**：`{ id, date, dateLabel, title, mode, cityKey, refBasis, roadNote }`。
-- **核心函数**：`fetchLiveCorridorWeather()`、`evaluateCancellationRisk()`、`runAiTransitStatus()`、`parseAiCorridorStatuses()`、`renderTransit()`。
-- **刷新按钮**：`#btn-refresh-transit`；状态缓存至 `AI_TRANSIT_CACHE_KEY`（`"jp2027_ai_transit"`）并同步至 Firebase `trafficAi`。
+- **注意实际常量名**：源码中为 **`CORRIDORS`**（预设共 15 项 = 3 座机场 + 12 段地面走廊；主页面显示 14 项，朋友版显示 12 项）：
+  - **机场（`mode: "机场"`）**：`a-0211-hkd`（函馆机场 HKD，双端）、`a-0224-mmb`（女满别机场 MMB，双端）、`a-0226-kuh`（钏路机场 KUH，仅主页面），直链北海道空港官方实况页（`hokkaido-airports.com`）。
+  - **JR / 巴士路段**：`l-0213-hokuto`、`l-0214-hokuto`、`l-0215-sapporo`、`l-0217-otaru`、`l-0218-asahikawa`、`l-0219-biei`、`l-0220-sunrise`、`l-0221-kushiro-shiretoko`、`l-0223-ryuhyo`、`l-0224-kushiro`（仅主页面）、`l-0226-sl`（仅主页面）、`l-0224-mmb-bus`（仅朋友端）。
+- **单段字段**：`{ id, date, dateLabel, title, mode, cityKey, refBasis, roadNote, airportCode?, statusUrl?, statusLabel?, profiles }`。
+- **核心函数**：`fetchLiveCorridorWeather()`、`evaluateCancellationRisk()`、`runAiTransitStatus()`、`parseAiCorridorStatuses()`、`renderTransitItemCard()`、`renderTransit()`、`formatDateTimeStamp()`。
+- **刷新与时间戳**：`#btn-refresh-transit`；AI 总览卡片与每张机场/路段卡片的“AI 实况联动状态”均显示 `上次更新 YYYY-MM-DD HH:mm`；状态缓存至 `AI_TRANSIT_CACHE_KEY`（`"jp2027_ai_transit"`）并同步至 Firebase `trafficAi`。
 
-## 5. 退改截止提醒卡片（`#deadline-advisor-slot`）
+## 5. 退改截止提醒与检查器（`#bookings-deadline-advisor-slot` / `#deadline-advisor-slot`）
 
-- **函数**：`renderDeadlineAdvisor(matchingDeadlines)`、`renderAiDeadlineBox()`、`runAiDeadlineAdvice(deadlineDate)`。
-- **动态显隐规则**：
-  ```js
-  const remainingDeadlines = [...new Set(
-    HOTELS.filter(h => h.cancelDeadline >= state.selectedDate).map(h => h.cancelDeadline)
-  )].sort();
-  if (remainingDeadlines.length === 0) { slot.innerHTML = ""; slot.classList.add("hidden"); return; }
-  ```
+- **函数**：`renderBookingsDeadlineChecker()`、`renderDeadlineAdvisor(matchingDeadlines)`、`refreshDeadlineAdvisorUi()`、`renderAiDeadlineBox()`、`runAiDeadlineAdvice(deadlineDate)`。
+- **双位置分工（仅主页面，`friend.html` 全程隐藏）**：
+  - **票务酒店页（`#bookings-deadline-advisor-slot`）**：常驻完整“酒店最晚退订日天气检查器”，下拉选择任意酒店最晚可退日并查看天气风险与 AI 退订建议。
+  - **每日行程页（`#deadline-advisor-slot`）**：**仅当当前选中日期 `state.selectedDate` 本身是某家酒店的最晚可退日（`matchingDeadlines.length > 0`）时显示**今日截止强提示卡片；其余非截止日完全隐藏，保持每日行程页简洁。
 - **双币种显示**：`DoubleTree SFO` 单独标注 `$153.58 USD`，其余 9 家北海道酒店以 `CAD` 汇总统计（`$2,822.70 CAD`）。
 
 ## 6. 双层时间轴与风险徽章组件
@@ -58,8 +55,8 @@
 
 ## 7. 票务与酒店管理页（`bookings` Tab）
 
-- **主页面（`index.html`）**：13 项 `TICKETS` + 10 家 `HOTELS`（总计 `$2,822.70 CAD` + `$153.58 USD (SFO)`）+ 登录解锁横幅与按钮。
-- **朋友专属页（`friend.html`）**：13 项 `TICKETS`（朋友 4 段航班 + 知床机场巴士 + 8 项共同交通/活动）+ 9 家 `HOTELS`（8 家共同北海道酒店总计 `$2,695.39 CAD` + `02/24` 日暮里过夜占位）。**显示价格与实用备注，隐藏退改截止日、缩短天数警告、顶部退改检查器及登录解锁按钮**。
+- **主页面（`index.html`）**：内置 `#bookings-deadline-advisor-slot`（完整酒店最晚退订日天气检查器）+ 14 项 `TICKETS` + 10 家 `HOTELS`（总计 `$2,822.70 CAD` + `$153.58 USD (SFO)`）+ 登录解锁横幅与按钮。
+- **朋友专属页（`friend.html`）**：13 项 `TICKETS`（朋友 4 段航班 + 知床机场巴士 + 8 项共同交通/活动）+ 9 家 `HOTELS`（8 家共同北海道酒店总计 `$2,695.39 CAD` + `02/24` 日暮里过夜占位）。**显示价格与实用备注，隐藏退改截止日、缩短天数警告、退改天气检查器及登录解锁按钮**。
 
 ## 8. 全部弹窗组件
 
@@ -78,7 +75,7 @@
   - `presets`：全量脱敏预设（由 `tools/build_and_sync.mjs --sync-firebase` 上传，前端内嵌基线离线兜底，云端有更新时热刷新）
   - `timelines/{date}`：纯共同日（`02/12–02/23`）及衔接日（`02/11`、`02/24`）的共同行程段
   - `driftIce`：4 日流冰 AI 情报
-  - `trafficAi`：12 段交通走廊 AI 实况
+  - `trafficAi`：3 座机场 + 12 段地面交通走廊 AI 实况（含 `YYYY-MM-DD HH:mm` 时间戳）
 - **双端隔离路径**：
   - 主页面（`owner`）：`ownerPrivateTimelines/{date}`、`aiNotes/{date}`、`aiTomorrow/{date}`、`checkedItems`
   - 朋友专属页（`friend`）：`friend/timelines/{date}`、`friend/aiNotes/{date}`、`friend/aiTomorrow/{date}`、`friend/checkedItems`

@@ -143,6 +143,16 @@ function getDefaultDate() {
   return todayStr >= TRIP_START && todayStr <= TRIP_END ? todayStr : TRIP_START;
 }
 
+function formatDateTimeStamp(d = new Date()) {
+  const dt = d instanceof Date ? d : new Date(d);
+  const yyyy = dt.getFullYear();
+  const mm = String(dt.getMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getDate()).padStart(2, "0");
+  const hh = String(dt.getHours()).padStart(2, "0");
+  const mi = String(dt.getMinutes()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
+}
+
 const DEFAULT_GEMINI_MODEL = "gemini-helium";
 const VALID_GEMINI_MODELS = [
   "gemini-helium",
@@ -646,7 +656,7 @@ function getEffectiveTimelineInfo(dateStr) {
 function saveTimelineOverride(dateStr, newTimeline, summary, updatedAt, opts = {}) {
   const dayObj = DAYS.find((d) => d.date === dateStr);
   if (!dayObj) return;
-  const timeStamp = updatedAt || new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+  const timeStamp = updatedAt || formatDateTimeStamp();
 
   if (dayObj.friend && !dayObj.isBridgeDay) {
     const tagged = newTimeline.map((it) => Object.assign({}, it, { scope: "shared" }));
@@ -861,12 +871,7 @@ async function fetchLiveCorridorWeather() {
       };
     }
   }
-  const now = new Date();
-  state.transitUpdatedAt = now.toLocaleTimeString("zh-CN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
+  state.transitUpdatedAt = formatDateTimeStamp();
   render({ preserveScroll: true, skipDateScroll: true });
 }
 
@@ -1103,7 +1108,7 @@ async function runAiDeadlineAdvice(deadlineDate) {
   const targets = HOTELS.filter((h) => h.cancelDeadline === deadlineDate);
   if (!targets.length) return;
   state.aiDeadlineLoading = true;
-  renderDeadlineAdvisor(HOTELS.filter((h) => h.cancelDeadline === state.selectedDate));
+  refreshDeadlineAdvisorUi();
   try {
     const details = await Promise.all(
       targets.map(async (h) => {
@@ -1127,13 +1132,13 @@ async function runAiDeadlineAdvice(deadlineDate) {
       sources: result.sources || [],
       usedSearch,
       error: null,
-      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+      updatedAt: formatDateTimeStamp(),
     };
   } catch (err) {
     state.aiDeadlineCache[deadlineDate] = { text: null, error: err.message, updatedAt: null };
   } finally {
     state.aiDeadlineLoading = false;
-    renderDeadlineAdvisor(HOTELS.filter((h) => h.cancelDeadline === state.selectedDate));
+    refreshDeadlineAdvisorUi();
   }
 }
 
@@ -1167,13 +1172,13 @@ async function runAiTransitStatus() {
         const wStr = w
           ? `今明气温${w.min2d}~${w.max2d}°C, 最高风${w.wind}km/h, 累计雪${w.snow}cm, Open-Meteo风险:${w.risk}`
           : "暂无实时气象";
-        return `- [${c.id}] ${c.dateLabel} ${c.title} | 参考依据: ${c.refBasis} | ${wStr}`;
+        return `- [${c.id}] (${c.mode}) ${c.dateLabel} ${c.title} | 参考依据: ${c.refBasis} | ${wStr}`;
       })
       .join("\n");
     const routeJsonTemplate = allCorridors
       .map((c) => `"${c.id}":{"impact":"normal","reason":"..."}`)
       .join(",");
-    const prompt = `JR北海道通常提前1-2天发布计划停运（計画運休）。请联网检索未来2天（${todayStr} 今天与 ${tmrStr} 明天）最新的「JR北海道 列車運行情報 (jrhokkaido.co.jp/webunkou)」、「北海道道路情報 (info-road.hdb.hkd.mlit.go.jp)」以及阿寒巴士/道北巴士/斜里巴士的停运、部分区间运休（部分運休）、改道、延迟或封路（通行止）消息。（请高效合并为 2–3 次核心联网检索，优先核查 JR北海道全线运行情报与北海道国道通行止概况，切勿逐条重复搜索以免超时。）\n\n重点要求：**精准区分「部分停运」是否影响用户的实际乘坐区间**！例如：如果某条JR线只停运了无关的另一段区间（如钏网本线仅北段停运而用户坐钏路〜标茶），请标为 "other_section" 并写明具体哪站停运、本段不受影响。\n\n请输出：\n1) 一段简明中文总览与出行建议（220字以内，重点加粗）。\n2) 在最后附上一个严格合法的 JSON 代码块（\`\`\`json ... \`\`\`），针对全部 ${allCorridors.length} 个实际乘坐路段给出：\n   - impact 只能是：\n     "normal"（本段正常，无停运）\n     "other_section"（仅其他区间停运，本段不受影响）\n     "caution"（延误/风雪警戒/部分受影响）\n     "affected"（本段停运/封路，直接影响行程）\n   - reason：极简中文说明（28字以内），明确具体受影响站名/国道/路段及是否影响本段。\n\nJSON 格式模板：\n{"routes":{${routeJsonTemplate}}}\n\n用户实际乘坐路段与气象参考：\n${routeSummary}`;
+    const prompt = `JR北海道通常提前1-2天发布计划停运（計画運休）。请联网检索未来2天（${todayStr} 今天与 ${tmrStr} 明天）最新的：\n1) 「JR北海道 列車運行情報 (jrhokkaido.co.jp/webunkou)」\n2) 「北海道道路情報 (info-road.hdb.hkd.mlit.go.jp)」及阿寒巴士/道北巴士/斜里巴士停运或封路（通行止）消息\n3) **函馆机场 (HKD)、女满别机场 (MMB)、钏路机场 (KUH)** 三座机场（hokkaido-airports.com / AIR DO / ANA / JAL）的航班延误、欠航、跑道除雪与强风起降状况。\n（请高效合并为 2–3 次核心联网检索，优先核查 JR北海道运行情报、北海道道路通行止与三机场航班动态，切勿逐条重复搜索以免超时。）\n\n重点要求：**精准区分「部分停运/单航线受影响」是否影响用户的实际乘坐区间或羽田航线**！例如：某条JR线仅停运无关区间，或某机场仅札幌丘珠航线延误而羽田线正常，请标为 "other_section" 并写明具体情况。\n\n请输出：\n1) 一段简明中文总览与出行建议（240字以内，涵盖 JR/道路与三座机场概况，重点加粗）。\n2) 在最后附上一个严格合法的 JSON 代码块（\`\`\`json ... \`\`\`），针对全部 ${allCorridors.length} 项（含3座机场与各JR/巴士路段）给出：\n   - impact 只能是：\n     "normal"（本段/本机场起降正常，无停运或欠航）\n     "other_section"（仅其他区间/其他航线受影响，本段/羽田线不受影响）\n     "caution"（延误/风雪除雪警戒/部分受影响）\n     "affected"（本段停运/封路/航班欠航或大面积延误，直接影响行程）\n   - reason：极简中文说明（28字以内），明确具体受影响站名/国道/机场航班情况。\n\nJSON 格式模板：\n{"routes":{${routeJsonTemplate}}}\n\n用户实际涉及机场、路段与气象参考：\n${routeSummary}`;
     let result;
     let usedSearch = true;
     let fallbackNote = null;
@@ -1183,9 +1188,9 @@ async function runAiTransitStatus() {
       if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
       usedSearch = false;
       fallbackNote = isTransientNetworkError(searchErr)
-        ? `Google Search 联网检索连接超时或中断 (${searchErr.message}，多为移动端/代理网络波动，稍后可点击上方按钮重试)，各路段暂保持“仅气象推理（未联网）”状态。`
-        : `Google Search 联网检索暂不可用 (${searchErr.message})，各路段保持“仅气象推理（未联网）”状态。`;
-      const fallbackPrompt = `当前无法联网搜索JR官网，请仅根据以下 Open-Meteo 今明两日（${todayStr}~${tmrStr}）各实际乘坐路段的端点气象数据，分析未来2天的停运/封路风险与备选建议（220字以内中文）：\n\n${routeSummary}`;
+        ? `Google Search 联网检索连接超时或中断 (${searchErr.message}，多为移动端/代理网络波动，稍后可点击上方按钮重试)，各机场与路段暂保持“仅气象推理（未联网）”状态。`
+        : `Google Search 联网检索暂不可用 (${searchErr.message})，各机场与路段保持“仅气象推理（未联网）”状态。`;
+      const fallbackPrompt = `当前无法联网搜索JR与机场官网，请仅根据以下 Open-Meteo 今明两日（${todayStr}~${tmrStr}）函馆/女满别/钏路三座机场与各实际乘坐路段的端点气象数据，分析未来2天的航班延误、停运/封路风险与备选建议（240字以内中文）：\n\n${routeSummary}`;
       result = await callGeminiApi(fallbackPrompt, false);
     }
     const parsed = usedSearch ? parseAiCorridorStatuses(result.text) : { cleanText: result.text, routes: null };
@@ -1196,7 +1201,7 @@ async function runAiTransitStatus() {
       usedSearch,
       fallbackNote,
       error: null,
-      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+      updatedAt: formatDateTimeStamp(),
     };
     try {
       localStorage.setItem(AI_TRANSIT_CACHE_KEY, JSON.stringify(state.aiTransitAdvice));
@@ -1559,7 +1564,7 @@ async function runAiReplan(isFollowup = false) {
       result = await callGeminiApi(prompt, false, { thinkingLevel: "medium" });
     }
     const jsonMatch = result.text.match(/```json\s*([\s\S]*?)```/i) || result.text.match(/(\{[\s\S]*"timeline"[\s\S]*\})/);
-    const nowTime = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+    const nowTime = formatDateTimeStamp();
     if (jsonMatch) {
       const parsed = JSON.parse(jsonMatch[1]);
       if (parsed && Array.isArray(parsed.timeline) && parsed.timeline.length > 0) {
@@ -1715,12 +1720,12 @@ async function fetchDriftIceWeather(force = false) {
     );
     state.driftIceWeather = {
       cities: results,
-      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+      updatedAt: formatDateTimeStamp(),
     };
   } catch (e) {
     state.driftIceWeather = {
       error: "Open-Meteo 实时风况暂无法获取，请使用下方日本官方流冰网站核对。",
-      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+      updatedAt: formatDateTimeStamp(),
     };
   } finally {
     state.driftIceLoading = false;
@@ -1776,7 +1781,7 @@ async function runAiDriftIceCheck() {
       sources: res.sources || [],
       grounded,
       error: null,
-      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+      updatedAt: formatDateTimeStamp(),
     };
     try {
       localStorage.setItem(DRIFT_ICE_CACHE_KEY, JSON.stringify(state.aiDriftIce));
@@ -1789,7 +1794,7 @@ async function runAiDriftIceCheck() {
       sources: [],
       grounded: false,
       error: err.message || "AI 请求失败",
-      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+      updatedAt: formatDateTimeStamp(),
     };
   } finally {
     state.aiDriftIceLoading = false;
@@ -1853,7 +1858,7 @@ function renderDriftIceCompactHtml(dateStr) {
           <span class="font-bold text-slate-900">当日流冰研判 ${ai.grounded ? "🌐" : "🤖"}</span>
           <div class="flex items-center gap-1.5">
             ${driftStatusBadge(dayAi.status)}
-            <span class="text-[10px] text-slate-400">${ai.updatedAt || ""}</span>
+            <span class="text-[10px] text-slate-400">${ai.updatedAt ? "上次更新 " + escapeHtml(ai.updatedAt) : ""}</span>
           </div>
         </div>
         <div class="text-slate-700"><b>冰况：</b>${escapeHtml(dayAi.iceStatus || "-")}</div>
@@ -1937,7 +1942,7 @@ function renderDriftIceCardHtml() {
       <div class="space-y-2">
         <div class="flex items-center justify-between text-[11px] font-bold text-indigo-900">
           <span>${ai.grounded ? "🌐 4日 AI 实时流冰情报" : "🤖 4日 AI 风况研判（未联网）"}</span>
-          <span class="font-normal text-indigo-500">${ai.updatedAt || ""}</span>
+          <span class="font-normal text-indigo-500">${ai.updatedAt ? "上次更新 " + escapeHtml(ai.updatedAt) : ""}</span>
         </div>
         ${ai.summary ? `<p class="text-[11px] text-slate-700 bg-indigo-50/70 rounded-lg p-2 border border-indigo-100">${escapeHtml(ai.summary)}</p>` : ""}
         <div class="grid grid-cols-1 gap-1.5">
@@ -2090,7 +2095,7 @@ async function runAiDailyNotes(dateStr) {
       sources: res.sources || [],
       usedSearch,
       error: null,
-      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+      updatedAt: formatDateTimeStamp(),
     };
     try {
       localStorage.setItem(AI_DAILY_NOTES_KEY, JSON.stringify(state.aiDailyNotes));
@@ -2148,7 +2153,7 @@ async function runAiTomorrowNotes(tomorrowDateStr) {
       sources: res.sources || [],
       usedSearch,
       error: null,
-      updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+      updatedAt: formatDateTimeStamp(),
     };
     try {
       localStorage.setItem(AI_TOMORROW_NOTES_KEY, JSON.stringify(state.aiTomorrowNotes));
@@ -3229,7 +3234,7 @@ function renderAiDeadlineBox(aiData) {
       <div class="mt-2 p-3 rounded-xl bg-indigo-50/90 border border-indigo-200 text-xs text-slate-800 space-y-1">
         <div class="flex items-center justify-between text-[11px] font-bold text-indigo-900">
           <span>✨ Gemini AI 退订/调整建议</span>
-          <span class="font-normal text-indigo-500">${aiData.updatedAt || ""}</span>
+          <span class="font-normal text-indigo-500">${aiData.updatedAt ? "上次更新 " + escapeHtml(aiData.updatedAt) : ""}</span>
         </div>
         <div class="leading-relaxed">${formatAiText(aiData.text)}</div>
       </div>
@@ -3238,68 +3243,90 @@ function renderAiDeadlineBox(aiData) {
   return "";
 }
 
-async function renderDeadlineAdvisor(matchingDeadlines) {
-  const slot = document.getElementById("deadline-advisor-slot");
+function refreshDeadlineAdvisorUi() {
+  if (IS_FRIEND_APP) return;
+  if (state.activeTab === "bookings") {
+    renderBookingsDeadlineChecker();
+  } else if (state.activeTab === "itinerary") {
+    renderDeadlineAdvisor(HOTELS.filter((h) => h.cancelDeadline === state.selectedDate));
+  }
+}
+
+async function renderBookingsDeadlineChecker() {
+  const slot = document.getElementById("bookings-deadline-advisor-slot");
   if (!slot) return;
   if (IS_FRIEND_APP) {
     slot.innerHTML = "";
     slot.classList.add("hidden");
     return;
   }
-  const remainingDeadlines = [
-    ...new Set(HOTELS.filter((h) => h.cancelDeadline && h.cancelDeadline >= state.selectedDate).map((h) => h.cancelDeadline)),
-  ].sort();
-  if (remainingDeadlines.length === 0) {
+  const allDeadlines = [...new Set(HOTELS.filter((h) => h.cancelDeadline).map((h) => h.cancelDeadline))].sort();
+  if (allDeadlines.length === 0) {
     slot.innerHTML = "";
     slot.classList.add("hidden");
     return;
   }
   slot.classList.remove("hidden");
-  if (matchingDeadlines.length === 0) {
-    if (!state.selectedDeadlineCheck || !remainingDeadlines.includes(state.selectedDeadlineCheck)) {
-      state.selectedDeadlineCheck = remainingDeadlines[0];
-    }
-    const activeDl = state.selectedDeadlineCheck;
-    const aiData = state.aiDeadlineCache[activeDl];
-    slot.innerHTML = `
-      <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-            <i data-lucide="shield-alert" class="w-4 h-4 text-rose-500"></i>
-            <span>酒店最晚退订日天气检查器</span>
-          </div>
-          <select onchange="state.selectedDeadlineCheck=this.value; renderDeadlineAdvisor(HOTELS.filter(h=>h.cancelDeadline===state.selectedDate));" class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700">
-            ${remainingDeadlines.map((dl) => `<option value="${dl}" ${activeDl === dl ? "selected" : ""}>截止 ${dl}</option>`).join("")}
-          </select>
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  if (!state.selectedDeadlineCheck || !allDeadlines.includes(state.selectedDeadlineCheck)) {
+    state.selectedDeadlineCheck = allDeadlines.find((dl) => dl >= todayStr) || allDeadlines[0];
+  }
+  const activeDl = state.selectedDeadlineCheck;
+  const aiData = state.aiDeadlineCache[activeDl];
+  slot.innerHTML = `
+    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm">
+      <div class="flex items-center justify-between gap-2">
+        <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+          <i data-lucide="shield-alert" class="w-4 h-4 text-rose-500"></i>
+          <span>酒店最晚退订日天气检查器</span>
         </div>
-        <div id="deadline-preview-result" class="mt-2 text-xs text-slate-600">正在分析天气与退订建议...</div>
-        <div class="mt-2.5 flex items-center justify-between gap-2">
-          <button type="button" onclick="runAiDeadlineAdvice('${activeDl}')" ${state.aiDeadlineLoading ? "disabled" : ""} class="w-full text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition disabled:opacity-60">
-            <span>${state.aiDeadlineLoading ? "⏳ Gemini 正在分析天气与行程..." : "✨ AI 生成调整建议"}</span>
-          </button>
-        </div>
-        ${renderAiDeadlineBox(aiData)}
+        <select onchange="state.selectedDeadlineCheck=this.value; renderBookingsDeadlineChecker();" class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-700">
+          ${allDeadlines.map((dl) => `<option value="${dl}" ${activeDl === dl ? "selected" : ""}>截止 ${dl}</option>`).join("")}
+        </select>
       </div>
-    `;
-    const targets = HOTELS.filter((h) => h.cancelDeadline === activeDl);
-    if (targets.length) {
-      const cards = await Promise.all(
-        targets.map(async (h) => {
-          const ev = evaluateCancellationRisk(h, await getWeatherForCityDate(h.cityKey, h.checkIn));
-          return `
-            <div class="p-2.5 rounded-xl border ${ev.level === "action" ? "bg-rose-50 border-rose-300 text-rose-900" : ev.level === "warn" ? "bg-amber-50 border-amber-300 text-amber-900" : "bg-emerald-50 border-emerald-200 text-emerald-900"} mt-1.5">
+      <div id="bookings-deadline-preview-result" class="mt-2 text-xs text-slate-600">正在分析天气与退订建议...</div>
+      <div class="mt-2.5 flex items-center justify-between gap-2">
+        <button type="button" onclick="runAiDeadlineAdvice('${activeDl}')" ${state.aiDeadlineLoading ? "disabled" : ""} class="w-full text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition disabled:opacity-60">
+          <span>${state.aiDeadlineLoading ? "⏳ Gemini 正在分析天气与行程..." : "✨ AI 生成调整建议"}</span>
+        </button>
+      </div>
+      ${renderAiDeadlineBox(aiData)}
+    </div>
+  `;
+  if (window.lucide) lucide.createIcons();
+  const targets = HOTELS.filter((h) => h.cancelDeadline === activeDl);
+  if (targets.length) {
+    const cards = await Promise.all(
+      targets.map(async (h) => {
+        const w = await getWeatherForCityDate(h.cityKey, h.checkIn);
+        const ev = evaluateCancellationRisk(h, w);
+        return `
+          <div class="p-2.5 rounded-xl border ${ev.level === "action" ? "bg-rose-50 border-rose-300 text-rose-900" : ev.level === "warn" ? "bg-amber-50 border-amber-300 text-amber-900" : "bg-emerald-50 border-emerald-200 text-emerald-900"} mt-1.5">
+            <div class="flex items-center justify-between gap-2">
               <div class="font-bold text-xs">${h.city} · ${h.name.split(" (")[0]} (入住 ${h.checkIn})</div>
-              <div class="font-semibold text-[11px] mt-0.5">${ev.headline}</div>
-              <p class="text-[11px] mt-1 leading-relaxed opacity-90">${ev.advice}</p>
+              <span class="text-[11px] font-bold shrink-0">${w.icon} ${w.min}°~${w.max}°C</span>
             </div>
-          `;
-        })
-      );
-      const prevEl = document.getElementById("deadline-preview-result");
-      if (prevEl) prevEl.innerHTML = cards.join("");
-    }
+            <div class="font-semibold text-[11px] mt-0.5">${ev.headline}</div>
+            <p class="text-[11px] mt-1 leading-relaxed opacity-90">${ev.advice}</p>
+          </div>
+        `;
+      })
+    );
+    const prevEl = document.getElementById("bookings-deadline-preview-result");
+    if (prevEl) prevEl.innerHTML = cards.join("");
+  }
+}
+
+async function renderDeadlineAdvisor(matchingDeadlines) {
+  const slot = document.getElementById("deadline-advisor-slot");
+  if (!slot) return;
+  if (IS_FRIEND_APP || !Array.isArray(matchingDeadlines) || matchingDeadlines.length === 0) {
+    slot.innerHTML = "";
+    slot.classList.add("hidden");
     return;
   }
+  slot.classList.remove("hidden");
   const activeDl = state.selectedDate;
   const aiData = state.aiDeadlineCache[activeDl];
   const cards = await Promise.all(
@@ -3440,6 +3467,8 @@ function renderBookings(container) {
       </div>
     </section>
 
+    ${IS_FRIEND_APP ? "" : '<section id="bookings-deadline-advisor-slot"></section>'}
+
     ${renderFlightSummaryCard()}
 
     <section class="space-y-3">
@@ -3558,25 +3587,133 @@ function renderBookings(container) {
         .join("")}
     </section>
   `;
+  if (!IS_FRIEND_APP) renderBookingsDeadlineChecker();
+}
+
+function renderTransitItemCard(c) {
+  const isAirport = c.mode === "机场";
+  const w = state.transitWeather[c.id];
+  const omBadge = w
+    ? w.risk === "high"
+      ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">🔴 高风险</span>'
+      : w.risk === "warn"
+      ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 注意</span>'
+      : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">🟢 正常</span>'
+    : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">待刷新</span>';
+  const aiAdvice = state.aiTransitAdvice;
+  const aiRoute = aiAdvice?.routes?.[c.id];
+  let aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">AI 实况：待抓取</span>';
+  let aiReasonHtml = "";
+  if (aiAdvice && !aiAdvice.error) {
+    if (aiAdvice.usedSearch) {
+      if (aiRoute) {
+        const imp = aiRoute.impact || aiRoute.status || "normal";
+        if (isAirport) {
+          aiBadge =
+            imp === "affected" || imp === "danger"
+              ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">🔴 航班欠航/大面积延误</span>'
+              : imp === "other_section"
+              ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">🟢 羽田线正常（他航线延误）</span>'
+              : imp === "caution"
+              ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 延误/强风除雪警戒</span>'
+              : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">🟢 航班起降正常</span>';
+        } else {
+          aiBadge =
+            imp === "affected" || imp === "danger"
+              ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">🔴 本段停运/封路</span>'
+              : imp === "other_section"
+              ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">🟢 本段正常（他段停运）</span>'
+              : imp === "caution"
+              ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 延误/警戒/部分受影响</span>'
+              : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">🟢 本段运行正常</span>';
+        }
+        if (aiRoute.reason) {
+          aiReasonHtml = `<span class="text-[11px] ${imp === "affected" || imp === "danger" ? "text-rose-800" : imp === "other_section" ? "text-teal-800" : "text-indigo-900"} font-medium">${escapeHtml(aiRoute.reason)}</span>`;
+        }
+      } else {
+        aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold">AI 实况：已联网汇总(见上方)</span>';
+      }
+    } else {
+      aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">AI 实况：仅气象推理（未联网）</span>';
+    }
+  }
+  const aiUpdatedHtml =
+    aiAdvice && !aiAdvice.error && aiAdvice.updatedAt
+      ? `<span class="text-[10px] text-indigo-500 font-normal">上次更新 ${escapeHtml(aiAdvice.updatedAt)}</span>`
+      : "";
+  const modeBadgeCls = isAirport
+    ? "bg-sky-50 text-sky-800 border-sky-200"
+    : c.mode === "JR"
+    ? "bg-blue-50 text-blue-700 border-blue-200"
+    : c.mode === "巴士"
+    ? "bg-amber-50 text-amber-800 border-amber-200"
+    : "bg-indigo-50 text-indigo-700 border-indigo-200";
+  return `
+    <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${isAirport ? "border-sky-200" : "border-slate-200"}">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-900 text-white">${c.dateLabel}</span>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${modeBadgeCls}">${isAirport ? "✈️ 机场" : c.mode}</span>
+            ${c.airportCode ? `<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(c.airportCode)}</span>` : ""}
+          </div>
+          <div class="text-sm font-bold text-slate-900 mt-1">${c.title}</div>
+        </div>
+        ${
+          c.statusUrl
+            ? `<a href="${escapeHtml(c.statusUrl)}" target="_blank" rel="noopener" class="text-[10px] font-semibold px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 shrink-0 flex items-center gap-1 transition"><span>官方实况</span><i data-lucide="external-link" class="w-3 h-3"></i></a>`
+            : ""
+        }
+      </div>
+      <div class="text-[11px] text-[#1b365d] bg-slate-50 rounded-lg px-2 py-1.5 mt-1.5 border border-slate-100 leading-snug">
+        <span class="font-semibold">参考依据：</span>${c.refBasis}
+      </div>
+
+      <div class="mt-2.5 space-y-1.5">
+        <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-100">
+          <span class="text-[11px] font-semibold text-slate-700">🌦️ Open-Meteo 风雪风险 (今明2日)</span>
+          ${omBadge}
+        </div>
+        ${
+          w
+            ? `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 px-2"><span>${w.icon} ${w.desc}</span><span>🌡️ ${w.min2d}~${w.max2d}°C</span><span>💨 最高风 ${w.wind} km/h</span><span>❄️ 2日雪 ${w.snow} cm</span></div>`
+            : ""
+        }
+
+        <div class="flex flex-wrap items-center justify-between gap-1.5 bg-indigo-50/70 rounded-xl px-2.5 py-1.5 border border-indigo-100">
+          <div class="flex flex-col">
+            <span class="text-[11px] font-semibold text-indigo-950">🤖 AI 实况联动状态</span>
+            ${aiUpdatedHtml}
+          </div>
+          ${aiBadge}
+        </div>
+        ${aiReasonHtml ? `<div class="px-2">${aiReasonHtml}</div>` : ""}
+      </div>
+
+      <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">${c.roadNote}</p>
+    </div>
+  `;
 }
 
 function renderTransit(container) {
+  const airportCorridors = CORRIDORS.filter((c) => c.mode === "机场");
+  const groundCorridors = CORRIDORS.filter((c) => c.mode !== "机场");
   container.innerHTML = `
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold text-slate-900">北海道交通预警中心</h2>
-          <p class="text-[11px] text-slate-500 mt-0.5">覆盖 <b>未来 2 天（今明两日）</b> · 含JR计划停运窗口</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">覆盖 <b>未来 2 天（今明两日）</b> · 含JR计划停运窗口、道路与机场起降</p>
         </div>
         <button id="btn-refresh-transit" onclick="fetchLiveCorridorWeather()" class="text-xs font-semibold bg-[#1b365d] text-white px-3 py-2 rounded-xl flex items-center gap-1.5 active:scale-95 transition shrink-0">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span>刷新状态</span>
         </button>
       </div>
-      ${state.transitUpdatedAt ? `<div class="text-[10px] text-emerald-600 font-medium mt-2">上次刷新：${state.transitUpdatedAt} · Open-Meteo 未来 2 天（今明两日）风雪评估</div>` : ""}
+      ${state.transitUpdatedAt ? `<div class="text-[10px] text-emerald-600 font-medium mt-2">上次刷新：${escapeHtml(state.transitUpdatedAt)} · Open-Meteo 未来 2 天（今明两日）风雪评估</div>` : ""}
 
       <button type="button" onclick="runAiTransitStatus()" ${state.aiTransitLoading ? "disabled" : ""} class="mt-3 w-full text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition disabled:opacity-60">
-        <span>${state.aiTransitLoading ? "⏳ Gemini 正在联网检索今明2日 JR 与封路情报..." : "✨ AI 实时抓取 JR & 封路情报 (今明2日)"}</span>
+        <span>${state.aiTransitLoading ? "⏳ Gemini 正在联网检索今明2日 JR、封路与机场情报..." : "✨ AI 实时抓取 JR / 封路 / 机场情报 (今明2日)"}</span>
       </button>
 
       ${
@@ -3585,9 +3722,9 @@ function renderTransit(container) {
             ? `<div class="mt-2.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">⚠️ AI 情报抓取失败：${escapeHtml(state.aiTransitAdvice.error)}</div>`
             : `
               <div class="mt-2.5 p-3 rounded-xl bg-indigo-50/90 border border-indigo-200 text-xs text-slate-800 space-y-2">
-                <div class="flex items-center justify-between text-[11px] font-bold text-indigo-900">
+                <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-indigo-900">
                   <span>✨ Gemini 实时交通运行情报 ${state.aiTransitAdvice.usedSearch ? "(已联网)" : "(气象推理)"}</span>
-                  <span class="font-normal text-indigo-500">${state.aiTransitAdvice.updatedAt || ""}</span>
+                  <span class="font-normal text-indigo-500 shrink-0">${state.aiTransitAdvice.updatedAt ? "上次更新 " + escapeHtml(state.aiTransitAdvice.updatedAt) : ""}</span>
                 </div>
                 ${state.aiTransitAdvice.fallbackNote ? `<div class="text-[11px] bg-amber-50 border border-amber-200 text-amber-900 p-2 rounded-lg">${escapeHtml(state.aiTransitAdvice.fallbackNote)}</div>` : ""}
                 <div class="leading-relaxed">${formatAiText(state.aiTransitAdvice.text)}</div>
@@ -3634,89 +3771,34 @@ function renderTransit(container) {
           </div>
           <i data-lucide="external-link" class="w-4 h-4 text-rose-700"></i>
         </a>
+
+        ${
+          airportCorridors.length
+            ? `<div class="grid ${airportCorridors.length >= 3 ? "grid-cols-3" : "grid-cols-2"} gap-1.5 pt-0.5">${airportCorridors
+                .map(
+                  (a) =>
+                    `<a href="${escapeHtml(a.statusUrl || "#")}" target="_blank" rel="noopener" class="flex items-center justify-center gap-1 py-2 px-2 rounded-xl bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200 text-indigo-950 text-[11px] font-bold transition"><span>✈️ ${escapeHtml(a.title.split(" (")[0])}</span><span class="text-[10px] text-indigo-600">↗</span></a>`
+                )
+                .join("")}</div>`
+            : ""
+        }
       </div>
     </section>
 
+    ${
+      airportCorridors.length
+        ? `
+          <section class="space-y-2.5">
+            <div class="text-xs font-bold text-slate-600 px-1">✈️ 北海道起降机场实况（共 ${airportCorridors.length} 座 · 航班动态与跑道风雪）</div>
+            ${airportCorridors.map((c) => renderTransitItemCard(c)).join("")}
+          </section>
+        `
+        : ""
+    }
+
     <section class="space-y-2.5">
-      <div class="text-xs font-bold text-slate-600 px-1">实际乘坐 JR / 巴士路段（共 ${CORRIDORS.length} 段 · 按日期排序）</div>
-      ${CORRIDORS.map((c) => {
-        const w = state.transitWeather[c.id];
-        const omBadge = w
-          ? w.risk === "high"
-            ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">🔴 高风险</span>'
-            : w.risk === "warn"
-            ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 注意</span>'
-            : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">🟢 正常</span>'
-          : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">待刷新</span>';
-        const aiAdvice = state.aiTransitAdvice;
-        const aiRoute = aiAdvice?.routes?.[c.id];
-        let aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">AI 实况：待抓取</span>';
-        let aiReasonHtml = "";
-        if (aiAdvice && !aiAdvice.error) {
-          if (aiAdvice.usedSearch) {
-            if (aiRoute) {
-              const imp = aiRoute.impact || aiRoute.status || "normal";
-              aiBadge =
-                imp === "affected" || imp === "danger"
-                  ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">🔴 本段停运/封路</span>'
-                  : imp === "other_section"
-                  ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-bold">🟢 本段正常（他段停运）</span>'
-                  : imp === "caution"
-                  ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 延误/警戒/部分受影响</span>'
-                  : '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">🟢 本段运行正常</span>';
-              if (aiRoute.reason) {
-                aiReasonHtml = `<span class="text-[11px] ${imp === "affected" || imp === "danger" ? "text-rose-800" : imp === "other_section" ? "text-teal-800" : "text-indigo-900"} font-medium">${escapeHtml(aiRoute.reason)}</span>`;
-              }
-            } else {
-              aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold">AI 实况：已联网汇总(见上方)</span>';
-            }
-          } else {
-            aiBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">AI 实况：仅气象推理（未联网）</span>';
-          }
-        }
-        const modeBadgeCls =
-          c.mode === "JR"
-            ? "bg-blue-50 text-blue-700 border-blue-200"
-            : c.mode === "巴士"
-            ? "bg-amber-50 text-amber-800 border-amber-200"
-            : "bg-indigo-50 text-indigo-700 border-indigo-200";
-        return `
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-900 text-white">${c.dateLabel}</span>
-                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${modeBadgeCls}">${c.mode}</span>
-                </div>
-                <div class="text-sm font-bold text-slate-900 mt-1">${c.title}</div>
-              </div>
-            </div>
-            <div class="text-[11px] text-[#1b365d] bg-slate-50 rounded-lg px-2 py-1.5 mt-1.5 border border-slate-100 leading-snug">
-              <span class="font-semibold">参考依据：</span>${c.refBasis}
-            </div>
-
-            <div class="mt-2.5 space-y-1.5">
-              <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-100">
-                <span class="text-[11px] font-semibold text-slate-700">🌦️ Open-Meteo 风雪风险 (今明2日)</span>
-                ${omBadge}
-              </div>
-              ${
-                w
-                  ? `<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 px-2"><span>${w.icon} ${w.desc}</span><span>🌡️ ${w.min2d}~${w.max2d}°C</span><span>💨 最高风 ${w.wind} km/h</span><span>❄️ 2日雪 ${w.snow} cm</span></div>`
-                  : ""
-              }
-
-              <div class="flex flex-wrap items-center justify-between gap-1.5 bg-indigo-50/70 rounded-xl px-2.5 py-1.5 border border-indigo-100">
-                <span class="text-[11px] font-semibold text-indigo-950">🤖 AI 实况联动状态</span>
-                ${aiBadge}
-              </div>
-              ${aiReasonHtml ? `<div class="px-2">${aiReasonHtml}</div>` : ""}
-            </div>
-
-            <p class="mt-2 text-[11px] text-slate-500 leading-relaxed">${c.roadNote}</p>
-          </div>
-        `;
-      }).join("")}
+      <div class="text-xs font-bold text-slate-600 px-1">🚆 实际乘坐 JR / 巴士路段（共 ${groundCorridors.length} 段 · 按日期排序）</div>
+      ${groundCorridors.map((c) => renderTransitItemCard(c)).join("")}
     </section>
 
     <section id="transit-drift-ice-slot"></section>
@@ -3940,6 +4022,7 @@ window.toggleCheck = function (id) {
 window.copyText = copyText;
 window.fetchLiveCorridorWeather = fetchLiveCorridorWeather;
 window.runAiDeadlineAdvice = runAiDeadlineAdvice;
+window.renderBookingsDeadlineChecker = renderBookingsDeadlineChecker;
 window.runAiTransitStatus = runAiTransitStatus;
 window.openReplanModal = openReplanModal;
 window.locateForReplan = locateForReplan;

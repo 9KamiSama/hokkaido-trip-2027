@@ -16,7 +16,7 @@
 ## 2. 环境与已知坑点（必读）
 
 1. **单源双产原则**：修改行程数据统一改 [`data/trip-presets.json`](./data/trip-presets.json)，修改交互逻辑统一改 [`src/app.js`](./src/app.js)，然后运行 `node tools/build_and_sync.mjs`（加 `--sync-firebase` 同步预设到 Firebase `/presets`），切勿只手改单个 HTML 导致 `index.html` 与 `friend.html` 漂移。
-2. **常量命名纠偏**：交通监测走廊的真实顶层变量名是 **`CORRIDORS`**（不是 `TRAFFIC_ROUTES`；主页面 11 段，朋友版 10 段）。
+2. **常量命名纠偏**：交通监测走廊的真实顶层变量名是 **`CORRIDORS`**（不是 `TRAFFIC_ROUTES`；主页面含 3 座机场 + 11 段地面走廊共 14 项，朋友版含 2 座机场 + 10 段地面走廊共 12 项）。
 3. **滚动跳顶坑点**：严禁在任何地方恢复 `scrollIntoView()`；日期条必须使用纯横向 `strip.scrollTo()`；背景 `pullAllFromCloud()` 必须保留 `JSON.stringify` diff 判断。
 4. **Gemini 联网与氦模型坑点**：启用 `tools: [{ google_search: {} }]` 时**严禁同时传 `responseMimeType` 或 `responseSchema`**（会直接报 HTTP 400）；默认模型为 `gemini-helium`（API 默认 `thinkingLevel=high`），需维持 `:streamGenerateContent?alt=sse` 流式传输 + `thinkingLevel: "low"/"medium"` + 过滤 `part.thought` + `Load failed` 自动重试，防止移动端 Safari 联网长等待断流。
 5. **维基菜图坑点**：英文维基 `gsrnamespace=6` 文件搜索对 `jingisukan`/`kaisendon` 返回 0 图；必须维持 `prop=pageimages&gsrnamespace=0` + `DISH_JA_MAP` + `referrerpolicy="no-referrer"`，且不永久缓存失败结果。
