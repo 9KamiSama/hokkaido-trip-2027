@@ -1,6 +1,6 @@
 # 网页各组件与系统设计文档（COMPONENT_DESIGN）
 
-本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`119` 个函数）及双端产物 `index.html`（`416,551` 字节）/ `friend.html`（`414,187` 字节）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
+本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`126` 个函数）及双端产物 `index.html`（`431,269` 字节）/ `friend.html`（`428,905` 字节）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
 
 ## 1. 总体布局壳层与 3 个主 Tab
 
@@ -52,7 +52,7 @@
 - **节点交互分离**：
   - 一级节点标题为纯 `<div>`，**不可点击跳转 Google Maps**。
   - 地图按钮由 `renderMapButtons()` 依据 `mapsLocations` 或 `mapsQuery` 渲染；可选在线预约按钮由 `renderBookingButton()` 依据 `bookingUrl` / `bookingLabel` 渲染。
-  - 若节点含 `aiMealDetail`，点击标题触发 `openSavedMealDetail(dateStr, idx)` 打开餐厅详情弹窗。
+  - 若节点含 `aiMealDetail`，点击标题触发 `openSavedMealDetail(dateStr, idx)` 打开餐厅详情弹窗；若节点含 `walkFoodGuide`，点击标题触发 `openWalkFoodGuide(dateStr, idx)` 打开逛吃攻略弹窗（支持 `📋 列表模式` ↔ `🗺️ 地图模式` 切换）。
 
 ## 7. 票务与酒店管理页（`bookings` Tab）
 
@@ -63,7 +63,7 @@
 
 | 弹窗 DOM ID | 关键子元素与函数 | 核心设计说明 |
 |---|---|---|
-| `#restaurant-modal` | `#meal-modal-body`、`#meal-time-input`、`#meal-location-input`、`#meal-custom-input`、`#btn-meal-locate`；`openMealModal()` / `runAiMealRecommend()` / `renderMealModal()` / `applySelectedMeal()` | 含 `16` 个 `MEAL_TAGS` 组合筛选；配图使用 `ja/en.wikipedia.org` `prop=pageimages&gsrnamespace=0` + `38` 项 `DISH_JA_MAP`；`<img>` 带 `referrerpolicy="no-referrer"` 与 `onerror="this.style.display='none'"`；异步图加载完成重绘时保留 `#meal-modal-body.scrollTop` |
+| `#restaurant-modal` | `#meal-modal-icon`、`#meal-modal-title`、`#meal-modal-subtitle`、`#meal-modal-body`、`#walk-guide-map`、`#walk-guide-pin-card`；`openMealModal()` / `openSavedMealDetail()` / `openWalkFoodGuide()` / `switchWalkGuideMode()` / `selectWalkGuidePin()` / `initWalkGuideMap()` / `destroyWalkGuideMap()` / `buildWalkRouteUrl()` / `runAiMealRecommend()` / `renderMealModal()` / `applySelectedMeal()` | 复用为 **AI 餐厅推荐**、**26 家预设/已选餐厅详情**与 **10 处逛吃攻略**三合一弹窗。餐厅详情含 `16` 个 `MEAL_TAGS`、维基菜图（`prop=pageimages&gsrnamespace=0` + `DISH_JA_MAP` + `referrerpolicy="no-referrer"`）与预约排队卡；逛吃攻略支持 **`📋 列表模式` ↔ `🗺️ 地图模式`**（Leaflet 1.9.4 + CartoDB Voyager / OSM 兜底瓦片、橙/灰编号标点、推荐点虚线串联、底部详情卡与 `🧭 在 Google Maps 打开串联步行路线`） |
 | `#replan-modal` | `#replan-spots-list`、`#replan-result`、`#replan-followup-box`、`#replan-followup-input`、`#replan-hard-box`、`#btn-run-replan`；`openReplanModal()` / `runAiReplan()` / `applyAiReplan()` / `toggleReplanFollowup()` / `cancelAiReplan()` | 强制展示新旧时间轴对比预览 + 3 个操作按钮（替换 / 追问重新生成 / 取消），含 `riskLevel` / `riskNote` 展示；按 `scope` 拆分同步，禁止静默覆盖 |
 | `#auth-modal` | `#auth-modal-body`、`#input-auth-user`、`#input-auth-pass`、`#btn-auth-unlock`、`#auth-error-msg`；`openAuthModal()` / `submitAuthLogin()` / `logoutAuth()` | 仅注入 `index.html`；Web Crypto `PBKDF2`（`120000` 次）+ `AES-GCM 256-bit` 前端解密 |
 | `#ai-settings-modal` | `#input-gemini-key`、`#select-gemini-model`、`#btn-save-ai-key`、`#btn-clear-ai-key`、`#btn-toggle-key-vis`；`openAiSettingsModal()` | 仅保存至浏览器本地 `localStorage`（`jp2027_gemini_key` / `jp2027_gemini_model`），绝不同步云端 |
