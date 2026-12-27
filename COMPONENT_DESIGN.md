@@ -32,7 +32,8 @@
   - **机场（`mode: "机场"`）**：`a-0211-hkd`（函馆机场 HKD，双端）、`a-0224-mmb`（女满别机场 MMB，双端）、`a-0226-kuh`（钏路机场 KUH，仅主页面），直链北海道空港官方实况页（`hokkaido-airports.com`）。
   - **JR / 巴士路段**：`l-0213-hokuto`、`l-0214-hokuto`、`l-0215-sapporo`、`l-0217-otaru`、`l-0218-asahikawa`、`l-0219-biei`、`l-0220-sunrise`、`l-0221-kushiro-shiretoko`、`l-0223-ryuhyo`、`l-0224-kushiro`（仅主页面）、`l-0226-sl`（仅主页面）、`l-0224-mmb-bus`（仅朋友端）。
 - **单段字段**：`{ id, date, dateLabel, title, mode, cityKey, refBasis, roadNote, airportCode?, statusUrl?, statusLabel?, profiles }`。
-- **核心函数**：`fetchLiveCorridorWeather()`、`evaluateCancellationRisk()`、`runAiTransitStatus()`、`parseAiCorridorStatuses()`、`renderTransitItemCard()`、`renderTransit()`、`formatDateTimeStamp()`。
+- **核心函数**：`fetchLiveCorridorWeather()`、`evaluateCancellationRisk()`、`runAiTransitStatus()`、`parseAiCorridorStatuses()`、`sortCorridorsByCurrentDate()`、`renderTransitItemCard()`、`renderTransit()`、`formatDateTimeStamp()`。
+- **日期排序规则**：机场与 JR/巴士路段统一按日期升序排列，当日及未来日期置顶，已过日期按升序置底并标灰区分（同日先地面接驳后机场起降）。
 - **刷新与时间戳**：`#btn-refresh-transit`；AI 总览卡片与每张机场/路段卡片的“AI 实况联动状态”均显示 `上次更新 YYYY-MM-DD HH:mm`；状态缓存至 `AI_TRANSIT_CACHE_KEY`（`"jp2027_ai_transit"`）并同步至 Firebase `trafficAi`。
 
 ## 5. 退改截止提醒与检查器（`#bookings-deadline-advisor-slot` / `#deadline-advisor-slot`）

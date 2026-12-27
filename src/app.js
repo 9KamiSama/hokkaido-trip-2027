@@ -3590,7 +3590,29 @@ function renderBookings(container) {
   if (!IS_FRIEND_APP) renderBookingsDeadlineChecker();
 }
 
-function renderTransitItemCard(c) {
+function getLocalTodayStr() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function sortCorridorsByCurrentDate(list, todayStr = getLocalTodayStr()) {
+  const cmp = (a, b) => {
+    const dCmp = String(a.date || "").localeCompare(String(b.date || ""));
+    if (dCmp !== 0) return dCmp;
+    return (a.mode === "机场" ? 1 : 0) - (b.mode === "机场" ? 1 : 0);
+  };
+  const upcoming = [];
+  const past = [];
+  list.forEach((c) => {
+    if (c.date && c.date < todayStr) past.push(c);
+    else upcoming.push(c);
+  });
+  upcoming.sort(cmp);
+  past.sort(cmp);
+  return { upcoming, past, ordered: [...upcoming, ...past], todayStr };
+}
+
+function renderTransitItemCard(c, isPast = false) {
   const isAirport = c.mode === "机场";
   const w = state.transitWeather[c.id];
   const omBadge = w
@@ -3649,13 +3671,14 @@ function renderTransitItemCard(c) {
     ? "bg-amber-50 text-amber-800 border-amber-200"
     : "bg-indigo-50 text-indigo-700 border-indigo-200";
   return `
-    <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${isAirport ? "border-sky-200" : "border-slate-200"}">
+    <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${isAirport ? "border-sky-200" : "border-slate-200"} ${isPast ? "opacity-75" : ""}">
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-900 text-white">${c.dateLabel}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${isPast ? "bg-slate-500" : "bg-slate-900"} text-white">${c.dateLabel}</span>
             <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${modeBadgeCls}">${isAirport ? "✈️ 机场" : c.mode}</span>
             ${c.airportCode ? `<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(c.airportCode)}</span>` : ""}
+            ${isPast ? '<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">已过日期</span>' : ""}
           </div>
           <div class="text-sm font-bold text-slate-900 mt-1">${c.title}</div>
         </div>
@@ -3696,8 +3719,8 @@ function renderTransitItemCard(c) {
 }
 
 function renderTransit(container) {
-  const airportCorridors = CORRIDORS.filter((c) => c.mode === "机场");
-  const groundCorridors = CORRIDORS.filter((c) => c.mode !== "机场");
+  const { upcoming, past, ordered } = sortCorridorsByCurrentDate(CORRIDORS);
+  const airportCorridors = sortCorridorsByCurrentDate(CORRIDORS.filter((c) => c.mode === "机场")).ordered;
   container.innerHTML = `
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
       <div class="flex items-center justify-between gap-2">
@@ -3785,20 +3808,16 @@ function renderTransit(container) {
       </div>
     </section>
 
-    ${
-      airportCorridors.length
-        ? `
-          <section class="space-y-2.5">
-            <div class="text-xs font-bold text-slate-600 px-1">✈️ 北海道起降机场实况（共 ${airportCorridors.length} 座 · 航班动态与跑道风雪）</div>
-            ${airportCorridors.map((c) => renderTransitItemCard(c)).join("")}
-          </section>
-        `
-        : ""
-    }
-
     <section class="space-y-2.5">
-      <div class="text-xs font-bold text-slate-600 px-1">🚆 实际乘坐 JR / 巴士路段（共 ${groundCorridors.length} 段 · 按日期排序）</div>
-      ${groundCorridors.map((c) => renderTransitItemCard(c)).join("")}
+      <div class="text-xs font-bold text-slate-600 px-1">🚆✈️ 机场与 JR / 巴士实况（共 ${ordered.length} 项 · 按日期升序，已过日期置底）</div>
+      ${upcoming.map((c) => renderTransitItemCard(c, false)).join("")}
+      ${
+        past.length
+          ? `${upcoming.length ? `<div class="text-[11px] font-semibold text-slate-400 px-1 pt-2">已过日期（置底 · 共 ${past.length} 项）</div>` : ""}${past
+              .map((c) => renderTransitItemCard(c, true))
+              .join("")}`
+          : ""
+      }
     </section>
 
     <section id="transit-drift-ice-slot"></section>
