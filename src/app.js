@@ -2361,6 +2361,11 @@ function renderMapButtons(item, cityObj) {
   return `<a href="${buildGoogleMapsUrl(item, cityObj)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">📍 地图</a>`;
 }
 
+function renderBookingButton(item) {
+  if (!item || !item.bookingUrl || !/^https?:\/\//i.test(String(item.bookingUrl))) return "";
+  return `<a href="${escapeHtml(item.bookingUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">📅 ${escapeHtml(item.bookingLabel || "在线预约")}</a>`;
+}
+
 function isMealNode(item) {
   if (!item) return false;
   const title = String(item.title || "");
@@ -3114,6 +3119,7 @@ function renderItinerary(container, dayObj) {
                 ${renderRiskNoteHtml(item)}
                 <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
                   ${renderMapButtons(item, city)}
+                  ${renderBookingButton(item)}
                   ${
                     showMealBtn
                       ? `<button type="button" onclick="openMealModal('${dayObj.date}', ${itemIdx})" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 transition">🍽️ AI 推荐餐厅</button>`

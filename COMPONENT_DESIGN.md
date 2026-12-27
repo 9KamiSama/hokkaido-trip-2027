@@ -1,6 +1,6 @@
 # 网页各组件与系统设计文档（COMPONENT_DESIGN）
 
-本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`117` 个函数）及双端产物 `index.html`（`342,056` 字节）/ `friend.html`（`339,692` 字节）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
+本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`118` 个函数）及双端产物 `index.html`（`343,656` 字节）/ `friend.html`（`341,292` 字节）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
 
 ## 1. 总体布局壳层与 3 个主 Tab
 
@@ -47,11 +47,11 @@
 ## 6. 双层时间轴与风险徽章组件
 
 - **数据源**：由 `resolvePresetsForProfile(activePresets, APP_PROFILE)` 生成 `DAYS`（owner 22 天 / friend 16 天），优先与云端覆盖层通过 `getEffectiveTimelineInfo(dateStr)` 合成展示（衔接日 `02/11`、`02/24` 自动按 `scope` 拼接个人段 + 共同段）。
-- **核心函数**：`renderItinerary()`、`renderTagBadge()`、`renderRiskBadge()`、`renderRiskNoteHtml()`、`buildGoogleMapsUrl()`、`renderMapButtons()`、`isMealNode()`、`extractTimeHHMM()`、`getEffectiveTimelineInfo()`、`saveTimelineOverride()`。
+- **核心函数**：`renderItinerary()`、`renderTagBadge()`、`renderRiskBadge()`、`renderRiskNoteHtml()`、`buildGoogleMapsUrl()`、`renderMapButtons()`、`renderBookingButton()`、`isMealNode()`、`extractTimeHHMM()`、`getEffectiveTimelineInfo()`、`saveTimelineOverride()`。
 - **中高危风险标注**：节点可选 `riskLevel`（`"high"` / `"medium"`）与 `riskNote`，双方时间轴及 `#replan-modal` 新行程对比预览均展示对应徽章与防滑提示；低危与个人独行活动不显示。
 - **节点交互分离**：
   - 一级节点标题为纯 `<div>`，**不可点击跳转 Google Maps**。
-  - 地图按钮由 `renderMapButtons()` 依据 `mapsLocations` 或 `mapsQuery` 渲染。
+  - 地图按钮由 `renderMapButtons()` 依据 `mapsLocations` 或 `mapsQuery` 渲染；可选在线预约按钮由 `renderBookingButton()` 依据 `bookingUrl` / `bookingLabel` 渲染。
   - 若节点含 `aiMealDetail`，点击标题触发 `openSavedMealDetail(dateStr, idx)` 打开餐厅详情弹窗。
 
 ## 7. 票务与酒店管理页（`bookings` Tab）
