@@ -2254,9 +2254,19 @@ const DISH_JA_MAP = {
   "soft serve": "ソフトクリーム",
   parfait: "パフェ",
   hamburg: "ハンバーグ",
+  hamburger: "ハンバーガー",
   katsu: "カツ丼",
   omurice: "オムライス",
   ika: "イカ",
+  yakisoba: "あんかけ焼きそば",
+  "ankake yakisoba": "あんかけ焼きそば",
+  "kaiten sushi": "回転寿司",
+  robatayaki: "炉端焼き",
+  "roast beef": "ローストビーフ",
+  ainu: "アイヌ料理",
+  teishoku: "定食",
+  "butter sandwich": "マルセイバターサンド",
+  "fried chicken": "唐揚げ",
 };
 
 async function fetchWikiPageImage(host, q) {
@@ -2445,17 +2455,20 @@ function openSavedMealDetail(dateStr, idx) {
     item,
     fromSaved: true,
   };
+  const detailObj = Object.assign({}, item.aiMealDetail);
+  if (!detailObj.bookingUrl && item.bookingUrl) detailObj.bookingUrl = item.bookingUrl;
+  if (!detailObj.bookingLabel && item.bookingLabel) detailObj.bookingLabel = item.bookingLabel;
   state.mealSelectedTags = isSharedMeal ? ["当地特色", "适合朋友同行"] : ["当地特色"];
-  state.mealResults = [item.aiMealDetail];
+  state.mealResults = [detailObj];
   state.mealSelectedIdx = 0;
   state.mealView = "detail";
   state.mealLoading = false;
   state.mealError = null;
   const sub = document.getElementById("meal-modal-subtitle");
-  if (sub) sub.textContent = `${dateStr} · 已选定餐厅详情`;
+  if (sub) sub.textContent = `${dateStr} · ${detailObj.isPreset ? "预设餐厅详情" : "已选定餐厅详情"}`;
   document.getElementById("restaurant-modal").classList.remove("hidden");
   renderMealModal();
-  if (!item.aiMealDetail.photoUrl) hydrateMealPhotos(state.mealResults);
+  if (!detailObj.photoUrl) hydrateMealPhotos(state.mealResults);
 }
 
 function closeMealModal() {
@@ -2789,9 +2802,13 @@ function renderMealModal() {
       { mapsQuery: r.mapsQuery || `${r.name} ${ctx.cityName}`, title: r.name },
       CITIES[ctx.cityKey]
     );
+    const bookingUrl = r.bookingUrl || (ctx.item && ctx.item.bookingUrl) || "";
+    const bookingLabel = r.bookingLabel || (ctx.item && ctx.item.bookingLabel) || "前往在线预约";
+    const hasBookingLink = /^https?:\/\//i.test(String(bookingUrl));
+    const reservationText = r.reservationDetail || r.queueLevel || "";
     body.innerHTML = `
       <div class="flex items-center justify-between gap-2">
-        ${ctx.fromSaved ? '<span class="text-[11px] font-bold text-emerald-700">✅ 当前已选餐厅</span>' : '<button type="button" onclick="backToMealList()" class="text-[11px] font-semibold text-slate-600 hover:text-slate-900">← 返回列表</button>'}
+        ${ctx.fromSaved ? `<span class="text-[11px] font-bold text-emerald-700">${r.isPreset ? "📌 预设精选餐厅" : "✅ 当前已选餐厅"}</span>` : '<button type="button" onclick="backToMealList()" class="text-[11px] font-semibold text-slate-600 hover:text-slate-900">← 返回列表</button>'}
         <button type="button" onclick="backToMealForm()" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">🔄 重选/换一家</button>
       </div>
 
@@ -2815,6 +2832,19 @@ function renderMealModal() {
       ${
         r.recommendedOrder
           ? `<div class="rounded-xl bg-indigo-50/80 border border-indigo-200 p-3 space-y-1.5"><div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold text-indigo-900">🧾 推荐完整点餐 (${ctx.isFriendDay ? "2人同行" : "1人独行"})</span><button type="button" onclick="copyRecommendedOrder()" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-100">📋 复制点餐</button></div><p class="text-xs text-slate-800 leading-relaxed">${escapeHtml(r.recommendedOrder)}</p></div>`
+          : ""
+      }
+
+      ${
+        reservationText || hasBookingLink
+          ? `<div class="rounded-xl ${hasBookingLink ? "bg-emerald-50/80 border-emerald-200" : "bg-sky-50/70 border-sky-200"} border p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-bold ${hasBookingLink ? "text-emerald-900" : "text-sky-900"}">📅 预约与排队详情</span>
+                ${r.queueLevel ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border ${hasBookingLink ? "border-emerald-200 text-emerald-800" : "border-sky-200 text-sky-800"}">⏱️ ${escapeHtml(r.queueLevel)}</span>` : ""}
+              </div>
+              ${reservationText ? `<p class="text-xs text-slate-800 leading-relaxed">${escapeHtml(reservationText)}</p>` : ""}
+              ${hasBookingLink ? `<a href="${escapeHtml(bookingUrl)}" target="_blank" rel="noopener" class="block w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold text-center shadow-sm transition">📅 ${escapeHtml(bookingLabel)} →</a>` : ""}
+            </div>`
           : ""
       }
 

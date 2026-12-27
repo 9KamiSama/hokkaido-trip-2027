@@ -18,10 +18,9 @@
 ### 1.4 每日两餐规则
 - 每天时间轴**必须至少包含午餐和晚餐节点**（长途跨城交通或跨洋航班允许标注途中便当/机上餐食）。
 
-### 1.5 AI 餐厅推荐规则
-- 必须返回招牌菜图检索词（`signatureDishQuery`）、Google 评分、特色菜列表与完整推荐点单（`recommendedOrder`）。
-- 配图通过维基百科词条主图 API（`ja.wikipedia.org` 优先 + `DISH_JA_MAP`）获取，禁止再拼 `" japanese food"` 搜英文文件库。
-- 用户采纳餐厅写入时间轴后，该节点携带 `aiMealDetail`；**点击该 AI 选定餐厅标题打开详情弹窗**（`openSavedMealDetail`），而非直接跳 Google Maps。
+### 1.5 预设餐厅详情页 & AI 餐厅推荐规则
+- 全部 21 家预设餐厅与 AI 选定餐厅共用同一详情弹窗（`openSavedMealDetail`），均包含：**维基菜品配图**（`ja.wikipedia.org` 优先 + `DISH_JA_MAP` + `referrerpolicy="no-referrer"`）、**Google 评分与评价数**、**特色菜标签**、**推荐完整点餐（可一键复制）** 以及 **预约/排队详情卡片（含无需日本手机号在线直约按钮）**。
+- 用户点击带有 `详情` 徽章的预设/AI 餐厅标题直接打开详情弹窗，而非跳 Google Maps；弹窗内仍可一键触发 `🔄 更换其他餐厅`。
 
 ### 1.6 多地点地图规则（`mapsLocations`）
 - 一级节点支持 1 个或多个准确日文/官方地点名（`mapsLocations: [{ label, query }]`），单地点兼容 `mapsQuery`。
