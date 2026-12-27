@@ -1,6 +1,6 @@
 # 2027冬·东京北海道行程助手 — Antigravity 交接文档（HANDOVER）
 
-> 面向 **Antigravity**（AI 编程 Agent）的总入口交接文档。所有数据均基于最新版 [`src/app.js`](./src/app.js)（`117` 个函数）与双端产物 `index.html`（`331,814` 字节）/ `friend.html`（`329,450` 字节）**实测核查**。
+> 面向 **Antigravity**（AI 编程 Agent）的总入口交接文档。所有数据均基于最新版 [`src/app.js`](./src/app.js)（`117` 个函数）与双端产物 `index.html`（`332,416` 字节）/ `friend.html`（`330,052` 字节）**实测核查**。
 
 ## 1. 文档索引（配套 4 件套）
 
@@ -52,12 +52,11 @@
 
 ## 5. 后续迭代路线图
 
-1. **修正 `t-jr-noboribetsu` 卡片标题**：`TICKETS` 中 `2027-02-15` 卡片标题仍沿用原表格“札幌 → 登别”（备注已提醒实际方向为登别→札幌 `14:49 北斗11号`），待确认后统一。
-2. **定稿暂定行程**：`2027-02-25`（钏路湿原独木舟）与 `2027-02-26`（SL 冬季湿原号，预计 `2027-01-19` 开售）待预订确认后更新状态。
-3. **可选景点评估**：确认是否将 Lake Hill Farm 加入 `2027-02-13` 下午洞爷湖行程。
-4. **工程化自动化**：添加 GitHub Actions CI 工作流，在推送 `main` 分支时自动运行 `node --check`、`<!DOCTYPE html>` 断言与敏感词扫描。
-5. **餐厅数据增强**：若后续希望获取更精准的餐厅实拍图与实时营业状态，可评估接入 Google Places API（注意在 Google Cloud 控制台限制 HTTP Referrer 域名白名单）。
-6. **多账号加密预设**：按需使用 [`tools/encryptor.html`](./tools/encryptor.html) 新增朋友专属的 `ENCRYPTED_ACCOUNTS` 条目。
+1. **定稿暂定行程**：`2027-02-25`（钏路湿原独木舟）与 `2027-02-26`（SL 冬季湿原号，预计 `2027-01-19` 开售）待预订确认后更新状态。
+2. **可选景点评估**：确认是否将 Lake Hill Farm 加入 `2027-02-13` 下午洞爷湖行程。
+3. **工程化自动化**：添加 GitHub Actions CI 工作流，在推送 `main` 分支时自动运行 `node --check`、`<!DOCTYPE html>` 断言与敏感词扫描。
+4. **餐厅数据增强**：若后续希望获取更精准的餐厅实拍图与实时营业状态，可评估接入 Google Places API（注意在 Google Cloud 控制台限制 HTTP Referrer 域名白名单）。
+5. **多账号加密预设**：按需使用 [`tools/encryptor.html`](./tools/encryptor.html) 新增朋友专属的 `ENCRYPTED_ACCOUNTS` 条目。
 
 ---
 
