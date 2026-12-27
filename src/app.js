@@ -143,6 +143,15 @@ function getDefaultDate() {
   return todayStr >= TRIP_START && todayStr <= TRIP_END ? todayStr : TRIP_START;
 }
 
+const DEFAULT_GEMINI_MODEL = "gemini-helium";
+const VALID_GEMINI_MODELS = [
+  "gemini-helium",
+  "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
+  "gemini-4-neon",
+];
+const MODEL_MIGRATED_KEY = "jp2027_model_migrated_helium_v1";
+
 let state = {
   activeTab: "itinerary",
   selectedDate: getDefaultDate(),
@@ -153,7 +162,7 @@ let state = {
   transitUpdatedAt: null,
   selectedDeadlineCheck: null,
   geminiApiKey: "",
-  geminiModel: "gemini-3.5-flash-lite",
+  geminiModel: DEFAULT_GEMINI_MODEL,
   aiDeadlineCache: {},
   aiDeadlineLoading: false,
   aiTransitAdvice: null,
@@ -555,13 +564,17 @@ try {
   if (savedChecked) state.checkedItems = JSON.parse(savedChecked);
   const savedKey = localStorage.getItem("jp2027_gemini_key");
   if (savedKey) state.geminiApiKey = savedKey;
-  const VALID_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-pro-preview"];
   const savedModel = localStorage.getItem("jp2027_gemini_model");
-  if (savedModel && VALID_MODELS.includes(savedModel)) {
+  const migratedHelium = localStorage.getItem(MODEL_MIGRATED_KEY);
+  if (!migratedHelium) {
+    state.geminiModel = DEFAULT_GEMINI_MODEL;
+    localStorage.setItem("jp2027_gemini_model", DEFAULT_GEMINI_MODEL);
+    localStorage.setItem(MODEL_MIGRATED_KEY, "1");
+  } else if (savedModel && VALID_GEMINI_MODELS.includes(savedModel)) {
     state.geminiModel = savedModel;
-  } else if (savedModel) {
-    state.geminiModel = "gemini-3.5-flash-lite";
-    localStorage.setItem("jp2027_gemini_model", "gemini-3.5-flash-lite");
+  } else {
+    state.geminiModel = DEFAULT_GEMINI_MODEL;
+    if (savedModel) localStorage.setItem("jp2027_gemini_model", DEFAULT_GEMINI_MODEL);
   }
 } catch (e) {}
 
@@ -890,7 +903,7 @@ function openAiSettingsModal(pendingFn) {
   const input = document.getElementById("input-gemini-key");
   const select = document.getElementById("select-gemini-model");
   if (input) input.value = state.geminiApiKey || "";
-  if (select) select.value = state.geminiModel || "gemini-3.5-flash-lite";
+  if (select) select.value = state.geminiModel || DEFAULT_GEMINI_MODEL;
   if (modal) modal.classList.remove("hidden");
   if (window.lucide) lucide.createIcons();
 }
@@ -914,30 +927,174 @@ function formatAiText(text) {
     .replace(/\n/g, "<br/>");
 }
 
-async function callGeminiApi(promptText, useSearchGrounding = true) {
-  const model = state.geminiModel || "gemini-3.5-flash-lite";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+function isTransientNetworkError(err) {
+  const msg = String((err && err.message) || err || "");
+  return /Load failed|Failed to fetch|NetworkError|network connection|AbortError|Load cancelled|The Internet connection appears/i.test(msg);
+}
+
+function isGeminiAuthOrQuotaError(err) {
+  const msg = String((err && err.message) || err || "");
+  return /API key not valid|API_KEY_INVALID|RESOURCE_EXHAUSTED|quota|rate limit|HTTP 401|HTTP 429/i.test(msg);
+}
+
+function buildGeminiRequestBody(promptText, useSearchGrounding, model, opts = {}) {
   const body = { contents: [{ parts: [{ text: promptText }] }] };
   if (useSearchGrounding) {
     body.tools = [{ google_search: {} }];
   }
+  const thinkingLevel = opts.thinkingLevel;
+  if (
+    thinkingLevel &&
+    !opts.omitThinkingConfig &&
+    /^(gemini-helium|gemini-4-|gemini-3\.)/.test(model)
+  ) {
+    body.generationConfig = {
+      thinkingConfig: { thinkingLevel },
+    };
+  }
+  return body;
+}
+
+function extractGeminiErrorMessage(rawText, status) {
+  try {
+    const parsed = JSON.parse(rawText);
+    const errObj = Array.isArray(parsed) ? parsed[0]?.error : parsed?.error;
+    if (errObj && errObj.message) return errObj.message;
+  } catch (e) {}
+  return `HTTP ${status}`;
+}
+
+function mergeGeminiCandidate(candidate, acc) {
+  if (!candidate) return;
+  const parts = candidate.content?.parts || [];
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    if (p && !p.thought && typeof p.text === "string") {
+      acc.textParts.push(p.text);
+    }
+  }
+  const chunks = candidate.groundingMetadata?.groundingChunks || [];
+  for (let i = 0; i < chunks.length; i++) {
+    const c = chunks[i];
+    if (c && c.web && c.web.uri && !acc.sourceMap.has(c.web.uri)) {
+      acc.sourceMap.set(c.web.uri, {
+        title: c.web.title || c.web.uri,
+        uri: c.web.uri,
+      });
+    }
+  }
+}
+
+async function fetchGeminiStream(model, body) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(state.geminiApiKey)}`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  const data = await res.json();
   if (!res.ok) {
-    const msg = data?.error?.message || `HTTP ${res.status}`;
-    throw new Error(msg);
+    const errText = await res.text().catch(() => "");
+    throw new Error(extractGeminiErrorMessage(errText, res.status));
   }
-  const candidate = data?.candidates?.[0];
-  return {
-    text: (candidate?.content?.parts || []).map((p) => p.text || "").join("\n").trim(),
-    sources: (candidate?.groundingMetadata?.groundingChunks || [])
-      .filter((c) => c.web && c.web.uri)
-      .map((c) => ({ title: c.web.title || c.web.uri, uri: c.web.uri })),
+  if (!res.body || typeof res.body.getReader !== "function") {
+    throw new Error("__STREAM_UNSUPPORTED__");
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  const acc = { textParts: [], sourceMap: new Map() };
+  let buffer = "";
+
+  const processLine = (line) => {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("data:")) return;
+    const payload = trimmed.slice(5).trim();
+    if (!payload || payload === "[DONE]") return;
+    let obj;
+    try {
+      obj = JSON.parse(payload);
+    } catch (e) {
+      return;
+    }
+    if (obj?.error?.message) throw new Error(obj.error.message);
+    mergeGeminiCandidate(obj?.candidates?.[0], acc);
   };
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split(/\r?\n/);
+    buffer = lines.pop() || "";
+    for (let i = 0; i < lines.length; i++) processLine(lines[i]);
+  }
+  buffer += decoder.decode();
+  if (buffer) {
+    const restLines = buffer.split(/\r?\n/);
+    for (let i = 0; i < restLines.length; i++) processLine(restLines[i]);
+  }
+  return {
+    text: acc.textParts.join("").trim(),
+    sources: Array.from(acc.sourceMap.values()),
+  };
+}
+
+async function fetchGeminiStandard(model, body) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const rawText = await res.text();
+  if (!res.ok) {
+    throw new Error(extractGeminiErrorMessage(rawText, res.status));
+  }
+  const data = JSON.parse(rawText);
+  const acc = { textParts: [], sourceMap: new Map() };
+  mergeGeminiCandidate(data?.candidates?.[0], acc);
+  return {
+    text: acc.textParts.join("\n").trim(),
+    sources: Array.from(acc.sourceMap.values()),
+  };
+}
+
+async function callGeminiApi(promptText, useSearchGrounding = true, opts = {}) {
+  const model = state.geminiModel || DEFAULT_GEMINI_MODEL;
+  const thinkingLevel = opts.thinkingLevel || "low";
+  const body = buildGeminiRequestBody(promptText, useSearchGrounding, model, {
+    thinkingLevel,
+    omitThinkingConfig: opts.omitThinkingConfig,
+  });
+
+  const runWithTransportFallback = async (reqBody) => {
+    try {
+      const streamed = await fetchGeminiStream(model, reqBody);
+      if (streamed.text) return streamed;
+      return await fetchGeminiStandard(model, reqBody);
+    } catch (err) {
+      const msg = String((err && err.message) || err || "");
+      if (msg === "__STREAM_UNSUPPORTED__" || isTransientNetworkError(err)) {
+        if (msg !== "__STREAM_UNSUPPORTED__") {
+          await new Promise((r) => setTimeout(r, 600));
+        }
+        return await fetchGeminiStandard(model, reqBody);
+      }
+      throw err;
+    }
+  };
+
+  try {
+    return await runWithTransportFallback(body);
+  } catch (err) {
+    const msg = String((err && err.message) || err || "");
+    if (!opts.omitThinkingConfig && /thinkingConfig|thinkingLevel|thinking_level/i.test(msg)) {
+      const retryBody = buildGeminiRequestBody(promptText, useSearchGrounding, model, {
+        omitThinkingConfig: true,
+      });
+      return await runWithTransportFallback(retryBody);
+    }
+    throw err;
+  }
 }
 
 async function runAiDeadlineAdvice(deadlineDate) {
@@ -956,11 +1113,19 @@ async function runAiDeadlineAdvice(deadlineDate) {
       })
     );
     const prompt = `你是一位精通日本北海道冬季旅行的行程规划顾问。今天是酒店最晚免费退订截止日（${deadlineDate}），请根据以下酒店信息、用户备注以及Open-Meteo天气/气候数据，用中文给出简洁、可落地的决策建议（明确建议：保留原订 / 缩短房晚 / 退订改期，并说明原因）：\n\n${details.join("\n")}\n\n特别注意：如果涉及网走东横INN(2/23多订)或知床第一酒店(2/24多订)的缩短备注，或者网走破冰船/知床流冰漫步受强风停航或道东JR/封路影响的风险，请给出具体操作建议。控制在200字以内，重点加粗。`;
-    const result = await callGeminiApi(prompt, true);
+    let result;
+    let usedSearch = true;
+    try {
+      result = await callGeminiApi(prompt, true);
+    } catch (searchErr) {
+      if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
+      usedSearch = false;
+      result = await callGeminiApi(prompt, false);
+    }
     state.aiDeadlineCache[deadlineDate] = {
       text: result.text,
       sources: result.sources || [],
-      usedSearch: true,
+      usedSearch,
       error: null,
       updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
     };
@@ -1008,15 +1173,18 @@ async function runAiTransitStatus() {
     const routeJsonTemplate = allCorridors
       .map((c) => `"${c.id}":{"impact":"normal","reason":"..."}`)
       .join(",");
-    const prompt = `JR北海道通常提前1-2天发布计划停运（計画運休）。请联网检索未来2天（${todayStr} 今天与 ${tmrStr} 明天）最新的「JR北海道 列車運行情報 (jrhokkaido.co.jp/webunkou)」、「北海道道路情報 (info-road.hdb.hkd.mlit.go.jp)」以及阿寒巴士/道北巴士/斜里巴士的停运、部分区间运休（部分運休）、改道、延迟或封路（通行止）消息。\n\n重点要求：**精准区分「部分停运」是否影响用户的实际乘坐区间**！例如：如果某条JR线只停运了无关的另一段区间（如钏网本线仅北段停运而用户坐钏路〜标茶），请标为 "other_section" 并写明具体哪站停运、本段不受影响。\n\n请输出：\n1) 一段简明中文总览与出行建议（220字以内，重点加粗）。\n2) 在最后附上一个严格合法的 JSON 代码块（\`\`\`json ... \`\`\`），针对全部 ${allCorridors.length} 个实际乘坐路段给出：\n   - impact 只能是：\n     "normal"（本段正常，无停运）\n     "other_section"（仅其他区间停运，本段不受影响）\n     "caution"（延误/风雪警戒/部分受影响）\n     "affected"（本段停运/封路，直接影响行程）\n   - reason：极简中文说明（28字以内），明确具体受影响站名/国道/路段及是否影响本段。\n\nJSON 格式模板：\n{"routes":{${routeJsonTemplate}}}\n\n用户实际乘坐路段与气象参考：\n${routeSummary}`;
+    const prompt = `JR北海道通常提前1-2天发布计划停运（計画運休）。请联网检索未来2天（${todayStr} 今天与 ${tmrStr} 明天）最新的「JR北海道 列車運行情報 (jrhokkaido.co.jp/webunkou)」、「北海道道路情報 (info-road.hdb.hkd.mlit.go.jp)」以及阿寒巴士/道北巴士/斜里巴士的停运、部分区间运休（部分運休）、改道、延迟或封路（通行止）消息。（请高效合并为 2–3 次核心联网检索，优先核查 JR北海道全线运行情报与北海道国道通行止概况，切勿逐条重复搜索以免超时。）\n\n重点要求：**精准区分「部分停运」是否影响用户的实际乘坐区间**！例如：如果某条JR线只停运了无关的另一段区间（如钏网本线仅北段停运而用户坐钏路〜标茶），请标为 "other_section" 并写明具体哪站停运、本段不受影响。\n\n请输出：\n1) 一段简明中文总览与出行建议（220字以内，重点加粗）。\n2) 在最后附上一个严格合法的 JSON 代码块（\`\`\`json ... \`\`\`），针对全部 ${allCorridors.length} 个实际乘坐路段给出：\n   - impact 只能是：\n     "normal"（本段正常，无停运）\n     "other_section"（仅其他区间停运，本段不受影响）\n     "caution"（延误/风雪警戒/部分受影响）\n     "affected"（本段停运/封路，直接影响行程）\n   - reason：极简中文说明（28字以内），明确具体受影响站名/国道/路段及是否影响本段。\n\nJSON 格式模板：\n{"routes":{${routeJsonTemplate}}}\n\n用户实际乘坐路段与气象参考：\n${routeSummary}`;
     let result;
     let usedSearch = true;
     let fallbackNote = null;
     try {
       result = await callGeminiApi(prompt, true);
     } catch (searchErr) {
+      if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
       usedSearch = false;
-      fallbackNote = `Google Search 联网检索暂不可用 (${searchErr.message})，各路段保持“仅气象推理（未联网）”状态。`;
+      fallbackNote = isTransientNetworkError(searchErr)
+        ? `Google Search 联网检索连接超时或中断 (${searchErr.message}，多为移动端/代理网络波动，稍后可点击上方按钮重试)，各路段暂保持“仅气象推理（未联网）”状态。`
+        : `Google Search 联网检索暂不可用 (${searchErr.message})，各路段保持“仅气象推理（未联网）”状态。`;
       const fallbackPrompt = `当前无法联网搜索JR官网，请仅根据以下 Open-Meteo 今明两日（${todayStr}~${tmrStr}）各实际乘坐路段的端点气象数据，分析未来2天的停运/封路风险与备选建议（220字以内中文）：\n\n${routeSummary}`;
       result = await callGeminiApi(fallbackPrompt, false);
     }
@@ -1383,7 +1551,13 @@ async function runAiReplan(isFollowup = false) {
       ? `\n- 【中高危活动风险标注要求（轻度血友病同行安全参考）】：仅对真正存在明显冬季滑倒/摔伤/硬物磕碰/涉冰水/偏远雪地徒步/陡雪坡/结冰台阶/湿滑甲板风险的节点填写 "riskLevel"（"high" 高危 或 "medium" 中危）及简短 "riskNote"（25字内防滑防撞提示）；普通室内、用餐、平路逛街、乘电车/JR/大巴等低危节点必须将 "riskLevel" 与 "riskNote" 留空 ""，严禁降低阈值滥标！`
       : `\n- 【风险字段】：如无明显高滑倒/结冰陡坡风险，"riskLevel" 与 "riskNote" 留空 ""。`;
     const prompt = `你是一位经验丰富的日本北海道冬季旅行实时调度专家。请根据我此刻的真实时间与位置，重新规划【今天剩余时间】的后续行程：\n- 日期与城市：${dayObj.date} (${dayObj.weekday}) · ${city.name}\n- 当前时间：${curTime}\n- 当前位置：${curLoc}\n- 当地天气：${weather.min}~${weather.max}°C，${weather.desc}，风速 ${weather.wind} km/h\n- 已去过的景点：${doneList.length ? doneList.join("、") : "无"}\n- 仍想去的原计划项目：${wantList.length ? wantList.join("、") : "无"}\n- 决定不去的项目：${skipList.length ? skipList.join("、") : "无"}\n- 临时追加想去：${extraSpots || "无"}\n- 【当日硬性安排（必须严格遵守，绝不能错过）】：\n${hardList.length ? hardList.map((h) => "  * " + h).join("\n") : "  * 无固定票务硬性时间"}${riskInstruction}${prevContext}\n\n请务必只返回一个合法的 JSON 代码块（\`\`\`json ... \`\`\`），采用“两级时间轴”结构：一级为景点/活动/重要跨城交通主节点，二级为到达该节点前的城内短途交通连接。格式如下：\n{\n  "summary": "1-2句简明调度说明（如舍弃了什么以保住硬性安排、或如何响应追问）",\n  "timeline": [\n    {\n      "time": "14:15",\n      "transitFromPrev": "🚋 函馆市电 2/5 路 · 约 15 分钟",\n      "title": "项目名称",\n      "type": "spot",\n      "tag": "现场购票",\n      "detail": "简短一句话简介与冬季注意提示",\n      "mapsQuery": "主要地点的 Google Maps 官方日文名",\n      "mapsLocations": [{"label": "出发：JR函館駅", "query": "JR函館駅"}, {"label": "到达：JR洞爺駅", "query": "JR洞爺駅"}],\n      "isHard": false,\n      "riskLevel": "",\n      "riskNote": ""\n    }\n  ]\n}\n注意：type 只能为 "transit" | "flight" | "spot" | "food" | "hotel" | "friend"；tag 可选 "已预付" | "已预约" | "需预约" | "现场购票" | "免门票" | "硬性节点" | ""；riskLevel 只能为 "high" | "medium" | ""（低危务必留空 ""）；transitFromPrev 若为第一条或无需城内换乘可留空 ""；所有硬性安排 isHard 设为 true；若为火车/巴士/缆车或多景点节点请在 mapsLocations 返回 2–3 个官方日文地点按钮（否则留 1 个或省略，仅用 mapsQuery）；从 ${curTime} 之后开始按时间先后排列！`;
-    const result = await callGeminiApi(prompt, true);
+    let result;
+    try {
+      result = await callGeminiApi(prompt, true, { thinkingLevel: "medium" });
+    } catch (searchErr) {
+      if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
+      result = await callGeminiApi(prompt, false, { thinkingLevel: "medium" });
+    }
     const jsonMatch = result.text.match(/```json\s*([\s\S]*?)```/i) || result.text.match(/(\{[\s\S]*"timeline"[\s\S]*\})/);
     const nowTime = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
     if (jsonMatch) {
@@ -1579,6 +1753,7 @@ async function runAiDriftIceCheck() {
     try {
       res = await callGeminiApi(prompt, true);
     } catch (searchErr) {
+      if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
       grounded = false;
       res = await callGeminiApi(
         `联网搜索暂不可用，请仅基于以下气象与历年2月下旬北海道流冰接岸规律，按要求返回严格JSON代码块：\n${prompt}`,
@@ -1901,11 +2076,19 @@ async function runAiDailyNotes(dateStr) {
     const prompt = IS_FRIEND_APP
       ? `你是一位体贴、专业的日本冬季旅行安全与健康管家，服务对象是一位**轻度血友病患者**。请根据以下**今天**的实时天气、路面结冰/降雪/风速、当日中高危活动、流冰与交通预警及预设提醒，生成 **4–5 条精炼、实用、温和、可直接执行的中文行动提醒**（用无序列表 - 开头，每条控制在 42 字以内，重点加粗）。\n\n必须包含以下个性化关怀维度：\n1. **防滑冰爪与装备**：结合今日气温（尤其接近0°C冻融结冰或降雪）以及坡道/雪地/中高危节点，明确告知今日是否需要**随身带并佩戴防滑冰爪鞋套**、穿防滑保暖鞋；\n2. **防摔防磕碰与节奏**：针对今日中高危活动给出具体防滑防撞提醒，强调预留充足缓冲、**绝不在雪地急跑赶车**；\n3. **药物与保温**：提醒凝血因子/应急药物贴身保温随身携带（防零下结冻，飞行日勿托运）及中英文病情卡；\n4. **核心航班/交通/预约固定事实**：务必保留预设里的关键发车/登机/晚餐时间与停运应对。\n\n${ctx.summary}`
       : `你是一位专业的日本冬季（东京/北海道）旅行管家。请根据以下**今天**的实时天气、流冰状态、交通预警、硬性时间节点和预设提醒，生成 **3–5 条精炼、高优先级、可直接执行的中文行动提醒**（用无序列表 - 开头，每条控制在 35 字以内，重点加粗）。\n\n请重点覆盖：穿衣/防滑鞋具/保暖装备、出发缓冲时间、天气/流冰/JR与巴士停运应对、重要预约或酒店晚餐时间（务必保留预设中的关键固定事实）。\n\n${ctx.summary}`;
-    const res = await callGeminiApi(prompt, true);
+    let res;
+    let usedSearch = true;
+    try {
+      res = await callGeminiApi(prompt, true);
+    } catch (searchErr) {
+      if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
+      usedSearch = false;
+      res = await callGeminiApi(prompt, false);
+    }
     state.aiDailyNotes[dateStr] = {
       text: res.text,
       sources: res.sources || [],
-      usedSearch: true,
+      usedSearch,
       error: null,
       updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
     };
@@ -1951,11 +2134,19 @@ async function runAiTomorrowNotes(tomorrowDateStr) {
     const prompt = IS_FRIEND_APP
       ? `你是一位体贴、专业的日本冬季旅行安全与健康管家，服务对象是一位**轻度血友病患者**。请根据以下**明天**的天气预报、中高危防滑节点、流冰与交通预警、早班车/航班与预设提示，生成 **4–5 条精炼的「今晚准备 & 明日提醒」**（用无序列表 - 开头，每条控制在 42 字以内，重点加粗）。\n\n必须包含：\n1. **今晚打包冰爪与防滑装备**：结合明日气温、降雪与坡道/中高危节点，明确提醒今晚把**防滑冰爪鞋套**放入明日随身包（若明日乘飞机则提醒放托运行李）；\n2. **药物检查与防冻存放**：提醒检查凝血因子/应急药与中英文病情卡随身保温存放；\n3. **作息与早起缓冲**：结合明日早班车/航班/天气风险给出充足出门提前量，避免雪地急赶车摔倒；\n4. **明日关键交通/预约核对**：保留预设中的车次、站点或航班截止时间要点。\n\n${ctx.summary}`
       : `你是一位专业的日本冬季（东京/北海道）旅行管家。请根据以下**明天**的天气预报、流冰状态、交通预警、早班车/巴士/预约与预设提示，为游客生成 **3–5 条精炼的「今晚准备 & 明日提醒」**（用无序列表 - 开头，每条控制在 35 字以内，重点加粗）。\n\n请重点覆盖：若天气/交通有风险是否需要提前起床/出发缓冲、今晚需打包或充电的装备、需提前核对的车票/预约/早餐安排、以及今晚酒店退订截止提醒（如有：${deadlineHint}）。\n\n${ctx.summary}`;
-    const res = await callGeminiApi(prompt, true);
+    let res;
+    let usedSearch = true;
+    try {
+      res = await callGeminiApi(prompt, true);
+    } catch (searchErr) {
+      if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
+      usedSearch = false;
+      res = await callGeminiApi(prompt, false);
+    }
     state.aiTomorrowNotes[tomorrowDateStr] = {
       text: res.text,
       sources: res.sources || [],
-      usedSearch: true,
+      usedSearch,
       error: null,
       updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
     };
@@ -2359,6 +2550,7 @@ async function runAiMealRecommend() {
     try {
       res = await callGeminiApi(prompt, true);
     } catch (searchErr) {
+      if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
       usedSearch = false;
       res = await callGeminiApi(
         `联网搜索暂受限，请基于你所知的真实高口碑餐厅，按要求严格返回 JSON 代码块：\n${prompt}`,
@@ -3782,6 +3974,7 @@ document.getElementById("btn-save-ai-key")?.addEventListener("click", () => {
     if (key) localStorage.setItem("jp2027_gemini_key", key);
     else localStorage.removeItem("jp2027_gemini_key");
     localStorage.setItem("jp2027_gemini_model", model);
+    localStorage.setItem(MODEL_MIGRATED_KEY, "1");
   } catch (e) {}
   updateAiKeyDot();
   closeAiSettingsModal();

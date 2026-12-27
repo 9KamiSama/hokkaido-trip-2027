@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /><title>2027冬·北海道同行助手</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231b365d'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M12 48L29 21l8 12 6-8 9 23z' fill='%23f8fafc'/%3E%3Ccircle cx='47' cy='17' r='4' fill='%23fbbf24'/%3E%3C/svg%3E" /><link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231b365d'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M12 48L29 21l8 12 6-8 9 23z' fill='%23f8fafc'/%3E%3Ccircle cx='47' cy='17' r='4' fill='%23fbbf24'/%3E%3C/svg%3E" /><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer onload="if(window.lucide)lucide.createIcons()"></script><style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');:root{--bg-snow:#f3f6fa;--indigo-jp:#1b365d;--amber-friend:#f59e0b;}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}body{font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background-color:#e6ecf3;color:#1e293b;margin:0;padding:0;}.app-shell{max-width:480px;margin:0 auto;min-height:100vh;background-color:var(--bg-snow);position:relative;padding-bottom:84px;box-shadow:0 0 40px rgba(15,23,42,0.08);}.no-scrollbar{-webkit-overflow-scrolling:touch;-ms-overflow-style:none;scrollbar-width:none;}.no-scrollbar::-webkit-scrollbar{display:none;}.timeline-line::before{content:'';position:absolute;left:15px;top:24px;bottom:12px;width:2px;background:#cbd5e1;}.friend-glow{background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border-color:#f59e0b;}.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(15,23,42,0.92);color:#fff;padding:10px 18px;border-radius:9999px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:all 0.25s ease;z-index:100;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,0.2);}.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}</style></head><body><div class="app-shell"><header class="sticky top-0 z-30 bg-[#1b365d] text-white px-4 pt-3 pb-3 shadow-md"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><div class="w-8 h-8 rounded-lg overflow-hidden border border-white/25 shadow-sm shrink-0" aria-label="App Icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b365d"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><path d="M12 48L29 21l8 12 6-8 9 23z" fill="#f8fafc"/><path d="M29 21l-5 8 5-2 5 2z" fill="#bae6fd"/><circle cx="47" cy="17" r="4" fill="#fbbf24"/></svg></div><div class="min-w-0"><div class="flex items-center gap-1.5"><span class="text-sm sm:text-base font-bold tracking-tight truncate">2027 北海道冬之旅·同行版</span><span id="header-friend-badge" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 shrink-0">同行</span></div><p class="text-[11px] text-sky-200 mt-0.5" id="header-subtitle">2027.02.10 – 02.25 · 共16天</p></div></div><div class="flex items-center gap-1 shrink-0"><button id="btn-cloud-sync" onclick="openCloudSyncModal()" title="云端实时同步" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-1.5 py-1.5 rounded-lg flex items-center gap-1 relative"><span>☁️</span><span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span></button><button id="btn-ai-settings" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-2 py-1.5 rounded-lg flex items-center gap-1 relative"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i><span>AI</span><span id="ai-key-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400"></span></button><button id="btn-jump-today" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-2 py-1.5 rounded-lg flex items-center gap-1"><i data-lucide="calendar-check" class="w-3.5 h-3.5"></i><span id="btn-jump-label">Day 1</span></button></div></div></header><main id="main-content" class="px-3.5 pt-3 space-y-3.5"><div id="init-loading-fallback" style="padding:28px 16px;text-align:center;color:#475569;font-size:13px;">正在加载 2027 冬·北海道同行行程助手...</div></main><nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur border-t border-slate-200 z-40 px-2 py-1.5 flex justify-around items-center shadow-[0_-4px_16px_rgba(0,0,0,0.05)]"><button data-tab="itinerary" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-[#1b365d] font-semibold transition"><i data-lucide="map-pin" class="w-5 h-5"></i><span class="text-[11px]">每日行程</span></button><button data-tab="bookings" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-400 font-medium transition"><i data-lucide="ticket" class="w-5 h-5"></i><span class="text-[11px]">票务酒店</span></button><button data-tab="transit" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-400 font-medium transition"><i data-lucide="alert-triangle" class="w-5 h-5"></i><span class="text-[11px]">交通预警</span></button></nav></div><div id="cloud-sync-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"><div class="bg-white w-full max-w-[440px] rounded-2xl p-4 shadow-2xl border border-slate-200 space-y-3"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-sky-50 text-sky-700 flex items-center justify-center text-sm">☁️</span><h3 class="text-sm font-bold text-slate-900">云端实时同步设置 (Firebase)</h3></div><button type="button" onclick="closeCloudSyncModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><p class="text-[11px] text-slate-600 leading-relaxed bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">🔒 共同行程调整、共同餐厅、流冰与交通 AI 情报会实时双端同步；你的 <b>AI 专属安全贴士 / 明日提醒</b>、个人往返日程与勾选状态独立存储，互不干扰。<b>Gemini API Key</b> 永远仅保存在本机浏览器。</p><div id="cloud-sync-status-bar" class="text-[11px] px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700"></div><div class="space-y-2"><div><label class="block text-xs font-semibold text-slate-700 mb-1" for="input-fb-url">Firebase Database URL</label><input id="input-fb-url" type="url" placeholder="https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div><div><label class="block text-xs font-semibold text-slate-700 mb-1" for="input-fb-room">行程共享 ID (Room ID)</label><input id="input-fb-room" type="text" placeholder="hokkaido-2027" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div></div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="saveAndTestCloudSync()" class="col-span-2 py-2.5 rounded-xl bg-[#1b365d] hover:opacity-95 text-white text-xs font-bold transition">✅ 测试并保存连接</button><button type="button" onclick="pullAllFromCloud(false)" class="py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold transition">⬇️ 立即从云端拉取</button><button type="button" onclick="pushAllLocalToCloud()" class="py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold transition">⬆️ 强制上传本地修改</button><button type="button" onclick="disconnectCloudSync()" class="col-span-2 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-[11px] font-medium transition">断开云端连接（仅用本地存储）</button></div><details class="text-[11px] text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-200"><summary class="cursor-pointer font-semibold text-slate-800 select-none">📖 3 步获取 Firebase Database URL</summary><ol class="list-decimal pl-4 mt-1.5 space-y-1 leading-relaxed"><li>打开 Firebase Console 创建项目，进入 <b>Build → Realtime Database</b> 创建数据库。</li><li>在 <b>Rules</b> 中允许对 <code class="font-mono bg-white px-1 rounded">/trips/你的RoomID</code> 读写并发布。</li><li>复制顶部的 <code class="font-mono bg-white px-1 rounded">https://...firebasedatabase.app</code> 填入上方并保存即可。</li></ol></details></div></div><div id="restaurant-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"><div class="bg-white w-full max-w-[460px] max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"><div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-gradient-to-r from-orange-50 to-amber-50 shrink-0"><div class="flex items-center gap-2 min-w-0"><span class="w-7 h-7 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center text-sm shrink-0">🍽️</span><div class="min-w-0"><h3 class="text-sm font-bold text-slate-900 truncate">AI 推荐餐厅</h3><p id="meal-modal-subtitle" class="text-[10px] text-slate-500 truncate"></p></div></div><button type="button" onclick="closeMealModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-white hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><div id="meal-modal-body" class="p-4 overflow-y-auto space-y-3 text-xs"></div></div></div><div id="ai-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"><div class="bg-white w-full max-w-[440px] rounded-2xl p-4 shadow-2xl border border-slate-200 space-y-3"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-indigo-50 text-[#1b365d] flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i></span><h3 class="text-sm font-bold text-slate-900">Gemini AI 助手设置</h3></div><button id="btn-close-ai-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><p class="text-[11px] text-slate-600 leading-relaxed bg-sky-50 border border-sky-200 rounded-xl p-2.5">🔒 您的 API Key 仅保存在当前浏览器的 <code class="font-mono bg-white px-1 rounded">localStorage</code> 本地存储中，绝不会硬编码或上传至任何第三方服务器，仅在您点击 AI 按钮时直接请求 Google Gemini 官方接口。</p><div class="space-y-1.5"><label class="block text-xs font-semibold text-slate-700" for="input-gemini-key">Gemini API Key</label><div class="flex gap-1.5"><input id="input-gemini-key" type="password" placeholder="粘贴您的 AIza... 密钥" class="flex-1 text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /><button id="btn-toggle-key-vis" type="button" class="text-xs px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">显示</button></div></div><div class="space-y-1.5"><label class="block text-xs font-semibold text-slate-700" for="select-gemini-model">模型选择</label><select id="select-gemini-model" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]"><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (推荐 · 默认轻量高速)</option><option value="gemini-3.8-flash">gemini-3.8-flash (均衡全能)</option><option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (深度推理)</option></select></div><div class="flex items-center justify-between gap-2 pt-1"><button id="btn-clear-ai-key" type="button" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 transition">清除密钥</button><button id="btn-save-ai-key" type="button" class="flex-1 text-xs font-semibold bg-[#1b365d] text-white px-4 py-2 rounded-xl hover:bg-[#152a49] active:scale-95 transition">保存设置</button></div></div></div><div id="replan-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2.5"><div class="bg-white w-full max-w-[460px] max-h-[88vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"><div class="sticky top-0 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between z-10"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-indigo-50 text-[#1b365d] flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i></span><div><h3 class="text-sm font-bold text-slate-900">AI 分析调整当日后续行程</h3><p id="replan-subtitle" class="text-[10px] text-slate-500"></p></div></div><button id="btn-close-replan-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><div class="p-4 overflow-y-auto space-y-3.5 text-xs"><div class="grid grid-cols-5 gap-2"><div class="col-span-2 space-y-1"><label class="block text-[11px] font-semibold text-slate-700" for="replan-time">当前时间</label><input id="replan-time" type="time" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div><div class="col-span-3 space-y-1"><div class="flex items-center justify-between"><label class="block text-[11px] font-semibold text-slate-700" for="replan-location">当前位置</label><button id="btn-relocate" type="button" onclick="locateForReplan()" class="text-[10px] text-blue-600 font-semibold hover:underline">📍 重新定位</button></div><input id="replan-location" type="text" placeholder="定位中或手动输入地点..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div></div><div id="replan-geo-hint" class="text-[10px] text-slate-500 -mt-2"></div><div id="replan-hard-box" class="rounded-xl p-2.5 bg-rose-50 border border-rose-200 space-y-1"></div><div class="space-y-1.5"><div class="text-[11px] font-bold text-slate-800">当天规划景点/活动状态</div><div id="replan-spots-list" class="space-y-1.5"></div></div><div class="space-y-1"><label class="block text-[11px] font-bold text-slate-800" for="replan-extra-spots">追加更多想去景点 / 餐饮 / 购物</label><input id="replan-extra-spots" type="text" placeholder="例如：想顺便喝杯咖啡、去买六花亭、吃汤咖喱..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div><button id="btn-run-replan" type="button" onclick="runAiReplan()" class="w-full text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition disabled:opacity-60"><span>✨ 生成后续行程调整方案</span></button><div id="replan-result"></div></div></div></div><div id="toast" class="toast">已复制到剪贴板</div>
+<html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /><title>2027冬·北海道同行助手</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231b365d'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M12 48L29 21l8 12 6-8 9 23z' fill='%23f8fafc'/%3E%3Ccircle cx='47' cy='17' r='4' fill='%23fbbf24'/%3E%3C/svg%3E" /><link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231b365d'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M12 48L29 21l8 12 6-8 9 23z' fill='%23f8fafc'/%3E%3Ccircle cx='47' cy='17' r='4' fill='%23fbbf24'/%3E%3C/svg%3E" /><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer onload="if(window.lucide)lucide.createIcons()"></script><style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');:root{--bg-snow:#f3f6fa;--indigo-jp:#1b365d;--amber-friend:#f59e0b;}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}body{font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background-color:#e6ecf3;color:#1e293b;margin:0;padding:0;}.app-shell{max-width:480px;margin:0 auto;min-height:100vh;background-color:var(--bg-snow);position:relative;padding-bottom:84px;box-shadow:0 0 40px rgba(15,23,42,0.08);}.no-scrollbar{-webkit-overflow-scrolling:touch;-ms-overflow-style:none;scrollbar-width:none;}.no-scrollbar::-webkit-scrollbar{display:none;}.timeline-line::before{content:'';position:absolute;left:15px;top:24px;bottom:12px;width:2px;background:#cbd5e1;}.friend-glow{background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border-color:#f59e0b;}.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(15,23,42,0.92);color:#fff;padding:10px 18px;border-radius:9999px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:all 0.25s ease;z-index:100;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,0.2);}.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}</style></head><body><div class="app-shell"><header class="sticky top-0 z-30 bg-[#1b365d] text-white px-4 pt-3 pb-3 shadow-md"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><div class="w-8 h-8 rounded-lg overflow-hidden border border-white/25 shadow-sm shrink-0" aria-label="App Icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b365d"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><path d="M12 48L29 21l8 12 6-8 9 23z" fill="#f8fafc"/><path d="M29 21l-5 8 5-2 5 2z" fill="#bae6fd"/><circle cx="47" cy="17" r="4" fill="#fbbf24"/></svg></div><div class="min-w-0"><div class="flex items-center gap-1.5"><span class="text-sm sm:text-base font-bold tracking-tight truncate">2027 北海道冬之旅·同行版</span><span id="header-friend-badge" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 shrink-0">同行</span></div><p class="text-[11px] text-sky-200 mt-0.5" id="header-subtitle">2027.02.10 – 02.25 · 共16天</p></div></div><div class="flex items-center gap-1 shrink-0"><button id="btn-cloud-sync" onclick="openCloudSyncModal()" title="云端实时同步" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-1.5 py-1.5 rounded-lg flex items-center gap-1 relative"><span>☁️</span><span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span></button><button id="btn-ai-settings" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-2 py-1.5 rounded-lg flex items-center gap-1 relative"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i><span>AI</span><span id="ai-key-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400"></span></button><button id="btn-jump-today" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-2 py-1.5 rounded-lg flex items-center gap-1"><i data-lucide="calendar-check" class="w-3.5 h-3.5"></i><span id="btn-jump-label">Day 1</span></button></div></div></header><main id="main-content" class="px-3.5 pt-3 space-y-3.5"><div id="init-loading-fallback" style="padding:28px 16px;text-align:center;color:#475569;font-size:13px;">正在加载 2027 冬·北海道同行行程助手...</div></main><nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur border-t border-slate-200 z-40 px-2 py-1.5 flex justify-around items-center shadow-[0_-4px_16px_rgba(0,0,0,0.05)]"><button data-tab="itinerary" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-[#1b365d] font-semibold transition"><i data-lucide="map-pin" class="w-5 h-5"></i><span class="text-[11px]">每日行程</span></button><button data-tab="bookings" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-400 font-medium transition"><i data-lucide="ticket" class="w-5 h-5"></i><span class="text-[11px]">票务酒店</span></button><button data-tab="transit" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-400 font-medium transition"><i data-lucide="alert-triangle" class="w-5 h-5"></i><span class="text-[11px]">交通预警</span></button></nav></div><div id="cloud-sync-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"><div class="bg-white w-full max-w-[440px] rounded-2xl p-4 shadow-2xl border border-slate-200 space-y-3"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-sky-50 text-sky-700 flex items-center justify-center text-sm">☁️</span><h3 class="text-sm font-bold text-slate-900">云端实时同步设置 (Firebase)</h3></div><button type="button" onclick="closeCloudSyncModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><p class="text-[11px] text-slate-600 leading-relaxed bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">🔒 共同行程调整、共同餐厅、流冰与交通 AI 情报会实时双端同步；你的 <b>AI 专属安全贴士 / 明日提醒</b>、个人往返日程与勾选状态独立存储，互不干扰。<b>Gemini API Key</b> 永远仅保存在本机浏览器。</p><div id="cloud-sync-status-bar" class="text-[11px] px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700"></div><div class="space-y-2"><div><label class="block text-xs font-semibold text-slate-700 mb-1" for="input-fb-url">Firebase Database URL</label><input id="input-fb-url" type="url" placeholder="https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div><div><label class="block text-xs font-semibold text-slate-700 mb-1" for="input-fb-room">行程共享 ID (Room ID)</label><input id="input-fb-room" type="text" placeholder="hokkaido-2027" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div></div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="saveAndTestCloudSync()" class="col-span-2 py-2.5 rounded-xl bg-[#1b365d] hover:opacity-95 text-white text-xs font-bold transition">✅ 测试并保存连接</button><button type="button" onclick="pullAllFromCloud(false)" class="py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold transition">⬇️ 立即从云端拉取</button><button type="button" onclick="pushAllLocalToCloud()" class="py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold transition">⬆️ 强制上传本地修改</button><button type="button" onclick="disconnectCloudSync()" class="col-span-2 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-[11px] font-medium transition">断开云端连接（仅用本地存储）</button></div><details class="text-[11px] text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-200"><summary class="cursor-pointer font-semibold text-slate-800 select-none">📖 3 步获取 Firebase Database URL</summary><ol class="list-decimal pl-4 mt-1.5 space-y-1 leading-relaxed"><li>打开 Firebase Console 创建项目，进入 <b>Build → Realtime Database</b> 创建数据库。</li><li>在 <b>Rules</b> 中允许对 <code class="font-mono bg-white px-1 rounded">/trips/你的RoomID</code> 读写并发布。</li><li>复制顶部的 <code class="font-mono bg-white px-1 rounded">https://...firebasedatabase.app</code> 填入上方并保存即可。</li></ol></details></div></div><div id="restaurant-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"><div class="bg-white w-full max-w-[460px] max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"><div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-gradient-to-r from-orange-50 to-amber-50 shrink-0"><div class="flex items-center gap-2 min-w-0"><span class="w-7 h-7 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center text-sm shrink-0">🍽️</span><div class="min-w-0"><h3 class="text-sm font-bold text-slate-900 truncate">AI 推荐餐厅</h3><p id="meal-modal-subtitle" class="text-[10px] text-slate-500 truncate"></p></div></div><button type="button" onclick="closeMealModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-white hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><div id="meal-modal-body" class="p-4 overflow-y-auto space-y-3 text-xs"></div></div></div><div id="ai-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"><div class="bg-white w-full max-w-[440px] rounded-2xl p-4 shadow-2xl border border-slate-200 space-y-3"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-indigo-50 text-[#1b365d] flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i></span><h3 class="text-sm font-bold text-slate-900">Gemini AI 助手设置</h3></div><button id="btn-close-ai-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><p class="text-[11px] text-slate-600 leading-relaxed bg-sky-50 border border-sky-200 rounded-xl p-2.5">🔒 您的 API Key 仅保存在当前浏览器的 <code class="font-mono bg-white px-1 rounded">localStorage</code> 本地存储中，绝不会硬编码或上传至任何第三方服务器，仅在您点击 AI 按钮时直接请求 Google Gemini 官方接口。</p><div class="space-y-1.5"><label class="block text-xs font-semibold text-slate-700" for="input-gemini-key">Gemini API Key</label><div class="flex gap-1.5"><input id="input-gemini-key" type="password" placeholder="粘贴您的 AIza... 密钥" class="flex-1 text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /><button id="btn-toggle-key-vis" type="button" class="text-xs px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">显示</button></div></div><div class="space-y-1.5"><label class="block text-xs font-semibold text-slate-700" for="select-gemini-model">模型选择</label><select id="select-gemini-model" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]"><option value="gemini-helium">gemini-helium (氦 · 推荐默认 · 高速全能)</option><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (超轻量极速 · 省费用)</option><option value="gemini-3.8-flash">gemini-3.8-flash (均衡稳定)</option><option value="gemini-4-neon">gemini-4-neon (氖 · 旗舰深度推理)</option></select></div><div class="flex items-center justify-between gap-2 pt-1"><button id="btn-clear-ai-key" type="button" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 transition">清除密钥</button><button id="btn-save-ai-key" type="button" class="flex-1 text-xs font-semibold bg-[#1b365d] text-white px-4 py-2 rounded-xl hover:bg-[#152a49] active:scale-95 transition">保存设置</button></div></div></div><div id="replan-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2.5"><div class="bg-white w-full max-w-[460px] max-h-[88vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"><div class="sticky top-0 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between z-10"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-indigo-50 text-[#1b365d] flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i></span><div><h3 class="text-sm font-bold text-slate-900">AI 分析调整当日后续行程</h3><p id="replan-subtitle" class="text-[10px] text-slate-500"></p></div></div><button id="btn-close-replan-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><div class="p-4 overflow-y-auto space-y-3.5 text-xs"><div class="grid grid-cols-5 gap-2"><div class="col-span-2 space-y-1"><label class="block text-[11px] font-semibold text-slate-700" for="replan-time">当前时间</label><input id="replan-time" type="time" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div><div class="col-span-3 space-y-1"><div class="flex items-center justify-between"><label class="block text-[11px] font-semibold text-slate-700" for="replan-location">当前位置</label><button id="btn-relocate" type="button" onclick="locateForReplan()" class="text-[10px] text-blue-600 font-semibold hover:underline">📍 重新定位</button></div><input id="replan-location" type="text" placeholder="定位中或手动输入地点..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div></div><div id="replan-geo-hint" class="text-[10px] text-slate-500 -mt-2"></div><div id="replan-hard-box" class="rounded-xl p-2.5 bg-rose-50 border border-rose-200 space-y-1"></div><div class="space-y-1.5"><div class="text-[11px] font-bold text-slate-800">当天规划景点/活动状态</div><div id="replan-spots-list" class="space-y-1.5"></div></div><div class="space-y-1"><label class="block text-[11px] font-bold text-slate-800" for="replan-extra-spots">追加更多想去景点 / 餐饮 / 购物</label><input id="replan-extra-spots" type="text" placeholder="例如：想顺便喝杯咖啡、去买六花亭、吃汤咖喱..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div><button id="btn-run-replan" type="button" onclick="runAiReplan()" class="w-full text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition disabled:opacity-60"><span>✨ 生成后续行程调整方案</span></button><div id="replan-result"></div></div></div></div><div id="toast" class="toast">已复制到剪贴板</div>
   <script>window.__APP_PROFILE__="friend";</script>
   <script>!function(){function showFatal(title,msg){try{var box=document.getElementById("fatal-error-banner");box||((box=document.createElement("div")).id="fatal-error-banner",box.style.cssText="position:fixed;top:12px;left:12px;right:12px;z-index:99999;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;padding:12px 14px;border-radius:12px;font-family:-apple-system,sans-serif;font-size:12px;line-height:1.5;box-shadow:0 10px 25px rgba(0,0,0,0.18);max-height:45vh;overflow:auto;",(document.body||document.documentElement).appendChild(box));var row=document.createElement("div");row.style.marginTop="6px",row.textContent=title+": "+String(msg||"未知错误"),box.innerHTML='<div style="font-weight:700;margin-bottom:4px;">页面检测到运行错误</div><div style="color:#475569;margin-bottom:8px;">请截图此提示发给助手排查，或点击下方按钮清除本地缓存后重试：</div>',box.appendChild(row);var btn=document.createElement("button");btn.textContent="清除缓存并刷新",btn.style.cssText="margin-top:8px;padding:6px 12px;background:#1b365d;color:#fff;border:none;border-radius:8px;font-size:12px;cursor:pointer;",btn.onclick=function(){try{localStorage.clear()}catch(e){}location.reload()},box.appendChild(btn)}catch(e){}}window.addEventListener("error",(function(ev){var detail=(ev&&ev.message?ev.message:"Script error")+(ev&&ev.lineno?" (line "+ev.lineno+")":"");ev&&ev.target&&"IMG"===ev.target.tagName||"Script error."!==detail&&showFatal("错误",detail)}),!0),window.addEventListener("unhandledrejection",(function(ev){var r=ev&&ev.reason,msg=r&&r.message?r.message:String(r||"");/Failed to fetch|NetworkError|Load failed|AbortError/i.test(msg)||showFatal("异步错误",msg)}))}();</script>
   <script>
@@ -148,6 +148,15 @@ function getDefaultDate() {
   return todayStr >= TRIP_START && todayStr <= TRIP_END ? todayStr : TRIP_START;
 }
 
+const DEFAULT_GEMINI_MODEL = "gemini-helium";
+const VALID_GEMINI_MODELS = [
+  "gemini-helium",
+  "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
+  "gemini-4-neon",
+];
+const MODEL_MIGRATED_KEY = "jp2027_model_migrated_helium_v1";
+
 let state = {
   activeTab: "itinerary",
   selectedDate: getDefaultDate(),
@@ -158,7 +167,7 @@ let state = {
   transitUpdatedAt: null,
   selectedDeadlineCheck: null,
   geminiApiKey: "",
-  geminiModel: "gemini-3.5-flash-lite",
+  geminiModel: DEFAULT_GEMINI_MODEL,
   aiDeadlineCache: {},
   aiDeadlineLoading: false,
   aiTransitAdvice: null,
@@ -560,13 +569,17 @@ try {
   if (savedChecked) state.checkedItems = JSON.parse(savedChecked);
   const savedKey = localStorage.getItem("jp2027_gemini_key");
   if (savedKey) state.geminiApiKey = savedKey;
-  const VALID_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.1-pro-preview"];
   const savedModel = localStorage.getItem("jp2027_gemini_model");
-  if (savedModel && VALID_MODELS.includes(savedModel)) {
+  const migratedHelium = localStorage.getItem(MODEL_MIGRATED_KEY);
+  if (!migratedHelium) {
+    state.geminiModel = DEFAULT_GEMINI_MODEL;
+    localStorage.setItem("jp2027_gemini_model", DEFAULT_GEMINI_MODEL);
+    localStorage.setItem(MODEL_MIGRATED_KEY, "1");
+  } else if (savedModel && VALID_GEMINI_MODELS.includes(savedModel)) {
     state.geminiModel = savedModel;
-  } else if (savedModel) {
-    state.geminiModel = "gemini-3.5-flash-lite";
-    localStorage.setItem("jp2027_gemini_model", "gemini-3.5-flash-lite");
+  } else {
+    state.geminiModel = DEFAULT_GEMINI_MODEL;
+    if (savedModel) localStorage.setItem("jp2027_gemini_model", DEFAULT_GEMINI_MODEL);
   }
 } catch (e) {}
 
@@ -895,7 +908,7 @@ function openAiSettingsModal(pendingFn) {
   const input = document.getElementById("input-gemini-key");
   const select = document.getElementById("select-gemini-model");
   if (input) input.value = state.geminiApiKey || "";
-  if (select) select.value = state.geminiModel || "gemini-3.5-flash-lite";
+  if (select) select.value = state.geminiModel || DEFAULT_GEMINI_MODEL;
   if (modal) modal.classList.remove("hidden");
   if (window.lucide) lucide.createIcons();
 }
@@ -919,30 +932,174 @@ function formatAiText(text) {
     .replace(/\n/g, "<br/>");
 }
 
-async function callGeminiApi(promptText, useSearchGrounding = true) {
-  const model = state.geminiModel || "gemini-3.5-flash-lite";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+function isTransientNetworkError(err) {
+  const msg = String((err && err.message) || err || "");
+  return /Load failed|Failed to fetch|NetworkError|network connection|AbortError|Load cancelled|The Internet connection appears/i.test(msg);
+}
+
+function isGeminiAuthOrQuotaError(err) {
+  const msg = String((err && err.message) || err || "");
+  return /API key not valid|API_KEY_INVALID|RESOURCE_EXHAUSTED|quota|rate limit|HTTP 401|HTTP 429/i.test(msg);
+}
+
+function buildGeminiRequestBody(promptText, useSearchGrounding, model, opts = {}) {
   const body = { contents: [{ parts: [{ text: promptText }] }] };
   if (useSearchGrounding) {
     body.tools = [{ google_search: {} }];
   }
+  const thinkingLevel = opts.thinkingLevel;
+  if (
+    thinkingLevel &&
+    !opts.omitThinkingConfig &&
+    /^(gemini-helium|gemini-4-|gemini-3\.)/.test(model)
+  ) {
+    body.generationConfig = {
+      thinkingConfig: { thinkingLevel },
+    };
+  }
+  return body;
+}
+
+function extractGeminiErrorMessage(rawText, status) {
+  try {
+    const parsed = JSON.parse(rawText);
+    const errObj = Array.isArray(parsed) ? parsed[0]?.error : parsed?.error;
+    if (errObj && errObj.message) return errObj.message;
+  } catch (e) {}
+  return `HTTP ${status}`;
+}
+
+function mergeGeminiCandidate(candidate, acc) {
+  if (!candidate) return;
+  const parts = candidate.content?.parts || [];
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    if (p && !p.thought && typeof p.text === "string") {
+      acc.textParts.push(p.text);
+    }
+  }
+  const chunks = candidate.groundingMetadata?.groundingChunks || [];
+  for (let i = 0; i < chunks.length; i++) {
+    const c = chunks[i];
+    if (c && c.web && c.web.uri && !acc.sourceMap.has(c.web.uri)) {
+      acc.sourceMap.set(c.web.uri, {
+        title: c.web.title || c.web.uri,
+        uri: c.web.uri,
+      });
+    }
+  }
+}
+
+async function fetchGeminiStream(model, body) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(state.geminiApiKey)}`;
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  const data = await res.json();
   if (!res.ok) {
-    const msg = data?.error?.message || `HTTP ${res.status}`;
-    throw new Error(msg);
+    const errText = await res.text().catch(() => "");
+    throw new Error(extractGeminiErrorMessage(errText, res.status));
   }
-  const candidate = data?.candidates?.[0];
-  return {
-    text: (candidate?.content?.parts || []).map((p) => p.text || "").join("\n").trim(),
-    sources: (candidate?.groundingMetadata?.groundingChunks || [])
-      .filter((c) => c.web && c.web.uri)
-      .map((c) => ({ title: c.web.title || c.web.uri, uri: c.web.uri })),
+  if (!res.body || typeof res.body.getReader !== "function") {
+    throw new Error("__STREAM_UNSUPPORTED__");
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  const acc = { textParts: [], sourceMap: new Map() };
+  let buffer = "";
+
+  const processLine = (line) => {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("data:")) return;
+    const payload = trimmed.slice(5).trim();
+    if (!payload || payload === "[DONE]") return;
+    let obj;
+    try {
+      obj = JSON.parse(payload);
+    } catch (e) {
+      return;
+    }
+    if (obj?.error?.message) throw new Error(obj.error.message);
+    mergeGeminiCandidate(obj?.candidates?.[0], acc);
   };
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split(/\r?\n/);
+    buffer = lines.pop() || "";
+    for (let i = 0; i < lines.length; i++) processLine(lines[i]);
+  }
+  buffer += decoder.decode();
+  if (buffer) {
+    const restLines = buffer.split(/\r?\n/);
+    for (let i = 0; i < restLines.length; i++) processLine(restLines[i]);
+  }
+  return {
+    text: acc.textParts.join("").trim(),
+    sources: Array.from(acc.sourceMap.values()),
+  };
+}
+
+async function fetchGeminiStandard(model, body) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const rawText = await res.text();
+  if (!res.ok) {
+    throw new Error(extractGeminiErrorMessage(rawText, res.status));
+  }
+  const data = JSON.parse(rawText);
+  const acc = { textParts: [], sourceMap: new Map() };
+  mergeGeminiCandidate(data?.candidates?.[0], acc);
+  return {
+    text: acc.textParts.join("\n").trim(),
+    sources: Array.from(acc.sourceMap.values()),
+  };
+}
+
+async function callGeminiApi(promptText, useSearchGrounding = true, opts = {}) {
+  const model = state.geminiModel || DEFAULT_GEMINI_MODEL;
+  const thinkingLevel = opts.thinkingLevel || "low";
+  const body = buildGeminiRequestBody(promptText, useSearchGrounding, model, {
+    thinkingLevel,
+    omitThinkingConfig: opts.omitThinkingConfig,
+  });
+
+  const runWithTransportFallback = async (reqBody) => {
+    try {
+      const streamed = await fetchGeminiStream(model, reqBody);
+      if (streamed.text) return streamed;
+      return await fetchGeminiStandard(model, reqBody);
+    } catch (err) {
+      const msg = String((err && err.message) || err || "");
+      if (msg === "__STREAM_UNSUPPORTED__" || isTransientNetworkError(err)) {
+        if (msg !== "__STREAM_UNSUPPORTED__") {
+          await new Promise((r) => setTimeout(r, 600));
+        }
+        return await fetchGeminiStandard(model, reqBody);
+      }
+      throw err;
+    }
+  };
+
+  try {
+    return await runWithTransportFallback(body);
+  } catch (err) {
+    const msg = String((err && err.message) || err || "");
+    if (!opts.omitThinkingConfig && /thinkingConfig|thinkingLevel|thinking_level/i.test(msg)) {
+      const retryBody = buildGeminiRequestBody(promptText, useSearchGrounding, model, {
+        omitThinkingConfig: true,
+      });
+      return await runWithTransportFallback(retryBody);
+    }
+    throw err;
+  }
 }
 
 async function runAiDeadlineAdvice(deadlineDate) {
@@ -961,11 +1118,19 @@ async function runAiDeadlineAdvice(deadlineDate) {
       })
     );
     const prompt = `你是一位精通日本北海道冬季旅行的行程规划顾问。今天是酒店最晚免费退订截止日（${deadlineDate}），请根据以下酒店信息、用户备注以及Open-Meteo天气/气候数据，用中文给出简洁、可落地的决策建议（明确建议：保留原订 / 缩短房晚 / 退订改期，并说明原因）：\n\n${details.join("\n")}\n\n特别注意：如果涉及网走东横INN(2/23多订)或知床第一酒店(2/24多订)的缩短备注，或者网走破冰船/知床流冰漫步受强风停航或道东JR/封路影响的风险，请给出具体操作建议。控制在200字以内，重点加粗。`;
-    const result = await callGeminiApi(prompt, true);
+    let result;
+    let usedSearch = true;
+    try {
+      result = await callGeminiApi(prompt, true);
+    } catch (searchErr) {
+      if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
+      usedSearch = false;
+      result = await callGeminiApi(prompt, false);
+    }
     state.aiDeadlineCache[deadlineDate] = {
       text: result.text,
       sources: result.sources || [],
-      usedSearch: true,
+      usedSearch,
       error: null,
       updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
     };
@@ -1013,15 +1178,18 @@ async function runAiTransitStatus() {
     const routeJsonTemplate = allCorridors
       .map((c) => `"${c.id}":{"impact":"normal","reason":"..."}`)
       .join(",");
-    const prompt = `JR北海道通常提前1-2天发布计划停运（計画運休）。请联网检索未来2天（${todayStr} 今天与 ${tmrStr} 明天）最新的「JR北海道 列車運行情報 (jrhokkaido.co.jp/webunkou)」、「北海道道路情報 (info-road.hdb.hkd.mlit.go.jp)」以及阿寒巴士/道北巴士/斜里巴士的停运、部分区间运休（部分運休）、改道、延迟或封路（通行止）消息。\n\n重点要求：**精准区分「部分停运」是否影响用户的实际乘坐区间**！例如：如果某条JR线只停运了无关的另一段区间（如钏网本线仅北段停运而用户坐钏路〜标茶），请标为 "other_section" 并写明具体哪站停运、本段不受影响。\n\n请输出：\n1) 一段简明中文总览与出行建议（220字以内，重点加粗）。\n2) 在最后附上一个严格合法的 JSON 代码块（\`\`\`json ... \`\`\`），针对全部 ${allCorridors.length} 个实际乘坐路段给出：\n   - impact 只能是：\n     "normal"（本段正常，无停运）\n     "other_section"（仅其他区间停运，本段不受影响）\n     "caution"（延误/风雪警戒/部分受影响）\n     "affected"（本段停运/封路，直接影响行程）\n   - reason：极简中文说明（28字以内），明确具体受影响站名/国道/路段及是否影响本段。\n\nJSON 格式模板：\n{"routes":{${routeJsonTemplate}}}\n\n用户实际乘坐路段与气象参考：\n${routeSummary}`;
+    const prompt = `JR北海道通常提前1-2天发布计划停运（計画運休）。请联网检索未来2天（${todayStr} 今天与 ${tmrStr} 明天）最新的「JR北海道 列車運行情報 (jrhokkaido.co.jp/webunkou)」、「北海道道路情報 (info-road.hdb.hkd.mlit.go.jp)」以及阿寒巴士/道北巴士/斜里巴士的停运、部分区间运休（部分運休）、改道、延迟或封路（通行止）消息。（请高效合并为 2–3 次核心联网检索，优先核查 JR北海道全线运行情报与北海道国道通行止概况，切勿逐条重复搜索以免超时。）\n\n重点要求：**精准区分「部分停运」是否影响用户的实际乘坐区间**！例如：如果某条JR线只停运了无关的另一段区间（如钏网本线仅北段停运而用户坐钏路〜标茶），请标为 "other_section" 并写明具体哪站停运、本段不受影响。\n\n请输出：\n1) 一段简明中文总览与出行建议（220字以内，重点加粗）。\n2) 在最后附上一个严格合法的 JSON 代码块（\`\`\`json ... \`\`\`），针对全部 ${allCorridors.length} 个实际乘坐路段给出：\n   - impact 只能是：\n     "normal"（本段正常，无停运）\n     "other_section"（仅其他区间停运，本段不受影响）\n     "caution"（延误/风雪警戒/部分受影响）\n     "affected"（本段停运/封路，直接影响行程）\n   - reason：极简中文说明（28字以内），明确具体受影响站名/国道/路段及是否影响本段。\n\nJSON 格式模板：\n{"routes":{${routeJsonTemplate}}}\n\n用户实际乘坐路段与气象参考：\n${routeSummary}`;
     let result;
     let usedSearch = true;
     let fallbackNote = null;
     try {
       result = await callGeminiApi(prompt, true);
     } catch (searchErr) {
+      if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
       usedSearch = false;
-      fallbackNote = `Google Search 联网检索暂不可用 (${searchErr.message})，各路段保持“仅气象推理（未联网）”状态。`;
+      fallbackNote = isTransientNetworkError(searchErr)
+        ? `Google Search 联网检索连接超时或中断 (${searchErr.message}，多为移动端/代理网络波动，稍后可点击上方按钮重试)，各路段暂保持“仅气象推理（未联网）”状态。`
+        : `Google Search 联网检索暂不可用 (${searchErr.message})，各路段保持“仅气象推理（未联网）”状态。`;
       const fallbackPrompt = `当前无法联网搜索JR官网，请仅根据以下 Open-Meteo 今明两日（${todayStr}~${tmrStr}）各实际乘坐路段的端点气象数据，分析未来2天的停运/封路风险与备选建议（220字以内中文）：\n\n${routeSummary}`;
       result = await callGeminiApi(fallbackPrompt, false);
     }
@@ -1388,7 +1556,13 @@ async function runAiReplan(isFollowup = false) {
       ? `\n- 【中高危活动风险标注要求（轻度血友病同行安全参考）】：仅对真正存在明显冬季滑倒/摔伤/硬物磕碰/涉冰水/偏远雪地徒步/陡雪坡/结冰台阶/湿滑甲板风险的节点填写 "riskLevel"（"high" 高危 或 "medium" 中危）及简短 "riskNote"（25字内防滑防撞提示）；普通室内、用餐、平路逛街、乘电车/JR/大巴等低危节点必须将 "riskLevel" 与 "riskNote" 留空 ""，严禁降低阈值滥标！`
       : `\n- 【风险字段】：如无明显高滑倒/结冰陡坡风险，"riskLevel" 与 "riskNote" 留空 ""。`;
     const prompt = `你是一位经验丰富的日本北海道冬季旅行实时调度专家。请根据我此刻的真实时间与位置，重新规划【今天剩余时间】的后续行程：\n- 日期与城市：${dayObj.date} (${dayObj.weekday}) · ${city.name}\n- 当前时间：${curTime}\n- 当前位置：${curLoc}\n- 当地天气：${weather.min}~${weather.max}°C，${weather.desc}，风速 ${weather.wind} km/h\n- 已去过的景点：${doneList.length ? doneList.join("、") : "无"}\n- 仍想去的原计划项目：${wantList.length ? wantList.join("、") : "无"}\n- 决定不去的项目：${skipList.length ? skipList.join("、") : "无"}\n- 临时追加想去：${extraSpots || "无"}\n- 【当日硬性安排（必须严格遵守，绝不能错过）】：\n${hardList.length ? hardList.map((h) => "  * " + h).join("\n") : "  * 无固定票务硬性时间"}${riskInstruction}${prevContext}\n\n请务必只返回一个合法的 JSON 代码块（\`\`\`json ... \`\`\`），采用“两级时间轴”结构：一级为景点/活动/重要跨城交通主节点，二级为到达该节点前的城内短途交通连接。格式如下：\n{\n  "summary": "1-2句简明调度说明（如舍弃了什么以保住硬性安排、或如何响应追问）",\n  "timeline": [\n    {\n      "time": "14:15",\n      "transitFromPrev": "🚋 函馆市电 2/5 路 · 约 15 分钟",\n      "title": "项目名称",\n      "type": "spot",\n      "tag": "现场购票",\n      "detail": "简短一句话简介与冬季注意提示",\n      "mapsQuery": "主要地点的 Google Maps 官方日文名",\n      "mapsLocations": [{"label": "出发：JR函館駅", "query": "JR函館駅"}, {"label": "到达：JR洞爺駅", "query": "JR洞爺駅"}],\n      "isHard": false,\n      "riskLevel": "",\n      "riskNote": ""\n    }\n  ]\n}\n注意：type 只能为 "transit" | "flight" | "spot" | "food" | "hotel" | "friend"；tag 可选 "已预付" | "已预约" | "需预约" | "现场购票" | "免门票" | "硬性节点" | ""；riskLevel 只能为 "high" | "medium" | ""（低危务必留空 ""）；transitFromPrev 若为第一条或无需城内换乘可留空 ""；所有硬性安排 isHard 设为 true；若为火车/巴士/缆车或多景点节点请在 mapsLocations 返回 2–3 个官方日文地点按钮（否则留 1 个或省略，仅用 mapsQuery）；从 ${curTime} 之后开始按时间先后排列！`;
-    const result = await callGeminiApi(prompt, true);
+    let result;
+    try {
+      result = await callGeminiApi(prompt, true, { thinkingLevel: "medium" });
+    } catch (searchErr) {
+      if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
+      result = await callGeminiApi(prompt, false, { thinkingLevel: "medium" });
+    }
     const jsonMatch = result.text.match(/```json\s*([\s\S]*?)```/i) || result.text.match(/(\{[\s\S]*"timeline"[\s\S]*\})/);
     const nowTime = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
     if (jsonMatch) {
@@ -1584,6 +1758,7 @@ async function runAiDriftIceCheck() {
     try {
       res = await callGeminiApi(prompt, true);
     } catch (searchErr) {
+      if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
       grounded = false;
       res = await callGeminiApi(
         `联网搜索暂不可用，请仅基于以下气象与历年2月下旬北海道流冰接岸规律，按要求返回严格JSON代码块：\n${prompt}`,
@@ -1906,11 +2081,19 @@ async function runAiDailyNotes(dateStr) {
     const prompt = IS_FRIEND_APP
       ? `你是一位体贴、专业的日本冬季旅行安全与健康管家，服务对象是一位**轻度血友病患者**。请根据以下**今天**的实时天气、路面结冰/降雪/风速、当日中高危活动、流冰与交通预警及预设提醒，生成 **4–5 条精炼、实用、温和、可直接执行的中文行动提醒**（用无序列表 - 开头，每条控制在 42 字以内，重点加粗）。\n\n必须包含以下个性化关怀维度：\n1. **防滑冰爪与装备**：结合今日气温（尤其接近0°C冻融结冰或降雪）以及坡道/雪地/中高危节点，明确告知今日是否需要**随身带并佩戴防滑冰爪鞋套**、穿防滑保暖鞋；\n2. **防摔防磕碰与节奏**：针对今日中高危活动给出具体防滑防撞提醒，强调预留充足缓冲、**绝不在雪地急跑赶车**；\n3. **药物与保温**：提醒凝血因子/应急药物贴身保温随身携带（防零下结冻，飞行日勿托运）及中英文病情卡；\n4. **核心航班/交通/预约固定事实**：务必保留预设里的关键发车/登机/晚餐时间与停运应对。\n\n${ctx.summary}`
       : `你是一位专业的日本冬季（东京/北海道）旅行管家。请根据以下**今天**的实时天气、流冰状态、交通预警、硬性时间节点和预设提醒，生成 **3–5 条精炼、高优先级、可直接执行的中文行动提醒**（用无序列表 - 开头，每条控制在 35 字以内，重点加粗）。\n\n请重点覆盖：穿衣/防滑鞋具/保暖装备、出发缓冲时间、天气/流冰/JR与巴士停运应对、重要预约或酒店晚餐时间（务必保留预设中的关键固定事实）。\n\n${ctx.summary}`;
-    const res = await callGeminiApi(prompt, true);
+    let res;
+    let usedSearch = true;
+    try {
+      res = await callGeminiApi(prompt, true);
+    } catch (searchErr) {
+      if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
+      usedSearch = false;
+      res = await callGeminiApi(prompt, false);
+    }
     state.aiDailyNotes[dateStr] = {
       text: res.text,
       sources: res.sources || [],
-      usedSearch: true,
+      usedSearch,
       error: null,
       updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
     };
@@ -1956,11 +2139,19 @@ async function runAiTomorrowNotes(tomorrowDateStr) {
     const prompt = IS_FRIEND_APP
       ? `你是一位体贴、专业的日本冬季旅行安全与健康管家，服务对象是一位**轻度血友病患者**。请根据以下**明天**的天气预报、中高危防滑节点、流冰与交通预警、早班车/航班与预设提示，生成 **4–5 条精炼的「今晚准备 & 明日提醒」**（用无序列表 - 开头，每条控制在 42 字以内，重点加粗）。\n\n必须包含：\n1. **今晚打包冰爪与防滑装备**：结合明日气温、降雪与坡道/中高危节点，明确提醒今晚把**防滑冰爪鞋套**放入明日随身包（若明日乘飞机则提醒放托运行李）；\n2. **药物检查与防冻存放**：提醒检查凝血因子/应急药与中英文病情卡随身保温存放；\n3. **作息与早起缓冲**：结合明日早班车/航班/天气风险给出充足出门提前量，避免雪地急赶车摔倒；\n4. **明日关键交通/预约核对**：保留预设中的车次、站点或航班截止时间要点。\n\n${ctx.summary}`
       : `你是一位专业的日本冬季（东京/北海道）旅行管家。请根据以下**明天**的天气预报、流冰状态、交通预警、早班车/巴士/预约与预设提示，为游客生成 **3–5 条精炼的「今晚准备 & 明日提醒」**（用无序列表 - 开头，每条控制在 35 字以内，重点加粗）。\n\n请重点覆盖：若天气/交通有风险是否需要提前起床/出发缓冲、今晚需打包或充电的装备、需提前核对的车票/预约/早餐安排、以及今晚酒店退订截止提醒（如有：${deadlineHint}）。\n\n${ctx.summary}`;
-    const res = await callGeminiApi(prompt, true);
+    let res;
+    let usedSearch = true;
+    try {
+      res = await callGeminiApi(prompt, true);
+    } catch (searchErr) {
+      if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
+      usedSearch = false;
+      res = await callGeminiApi(prompt, false);
+    }
     state.aiTomorrowNotes[tomorrowDateStr] = {
       text: res.text,
       sources: res.sources || [],
-      usedSearch: true,
+      usedSearch,
       error: null,
       updatedAt: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
     };
@@ -2364,6 +2555,7 @@ async function runAiMealRecommend() {
     try {
       res = await callGeminiApi(prompt, true);
     } catch (searchErr) {
+      if (isGeminiAuthOrQuotaError(searchErr)) throw searchErr;
       usedSearch = false;
       res = await callGeminiApi(
         `联网搜索暂受限，请基于你所知的真实高口碑餐厅，按要求严格返回 JSON 代码块：\n${prompt}`,
@@ -3787,6 +3979,7 @@ document.getElementById("btn-save-ai-key")?.addEventListener("click", () => {
     if (key) localStorage.setItem("jp2027_gemini_key", key);
     else localStorage.removeItem("jp2027_gemini_key");
     localStorage.setItem("jp2027_gemini_model", model);
+    localStorage.setItem(MODEL_MIGRATED_KEY, "1");
   } catch (e) {}
   updateAiKeyDot();
   closeAiSettingsModal();

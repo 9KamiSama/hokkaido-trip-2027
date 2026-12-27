@@ -84,11 +84,14 @@
   - 朋友专属页（`friend`）：`friend/timelines/{date}`、`friend/aiNotes/{date}`、`friend/aiTomorrow/{date}`、`friend/checkedItems`
 - **防抖防跳顶**：`pullAllFromCloud(silent = true)` 每 45 秒轮询一次，拉取后对比 `JSON.stringify`；**数据未变更直接跳过重绘**，有变更时传入 `{ preserveScroll: true, skipDateScroll: true }` 锁定 `window.scrollY`。
 
-## 10. Gemini API 服务层（全量联网 + 朋友专属安全 Prompt）
+## 10. Gemini API 服务层（全量联网 + SSE 抗断流 + 朋友专属安全 Prompt）
 
-- **统一函数**：`callGeminiApi(promptText, useSearchGrounding = true)`
-- **模型选项**：默认 `gemini-3.5-flash-lite`；下拉菜单可选 `gemini-3.8-flash`、`gemini-3.1-pro-preview`。
-- **联网规范**：默认注入 `tools: [{ google_search: {} }]`；全文件 **`0` 处** `responseMimeType` / `responseSchema`。
+- **统一函数**：`callGeminiApi(promptText, useSearchGrounding = true, opts = {})`
+- **模型选项**：默认 **`gemini-helium`**（氦 · 高速全能，旧本地缓存自动一次性迁移至 `gemini-helium`）；下拉菜单可选 `gemini-3.5-flash-lite`、`gemini-3.8-flash`、`gemini-4-neon`。
+- **联网与抗断流规范**：
+  - 默认注入 `tools: [{ google_search: {} }]`；全文件 **`0` 处** `responseMimeType` / `responseSchema`。
+  - 主通道采用 `:streamGenerateContent?alt=sse` 流式传输（过滤 `part.thought` 思考片段并去重汇总 `groundingChunks`），避免移动端 Safari/代理在联网检索长时间无首包时断开抛出 `Load failed`；遇瞬断或流不可用时自动保留 `google_search` 回退重试一次 `:generateContent`。
+  - 对 Gemini Helium / 3.x / 4.x 按场景设置 `generationConfig.thinkingConfig.thinkingLevel`（查询/提醒用 `low`，行程重排用 `medium`），大幅降低默认 `high` 深度思考带来的联网检索延迟。
 - **朋友端个性化 Prompt**：`friend.html` 的 `runAiDailyNotes` 与 `runAiTomorrowNotes` 自动注入轻度血友病出行安全上下文、当日/明日气温风雪与中高危节点，针对性提醒佩戴防滑冰爪、药物保温随身携带与防摔节奏控制；`runAiReplan` 同样支持中高危活动风险评估与标注。
 
 ## 11. 前端加密模块
