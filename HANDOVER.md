@@ -1,6 +1,6 @@
 # 2027冬·东京北海道行程助手 — Antigravity 交接文档（HANDOVER）
 
-> 面向 **Antigravity**（AI 编程 Agent）的总入口交接文档。所有数据均基于最新版 `index.html`（`249,885` 字节 / `94` 个函数）**实测核查**。
+> 面向 **Antigravity**（AI 编程 Agent）的总入口交接文档。所有数据均基于最新版 [`src/app.js`](./src/app.js)（`117` 个函数）与双端产物 `index.html`（`331,814` 字节）/ `friend.html`（`329,450` 字节）**实测核查**。
 
 ## 1. 文档索引（配套 4 件套）
 
@@ -8,7 +8,7 @@
 |---|---|
 | [`README.md`](./README.md) | 项目总览、在线地址、技术栈、本地验证与 GitHub Pages 部署 |
 | [`TRIP_RULES.md`](./TRIP_RULES.md) | 行程规划规则、硬性节点定义、已核实交通/营业/停运约束 |
-| [`COMPONENT_DESIGN.md`](./COMPONENT_DESIGN.md) | 全部组件、DOM ID、数据 Schema、94 个函数索引、Firebase 与 Gemini 架构 |
+| [`COMPONENT_DESIGN.md`](./COMPONENT_DESIGN.md) | 全部组件、DOM ID、数据 Schema、117 个函数索引、Firebase 与 Gemini 架构 |
 | [`HANDOVER.md`](./HANDOVER.md) | 环境坑点、安全红线、验收清单、后续路线图与开场指令（本文件） |
 
 ---
@@ -57,7 +57,7 @@
 3. **可选景点评估**：确认是否将 Lake Hill Farm 加入 `2027-02-13` 下午洞爷湖行程。
 4. **工程化自动化**：添加 GitHub Actions CI 工作流，在推送 `main` 分支时自动运行 `node --check`、`<!DOCTYPE html>` 断言与敏感词扫描。
 5. **餐厅数据增强**：若后续希望获取更精准的餐厅实拍图与实时营业状态，可评估接入 Google Places API（注意在 Google Cloud 控制台限制 HTTP Referrer 域名白名单）。
-6. **多账号加密预设**：按需使用 `trip_crypto_generator.html` 新增朋友专属的 `ENCRYPTED_ACCOUNTS` 条目。
+6. **多账号加密预设**：按需使用 [`tools/encryptor.html`](./tools/encryptor.html) 新增朋友专属的 `ENCRYPTED_ACCOUNTS` 条目。
 
 ---
 
