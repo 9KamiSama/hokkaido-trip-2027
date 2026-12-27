@@ -2437,22 +2437,43 @@ function buildWalkRouteUrl(stops, cityName) {
 function renderWalkGuidePinCardHtml(s, i, cityName) {
   if (!s) return "";
   const isBk = !!s.isBackup;
+  const isSight = !!s.isSight;
   const mapsUrl =
     "https://www.google.com/maps/search/?api=1&query=" +
     encodeURIComponent(s.mapsQuery || `${s.name} ${cityName || ""}`);
+  const cardBorder = isBk
+    ? "bg-slate-50/90 border-slate-300"
+    : isSight
+    ? "bg-white border-sky-300 shadow-sm"
+    : "bg-white border-amber-300 shadow-sm";
+  const numCls = isBk
+    ? "bg-slate-600 text-white"
+    : isSight
+    ? "bg-sky-600 text-white"
+    : "bg-amber-500 text-white";
+  const roleBadge = isBk
+    ? isSight
+      ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700">🏛️ 备选景点</span>'
+      : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700">备选</span>'
+    : isSight
+    ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800">🏛️ 景点</span>'
+    : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">推荐</span>';
+  const orderBoxCls = isBk
+    ? "bg-white border-slate-200"
+    : isSight
+    ? "bg-sky-50/70 border-sky-200/80"
+    : "bg-indigo-50/70 border-indigo-200/80";
+  const orderLabelCls = isBk ? "text-slate-700" : isSight ? "text-sky-900" : "text-indigo-900";
+  const orderLabel = isSight ? "🏛️ 看什么 / 怎么玩：" : "🥢 点什么 / 逛什么：";
   return `
-    <div class="rounded-2xl border ${isBk ? "bg-slate-50/90 border-slate-300" : "bg-white border-amber-300 shadow-sm"} p-3 space-y-2">
+    <div class="rounded-2xl border ${cardBorder} p-3 space-y-2">
       <div class="flex items-start justify-between gap-2">
         <div class="flex items-start gap-2 min-w-0">
-          <span class="shrink-0 w-5 h-5 rounded-full ${isBk ? "bg-slate-600 text-white" : "bg-amber-500 text-white"} text-[11px] font-bold flex items-center justify-center mt-0.5">${i + 1}</span>
+          <span class="shrink-0 w-5 h-5 rounded-full ${numCls} text-[11px] font-bold flex items-center justify-center mt-0.5">${i + 1}</span>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(s.name)}</span>
-              ${
-                isBk
-                  ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700">备选</span>'
-                  : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">推荐</span>'
-              }
+              ${roleBadge}
               ${s.tag ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(s.tag)}</span>` : ""}
             </div>
             ${s.openHours ? `<div class="text-[10px] text-slate-500 mt-0.5">🕒 ${escapeHtml(s.openHours)}</div>` : ""}
@@ -2462,7 +2483,7 @@ function renderWalkGuidePinCardHtml(s, i, cityName) {
       </div>
       ${
         s.whatToOrder
-          ? `<div class="rounded-xl ${isBk ? "bg-white border-slate-200" : "bg-indigo-50/70 border-indigo-200/80"} border px-2.5 py-1.5 text-[11px] text-slate-800 leading-relaxed"><b class="${isBk ? "text-slate-700" : "text-indigo-900"}">🥢 点什么 / 逛什么：</b>${escapeHtml(s.whatToOrder)}</div>`
+          ? `<div class="rounded-xl ${orderBoxCls} border px-2.5 py-1.5 text-[11px] text-slate-800 leading-relaxed"><b class="${orderLabelCls}">${orderLabel}</b>${escapeHtml(s.whatToOrder)}</div>`
           : ""
       }
       ${s.note ? `<div class="text-[11px] text-slate-600 leading-relaxed">📝 ${escapeHtml(s.note)}</div>` : ""}
@@ -2487,11 +2508,16 @@ function selectWalkGuidePin(idx, panToPin = true) {
   document.querySelectorAll(".walk-pill-btn").forEach((btn) => {
     const bIdx = Number(btn.getAttribute("data-stop-idx"));
     const isBk = stops[bIdx]?.isBackup;
+    const isSight = stops[bIdx]?.isSight;
     if (bIdx === idx) {
       btn.className = "walk-pill-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#1b365d] text-white shadow-sm transition";
     } else {
       btn.className = `walk-pill-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${
-        isBk ? "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200" : "bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100"
+        isBk
+          ? "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
+          : isSight
+          ? "bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100"
+          : "bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100"
       }`;
     }
   });
@@ -2542,17 +2568,16 @@ function initWalkGuideMap(stops) {
     });
     walkGuideMapInst = map;
     const tileLayer = L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
       {
         maxZoom: 19,
-        subdomains: "abcd",
       }
     );
     let fallbackAdded = false;
     tileLayer.on("tileerror", () => {
       if (!fallbackAdded && walkGuideMapInst === map) {
         fallbackAdded = true;
-        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+        L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", { maxZoom: 18 }).addTo(map);
       }
     });
     tileLayer.addTo(map);
@@ -2560,7 +2585,7 @@ function initWalkGuideMap(stops) {
     const primaryPts = geoStops.filter((x) => !x.s.isBackup).map((x) => [x.s.lat, x.s.lng]);
     if (primaryPts.length >= 2) {
       L.polyline(primaryPts, {
-        color: "#f59e0b",
+        color: "#0284c7",
         weight: 3,
         opacity: 0.85,
         dashArray: "6 6",
@@ -2580,10 +2605,12 @@ function initWalkGuideMap(stops) {
     const bounds = [];
     geoStops.forEach(({ s, idx }) => {
       const isBk = !!s.isBackup;
+      const isSight = !!s.isSight;
       const isSel = idx === state.walkGuideSelectedIdx;
+      const pinKind = isBk ? "backup" : isSight ? "sight" : "primary";
       const icon = L.divIcon({
         className: "",
-        html: `<div class="walk-pin ${isBk ? "backup" : "primary"}${isSel ? " active" : ""}">${idx + 1}</div>`,
+        html: `<div class="walk-pin ${pinKind}${isSel ? " active" : ""}">${idx + 1}</div>`,
         iconSize: [28, 28],
         iconAnchor: [14, 14],
       });
@@ -3135,8 +3162,13 @@ function renderMealModal() {
       closeMealModal();
       return;
     }
-    const primaryCount = g.stops.filter((s) => !s.isBackup).length;
+    const sightCount = g.stops.filter((s) => s.isSight && !s.isBackup).length;
+    const foodCount = g.stops.filter((s) => !s.isSight && !s.isBackup).length;
     const backupCount = g.stops.filter((s) => s.isBackup).length;
+    const countParts = [];
+    if (sightCount) countParts.push(`景点 ${sightCount}`);
+    if (foodCount) countParts.push(`美食 ${foodCount}`);
+    if (backupCount) countParts.push(`备选 ${backupCount}`);
     const isMap = state.walkGuideMode === "map";
     const selIdx = Math.min(Math.max(0, state.walkGuideSelectedIdx || 0), Math.max(0, g.stops.length - 1));
     state.walkGuideSelectedIdx = selIdx;
@@ -3161,42 +3193,7 @@ function renderMealModal() {
     if (!isMap) {
       contentHtml = `
         <div class="space-y-2.5">
-          ${g.stops
-            .map((s, i) => {
-              const isBk = !!s.isBackup;
-              const mapsUrl =
-                "https://www.google.com/maps/search/?api=1&query=" +
-                encodeURIComponent(s.mapsQuery || `${s.name} ${ctx.cityName || ""}`);
-              return `
-                <div class="rounded-2xl border ${isBk ? "bg-slate-50/90 border-slate-200" : "bg-white border-amber-200/90 shadow-sm"} p-3 space-y-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-start gap-2 min-w-0">
-                      <span class="shrink-0 w-5 h-5 rounded-full ${isBk ? "bg-slate-200 text-slate-700" : "bg-amber-500 text-white"} text-[11px] font-bold flex items-center justify-center mt-0.5">${i + 1}</span>
-                      <div class="min-w-0">
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                          <span class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(s.name)}</span>
-                          ${
-                            isBk
-                              ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700">备选</span>'
-                              : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">推荐</span>'
-                          }
-                          ${s.tag ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(s.tag)}</span>` : ""}
-                        </div>
-                        ${s.openHours ? `<div class="text-[10px] text-slate-500 mt-0.5">🕒 ${escapeHtml(s.openHours)}</div>` : ""}
-                      </div>
-                    </div>
-                    <a href="${mapsUrl}" target="_blank" rel="noopener" class="shrink-0 inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">📍 定位</a>
-                  </div>
-                  ${
-                    s.whatToOrder
-                      ? `<div class="rounded-xl ${isBk ? "bg-white border-slate-200" : "bg-indigo-50/70 border-indigo-200/80"} border px-2.5 py-1.5 text-[11px] text-slate-800 leading-relaxed"><b class="${isBk ? "text-slate-700" : "text-indigo-900"}">🥢 点什么 / 逛什么：</b>${escapeHtml(s.whatToOrder)}</div>`
-                      : ""
-                  }
-                  ${s.note ? `<div class="text-[11px] text-slate-600 leading-relaxed">📝 ${escapeHtml(s.note)}</div>` : ""}
-                </div>
-              `;
-            })
-            .join("")}
+          ${g.stops.map((s, i) => renderWalkGuidePinCardHtml(s, i, ctx.cityName)).join("")}
         </div>
       `;
     } else {
@@ -3204,10 +3201,15 @@ function renderMealModal() {
         .map((s, i) => {
           const isSel = i === selIdx;
           const isBk = !!s.isBackup;
+          const isSight = !!s.isSight;
           const cls = isSel
             ? "walk-pill-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#1b365d] text-white shadow-sm transition"
             : `walk-pill-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${
-                isBk ? "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200" : "bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100"
+                isBk
+                  ? "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200"
+                  : isSight
+                  ? "bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100"
+                  : "bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100"
               }`;
           const shortName = String(s.name || "").replace(/[（(][^）)]*[）)]/g, "").trim().slice(0, 8);
           return `<button type="button" data-stop-idx="${i}" onclick="selectWalkGuidePin(${i}, true)" class="${cls}">${i + 1}. ${escapeHtml(shortName)}</button>`;
@@ -3216,12 +3218,13 @@ function renderMealModal() {
 
       contentHtml = `
         <div class="space-y-2.5">
-          <div class="flex items-center justify-between text-[10px] text-slate-500 px-0.5">
-            <div class="flex items-center gap-2.5">
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>推荐（虚线串联）</span>
+          <div class="flex items-center justify-between text-[10px] text-slate-500 px-0.5 flex-wrap gap-1">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-600 inline-block"></span>景点</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>推荐美食</span>
               <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></span>备选</span>
             </div>
-            <span>点击编号标点看详情</span>
+            <span>虚线串联步行路线</span>
           </div>
           <div id="walk-guide-map" class="w-full h-64 rounded-2xl border border-slate-200 overflow-hidden z-0 relative bg-slate-100"></div>
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">${pillsHtml}</div>
@@ -3234,7 +3237,7 @@ function renderMealModal() {
       <div class="rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/70 border border-amber-200 p-3 space-y-1.5">
         <div class="flex items-start justify-between gap-2">
           <h4 class="text-sm font-bold text-amber-950 leading-snug">🍡 ${escapeHtml(g.title || ctx.mealTitle || "逛吃攻略")}</h4>
-          <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-amber-900 border border-amber-200">${primaryCount ? `推荐 ${primaryCount}` : ""}${primaryCount && backupCount ? " · " : ""}${backupCount ? `备选 ${backupCount}` : ""}</span>
+          <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-amber-900 border border-amber-200">${countParts.join(" · ")}</span>
         </div>
         ${g.subtitle ? `<div class="text-[11px] font-medium text-amber-800">${escapeHtml(g.subtitle)}</div>` : ""}
         ${g.tips ? `<p class="text-[11px] text-slate-700 leading-relaxed pt-1 border-t border-amber-200/70">💡 ${escapeHtml(g.tips)}</p>` : ""}
