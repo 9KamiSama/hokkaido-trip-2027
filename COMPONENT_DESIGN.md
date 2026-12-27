@@ -1,6 +1,6 @@
 # 网页各组件与系统设计文档（COMPONENT_DESIGN）
 
-本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`118` 个函数）及双端产物 `index.html`（`379,513` 字节）/ `friend.html`（`377,149` 字节）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
+本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`119` 个函数）及双端产物 `index.html`（`416,551` 字节）/ `friend.html`（`414,187` 字节）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
 
 ## 1. 总体布局壳层与 3 个主 Tab
 

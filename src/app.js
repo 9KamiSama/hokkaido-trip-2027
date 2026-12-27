@@ -2471,6 +2471,34 @@ function openSavedMealDetail(dateStr, idx) {
   if (!detailObj.photoUrl) hydrateMealPhotos(state.mealResults);
 }
 
+function openWalkFoodGuide(dateStr, idx) {
+  const dayObj = DAYS.find((d) => d.date === dateStr);
+  if (!dayObj) return;
+  const timeline = getEffectiveTimelineInfo(dateStr).timeline;
+  const item = timeline[idx];
+  if (!item || !item.walkFoodGuide) return;
+  const city = CITIES[dayObj.cityKey] || CITIES.Tokyo;
+  const guide = item.walkFoodGuide;
+  const stopsCount = Array.isArray(guide.stops) ? guide.stops.length : 0;
+  state.mealModalCtx = {
+    date: dateStr,
+    idx,
+    mealTitle: item.title,
+    cityKey: dayObj.cityKey,
+    cityName: city.name,
+    item,
+    walkFoodGuide: guide,
+    fromSaved: true,
+  };
+  state.mealView = "walkGuide";
+  state.mealLoading = false;
+  state.mealError = null;
+  const sub = document.getElementById("meal-modal-subtitle");
+  if (sub) sub.textContent = `${dateStr} · 逛吃攻略（共 ${stopsCount} 处）`;
+  document.getElementById("restaurant-modal").classList.remove("hidden");
+  renderMealModal();
+}
+
 function closeMealModal() {
   const modal = document.getElementById("restaurant-modal");
   if (modal) modal.classList.add("hidden");
@@ -2870,6 +2898,65 @@ function renderMealModal() {
         }
       </div>
     `;
+  } else if (state.mealView === "walkGuide") {
+    const g = ctx.walkFoodGuide;
+    if (!g || !Array.isArray(g.stops)) {
+      closeMealModal();
+      return;
+    }
+    const primaryCount = g.stops.filter((s) => !s.isBackup).length;
+    const backupCount = g.stops.filter((s) => s.isBackup).length;
+    body.innerHTML = `
+      <div class="rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/70 border border-amber-200 p-3 space-y-1.5">
+        <div class="flex items-start justify-between gap-2">
+          <h4 class="text-sm font-bold text-amber-950 leading-snug">🍡 ${escapeHtml(g.title || ctx.mealTitle || "逛吃攻略")}</h4>
+          <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-amber-900 border border-amber-200">${primaryCount ? `推荐 ${primaryCount}` : ""}${primaryCount && backupCount ? " · " : ""}${backupCount ? `备选 ${backupCount}` : ""}</span>
+        </div>
+        ${g.subtitle ? `<div class="text-[11px] font-medium text-amber-800">${escapeHtml(g.subtitle)}</div>` : ""}
+        ${g.tips ? `<p class="text-[11px] text-slate-700 leading-relaxed pt-1 border-t border-amber-200/70">💡 ${escapeHtml(g.tips)}</p>` : ""}
+      </div>
+
+      <div class="space-y-2.5">
+        ${g.stops
+          .map((s, i) => {
+            const isBk = !!s.isBackup;
+            const mapsUrl =
+              "https://www.google.com/maps/search/?api=1&query=" +
+              encodeURIComponent(s.mapsQuery || `${s.name} ${ctx.cityName || ""}`);
+            return `
+              <div class="rounded-2xl border ${isBk ? "bg-slate-50/90 border-slate-200" : "bg-white border-amber-200/90 shadow-sm"} p-3 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-start gap-2 min-w-0">
+                    <span class="shrink-0 w-5 h-5 rounded-full ${isBk ? "bg-slate-200 text-slate-700" : "bg-amber-500 text-white"} text-[11px] font-bold flex items-center justify-center mt-0.5">${i + 1}</span>
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(s.name)}</span>
+                        ${
+                          isBk
+                            ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700">备选</span>'
+                            : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">推荐</span>'
+                        }
+                        ${s.tag ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(s.tag)}</span>` : ""}
+                      </div>
+                      ${s.openHours ? `<div class="text-[10px] text-slate-500 mt-0.5">🕒 ${escapeHtml(s.openHours)}</div>` : ""}
+                    </div>
+                  </div>
+                  <a href="${mapsUrl}" target="_blank" rel="noopener" class="shrink-0 inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">📍 定位</a>
+                </div>
+                ${
+                  s.whatToOrder
+                    ? `<div class="rounded-xl ${isBk ? "bg-white border-slate-200" : "bg-indigo-50/70 border-indigo-200/80"} border px-2.5 py-1.5 text-[11px] text-slate-800 leading-relaxed"><b class="${isBk ? "text-slate-700" : "text-indigo-900"}">🥢 点什么 / 逛什么：</b>${escapeHtml(s.whatToOrder)}</div>`
+                    : ""
+                }
+                ${s.note ? `<div class="text-[11px] text-slate-600 leading-relaxed">📝 ${escapeHtml(s.note)}</div>` : ""}
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+
+      <button type="button" onclick="closeMealModal()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">关闭攻略</button>
+    `;
   }
   if (window.lucide) lucide.createIcons();
 }
@@ -3143,6 +3230,8 @@ function renderItinerary(container, dayObj) {
                 ${
                   item.aiMealDetail
                     ? `<button type="button" onclick="openSavedMealDetail('${dayObj.date}', ${itemIdx})" class="text-left inline-flex items-center gap-1.5 mt-0.5 text-[15px] font-bold text-slate-900 hover:text-orange-700 leading-snug transition"><span>${escapeHtml(item.title)}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-orange-100 text-orange-800">详情</span></button>`
+                    : item.walkFoodGuide
+                    ? `<button type="button" onclick="openWalkFoodGuide('${dayObj.date}', ${itemIdx})" class="text-left inline-flex items-center gap-1.5 mt-0.5 text-[15px] font-bold text-slate-900 hover:text-amber-700 leading-snug transition"><span>${escapeHtml(item.title)}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">🍡 逛吃攻略</span></button>`
                     : `<div class="inline-flex items-center gap-1.5 mt-0.5 text-[15px] font-bold text-slate-900 leading-snug"><span>${escapeHtml(item.title)}</span></div>`
                 }
                 <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(item.detail)}</p>
@@ -3150,6 +3239,11 @@ function renderItinerary(container, dayObj) {
                 <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
                   ${renderMapButtons(item, city)}
                   ${renderBookingButton(item)}
+                  ${
+                    item.walkFoodGuide && Array.isArray(item.walkFoodGuide.stops) && item.walkFoodGuide.stops.length
+                      ? `<button type="button" onclick="openWalkFoodGuide('${dayObj.date}', ${itemIdx})" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition">🍡 逛吃攻略 (${item.walkFoodGuide.stops.length}处)</button>`
+                      : ""
+                  }
                   ${
                     showMealBtn
                       ? `<button type="button" onclick="openMealModal('${dayObj.date}', ${itemIdx})" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 transition">🍽️ AI 推荐餐厅</button>`

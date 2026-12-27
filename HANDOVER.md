@@ -1,6 +1,6 @@
 # 2027冬·东京北海道行程助手 — Antigravity 交接文档（HANDOVER）
 
-> 面向 **Antigravity**（AI 编程 Agent）的总入口交接文档。所有数据均基于最新版 [`src/app.js`](./src/app.js)（`118` 个函数）与双端产物 `index.html`（`379,513` 字节）/ `friend.html`（`377,149` 字节）**实测核查**。
+> 面向 **Antigravity**（AI 编程 Agent）的总入口交接文档。所有数据均基于最新版 [`src/app.js`](./src/app.js)（`119` 个函数）与双端产物 `index.html`（`416,551` 字节）/ `friend.html`（`414,187` 字节）**实测核查**。
 
 ## 1. 文档索引（配套 4 件套）
 
@@ -8,7 +8,7 @@
 |---|---|
 | [`README.md`](./README.md) | 项目总览、在线地址、技术栈、本地验证与 GitHub Pages 部署 |
 | [`TRIP_RULES.md`](./TRIP_RULES.md) | 行程规划规则、硬性节点定义、已核实交通/营业/停运约束 |
-| [`COMPONENT_DESIGN.md`](./COMPONENT_DESIGN.md) | 全部组件、DOM ID、数据 Schema、118 个函数索引、Firebase 与 Gemini 架构 |
+| [`COMPONENT_DESIGN.md`](./COMPONENT_DESIGN.md) | 全部组件、DOM ID、数据 Schema、119 个函数索引、Firebase 与 Gemini 架构 |
 | [`HANDOVER.md`](./HANDOVER.md) | 环境坑点、安全红线、验收清单、后续路线图与开场指令（本文件） |
 
 ---
