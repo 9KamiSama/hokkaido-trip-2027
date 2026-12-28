@@ -47,12 +47,12 @@
 ## 6. 双层时间轴与风险徽章组件
 
 - **数据源**：由 `resolvePresetsForProfile(activePresets, APP_PROFILE)` 生成 `DAYS`（owner 22 天 / friend 16 天），优先与云端覆盖层通过 `getEffectiveTimelineInfo(dateStr)` 合成展示（衔接日 `02/11`、`02/24` 自动按 `scope` 拼接个人段 + 共同段）。
-- **核心函数**：`renderItinerary()`、`renderTagBadge()`、`renderRiskBadge()`、`renderCashOnlyBadge()`、`renderRiskNoteHtml()`、`buildGoogleMapsUrl()`、`renderMapButtons()`、`renderBookingButton()`、`isMealNode()`、`extractTimeHHMM()`、`getEffectiveTimelineInfo()`、`saveTimelineOverride()`。
+- **核心函数**：`renderItinerary()`、`renderTagBadge()`、`renderRiskBadge()`、`renderCashOnlyBadge()`、`renderRiskNoteHtml()`、`buildGoogleMapsUrl()`、`buildTransitRouteUrl()`、`renderMapButtons()`、`renderBookingButton()`、`isMealNode()`、`extractTimeHHMM()`、`getEffectiveTimelineInfo()`、`saveTimelineOverride()`。
 - **中高危风险与现金Only标注**：节点可选 `riskLevel`（`"high"` / `"medium"`）与 `riskNote`，以及 `cashOnly: true`（渲染 `💴 现金Only` 醒目标签，同步显示于时间轴、逛吃攻略及 KML 导出备注中）。
 - **节点交互分离**：
-  - 一级节点标题为纯 `<div>`，**不可点击跳转 Google Maps**。
+  - 一级节点标题为纯 `<div>`，**不可点击跳转 Google Maps**；中间交通子节点（`transitFromPrev` 胶囊）**均可点击**，通过 `buildTransitRouteUrl()` 直接在 Google Maps 打开起终点与对应出行方式（步行 / 公共交通 / 驾车）的导航路线（`🗺️↗`）。
   - 地图按钮由 `renderMapButtons()` 依据 `mapsLocations` 或 `mapsQuery` 渲染；可选在线预约按钮由 `renderBookingButton()` 依据 `bookingUrl` / `bookingLabel` 渲染。
-  - 若节点含 `aiMealDetail`，点击标题触发 `openSavedMealDetail(dateStr, idx)` 打开餐厅详情弹窗；若节点含 `walkFoodGuide`，点击标题触发 `openWalkFoodGuide(dateStr, idx)` 打开逛吃攻略弹窗（支持 `📋 列表模式` ↔ `🗺️ 地图模式` 切换）。
+  - 若节点含 `aiMealDetail`，点击标题触发 `openSavedMealDetail(dateStr, idx)` 打开餐厅详情弹窗；若节点含 `walkFoodGuide`，点击标题触发 `openWalkFoodGuide(dateStr, idx)` 打开逛吃攻略弹窗（支持 `📋 列表模式` ↔ `🗺️ 地图模式` 切换；洞爷湖已将「赛罗展望台 & 周边顺路」与「洞爷湖温泉街」独立拆分为 2 份攻略）。
 - **实时时间轴进度指示器（`updateTimelineNowIndicator()` / `toggleTimelineNowPill()`）**：
   - 按行程日时区（日本段 `Asia/Tokyo` JST，朋友 `02/10` 福州出发日 `Asia/Shanghai` CST）实时计算当前位置，在 `#timeline-container` 竖线上渲染脉冲红点（`#timeline-now-marker`）与位于节点图标下方的已走过红色进度线（`#timeline-progress-fill`，`z-index: 0`，所有节点/交通图标 `z-index: 1` 且保持不透明防止透线）。
   - **默认仅红点、点击展开胶囊**：默认不遮挡正文，点击红点后才展开右侧箭头与迷你倒计时进度条胶囊（再次点击收起）；模拟时间面板内同步显示当前倒计时状态。

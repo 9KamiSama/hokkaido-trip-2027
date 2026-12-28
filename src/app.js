@@ -2366,6 +2366,87 @@ function buildGoogleMapsUrl(item, cityObj) {
   return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
 }
 
+function buildTransitRouteUrl(prevItem, curItem, dayObj, cityObj) {
+  const resolveQuery = (it) => {
+    if (!it) return "";
+    if (it.aiMealDetail && it.aiMealDetail.mapsQuery) return it.aiMealDetail.mapsQuery;
+    if (it.mapsQuery) return it.mapsQuery;
+    if (Array.isArray(it.mapsLocations) && it.mapsLocations[0]?.query) return it.mapsLocations[0].query;
+    const raw = String(it.title || "")
+      .replace(/[（(][^）)]*[）)]/g, " ")
+      .replace(/^(入住|退房|出发|前往|抵达|步行至|乘车前往|乘坐|午餐\s*·|晚餐\s*·|用餐\s*·|早午餐\s*·)/, "")
+      .trim();
+    const cn = cityObj ? cityObj.name.split("/")[0].split("·")[0] : "";
+    return [raw, cn].filter(Boolean).join(" ");
+  };
+
+  const tr = String(curItem?.transitFromPrev || "");
+  const dest = resolveQuery(curItem);
+  if (!dest) return buildGoogleMapsUrl(curItem, cityObj);
+
+  let origin = curItem?.transitOrigin || "";
+  if (!origin) {
+    // If transitFromPrev explicitly quotes "「A → B」", extract A
+    const bracketRoute = tr.match(/「([^」→]+?)\s*→/);
+    if (bracketRoute) {
+      origin = bracketRoute[1].trim();
+    }
+  }
+  if (!origin && !prevItem && dayObj) {
+    // First item of the day: start from previous night's hotel
+    const startHotel = HOTELS.find((h) => h.checkIn < dayObj.date && h.checkOut >= dayObj.date);
+    if (startHotel) origin = startHotel.mapsQuery || startHotel.name;
+  }
+  if (!origin && prevItem) {
+    // Check if prevItem was an inter-city transit/flight far from curItem while transitFromPrev is a local hop
+    let farApart = false;
+    if (
+      typeof prevItem.lat === "number" &&
+      typeof prevItem.lng === "number" &&
+      typeof curItem.lat === "number" &&
+      typeof curItem.lng === "number"
+    ) {
+      const dLat = Math.abs(prevItem.lat - curItem.lat);
+      const dLng = Math.abs(prevItem.lng - curItem.lng);
+      farApart = dLat + dLng > 0.12;
+    }
+    if (farApart && (prevItem.type === "transit" || prevItem.type === "flight") && /步行|打车|巴士|市电|地铁/.test(tr)) {
+      const stMatch = tr.match(/(JR[^\s步→（(]+?[站駅]|空港第2ビル駅|阿寒湖BT|函馆駅前|旭川站|富良野站|网走站|知床斜里站|标茶站|登別駅|小樽駅前)/);
+      if (stMatch) {
+        origin = stMatch[1].replace("BT", "温泉バスターミナル");
+      } else {
+        const arrowDest = String(prevItem.title || "").match(/→\s*([^)）·]+)/);
+        if (arrowDest) origin = arrowDest[1].trim();
+      }
+    }
+    if (!origin) origin = resolveQuery(prevItem);
+  }
+
+  if (!origin || origin === dest || /停留|候机|安检|机上/.test(tr)) {
+    return buildGoogleMapsUrl(curItem, cityObj);
+  }
+
+  let mode = "transit";
+  if (/^\s*🚶/.test(tr) && !/→\s*(?:乘|地铁|JR|巴士|市电|缆车|Skyliner)/.test(tr)) {
+    mode = "walking";
+  } else if (/🚆|🚇|🚌|🚋|🚃|巴士|电车|地铁|JR|市电|缆车|Skyliner|快铁/.test(tr)) {
+    mode = "transit";
+  } else if (/🚕|打车|出租|包车/.test(tr)) {
+    mode = "driving";
+  } else if (/🚶|步行|散步|走路/.test(tr)) {
+    mode = "walking";
+  }
+
+  return (
+    "https://www.google.com/maps/dir/?api=1&origin=" +
+    encodeURIComponent(origin) +
+    "&destination=" +
+    encodeURIComponent(dest) +
+    "&travelmode=" +
+    mode
+  );
+}
+
 function renderMapButtons(item, cityObj) {
   if (item && Array.isArray(item.mapsLocations) && item.mapsLocations.length > 0) {
     return item.mapsLocations
@@ -3903,10 +3984,14 @@ function renderItinerary(container, dayObj) {
             };
             const t = typeMap[item.type] || typeMap.spot;
             const showMealBtn = isMealNode(item);
+            const prevItem = itemIdx > 0 ? activeTimeline[itemIdx - 1] : null;
+            const transitRouteUrl = item.transitFromPrev
+              ? buildTransitRouteUrl(prevItem, item, dayObj, city)
+              : "";
             return `
               ${
                 item.transitFromPrev
-                  ? `<div data-tl-transit="${itemIdx}" class="relative z-[1] pl-10 py-0.5"><span class="absolute left-[12px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-300 border border-white"></span><div class="tl-transit-pill inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100/90 border border-slate-200/80 rounded-full px-2.5 py-0.5 leading-tight"><span>${escapeHtml(item.transitFromPrev)}</span></div></div>`
+                  ? `<div data-tl-transit="${itemIdx}" class="relative z-[1] pl-10 py-0.5"><span class="absolute left-[12px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-300 border border-white"></span><a href="${transitRouteUrl}" target="_blank" rel="noopener" title="在 Google Maps 打开本段路线" class="tl-transit-pill inline-flex items-center gap-1 text-[11px] text-slate-600 hover:text-sky-700 bg-slate-100/90 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 rounded-full px-2.5 py-0.5 leading-tight transition"><span>${escapeHtml(item.transitFromPrev)}</span><span class="text-[9px] text-sky-600 font-semibold shrink-0">🗺️↗</span></a></div>`
                   : ""
               }
               <div data-tl-node="${itemIdx}" class="relative z-[1] pl-10 pb-1">
