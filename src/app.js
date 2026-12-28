@@ -14,6 +14,7 @@ const DEFAULT_FIREBASE_CONFIG = {
 const CLOUD_CONFIG_KEY = "jp2027_firebase_config";
 const AI_TRANSIT_CACHE_KEY = "jp2027_ai_transit";
 const AI_TIMELINES_KEY = "jp2027_ai_timelines";
+const ALT_CHOICES_KEY = "jp2027_alt_choices";
 const PRIVATE_TIMELINES_KEY = IS_FRIEND_APP ? "jp2027_friend_private_timelines" : "jp2027_owner_private_timelines";
 const AI_DAILY_NOTES_KEY = IS_FRIEND_APP ? "jp2027_friend_ai_daily_notes" : "jp2027_ai_daily_notes";
 const AI_TOMORROW_NOTES_KEY = IS_FRIEND_APP ? "jp2027_friend_ai_tomorrow_notes" : "jp2027_ai_tomorrow_notes";
@@ -184,6 +185,7 @@ let state = {
   replanPreview: null,
   replanFollowupOpen: false,
   aiTimelines: {},
+  altChoices: {},
   privateTimelines: {},
   unlockedAuth: null,
   driftIceWeather: null,
@@ -349,6 +351,17 @@ async function pullAllFromCloud(silent = true) {
           state.aiTimelines = Object.assign({}, remote.timelines);
           try {
             localStorage.setItem(AI_TIMELINES_KEY, nextStr);
+          } catch (e) {}
+          hasChanged = true;
+        }
+      }
+
+      if (remote.altChoices && typeof remote.altChoices === "object") {
+        const nextStr = JSON.stringify(remote.altChoices);
+        if (nextStr !== JSON.stringify(state.altChoices || {})) {
+          state.altChoices = Object.assign({}, remote.altChoices);
+          try {
+            localStorage.setItem(ALT_CHOICES_KEY, nextStr);
           } catch (e) {}
           hasChanged = true;
         }
@@ -549,6 +562,11 @@ try {
     const p = JSON.parse(savedTl);
     if (p && typeof p === "object") state.aiTimelines = p;
   }
+  const savedAlt = localStorage.getItem(ALT_CHOICES_KEY);
+  if (savedAlt) {
+    const p = JSON.parse(savedAlt);
+    if (p && typeof p === "object") state.altChoices = p;
+  }
   const savedPrivTl = localStorage.getItem(PRIVATE_TIMELINES_KEY);
   if (savedPrivTl) {
     const p = JSON.parse(savedPrivTl);
@@ -613,6 +631,67 @@ function inferItemScope(dayObj, item) {
   return "shared";
 }
 
+function applyAltChoicesToTimeline(dateStr, rawList) {
+  if (!Array.isArray(rawList) || !rawList.some((it) => it && Array.isArray(it.alternatives) && it.alternatives.length >= 2)) {
+    return rawList;
+  }
+  const cloned = rawList.map((it) => (it ? Object.assign({}, it) : it));
+  for (let i = 0; i < cloned.length; i++) {
+    const it = cloned[i];
+    if (!it || !Array.isArray(it.alternatives) || it.alternatives.length < 2) continue;
+    const key = `${dateStr}_${i}`;
+    const saved = Number(state.altChoices && state.altChoices[key]);
+    const activeIdx = Number.isInteger(saved) && saved >= 0 && saved < it.alternatives.length ? saved : 0;
+    const opt = it.alternatives[activeIdx];
+    if (!opt || typeof opt !== "object") continue;
+    const copyFields = [
+      "title",
+      "detail",
+      "mapsQuery",
+      "mapsLocations",
+      "lat",
+      "lng",
+      "transitFromPrev",
+      "transitOrigin",
+      "aiMealDetail",
+      "walkFoodGuide",
+      "bookingUrl",
+      "bookingLabel",
+      "cashOnly",
+      "transitPay",
+      "tag",
+      "riskLevel",
+      "riskNote",
+      "noAiMeal",
+    ];
+    for (const f of copyFields) {
+      if (opt[f] !== undefined) it[f] = opt[f];
+    }
+    it._activeAltIdx = activeIdx;
+    if (i + 1 < cloned.length && cloned[i + 1]) {
+      if (opt.nextTransitFromPrev !== undefined) {
+        cloned[i + 1].transitFromPrev = opt.nextTransitFromPrev;
+      }
+      if (opt.nextTransitOrigin !== undefined) {
+        cloned[i + 1].transitOrigin = opt.nextTransitOrigin;
+      }
+    }
+  }
+  return cloned;
+}
+
+function selectTimelineAlternative(dateStr, itemIdx, altIdx) {
+  const key = `${dateStr}_${itemIdx}`;
+  if (!state.altChoices || typeof state.altChoices !== "object") state.altChoices = {};
+  state.altChoices[key] = Number(altIdx) || 0;
+  try {
+    localStorage.setItem(ALT_CHOICES_KEY, JSON.stringify(state.altChoices));
+  } catch (e) {}
+  pushToCloud(`altChoices/${key}`, state.altChoices[key]);
+  renderItinerary();
+}
+window.selectTimelineAlternative = selectTimelineAlternative;
+
 function getEffectiveTimelineInfo(dateStr) {
   const dayObj = DAYS.find((d) => d.date === dateStr);
   if (!dayObj) return { timeline: [], isCustomized: false, summary: "", updatedAt: "" };
@@ -622,26 +701,26 @@ function getEffectiveTimelineInfo(dateStr) {
     const sharedOv = state.aiTimelines[dateStr];
     if (sharedOv && Array.isArray(sharedOv.timeline)) {
       return {
-        timeline: sharedOv.timeline,
+        timeline: applyAltChoicesToTimeline(dateStr, sharedOv.timeline),
         isCustomized: true,
         summary: sharedOv.summary || "",
         updatedAt: sharedOv.updatedAt || "",
       };
     }
-    return { timeline: presetTl, isCustomized: false, summary: "", updatedAt: "" };
+    return { timeline: applyAltChoicesToTimeline(dateStr, presetTl), isCustomized: false, summary: "", updatedAt: "" };
   }
 
   if (!dayObj.friend) {
     const privOv = state.privateTimelines[dateStr] || (!IS_FRIEND_APP ? state.aiTimelines[dateStr] : null);
     if (privOv && Array.isArray(privOv.timeline)) {
       return {
-        timeline: privOv.timeline,
+        timeline: applyAltChoicesToTimeline(dateStr, privOv.timeline),
         isCustomized: true,
         summary: privOv.summary || "",
         updatedAt: privOv.updatedAt || "",
       };
     }
-    return { timeline: presetTl, isCustomized: false, summary: "", updatedAt: "" };
+    return { timeline: applyAltChoicesToTimeline(dateStr, presetTl), isCustomized: false, summary: "", updatedAt: "" };
   }
 
   // Bridge day (02/11 or 02/24): compose personal segment + shared segment
@@ -654,7 +733,7 @@ function getEffectiveTimelineInfo(dateStr) {
   const combined = dayObj.date === "2027-02-11" ? [...privateList, ...sharedList] : [...sharedList, ...privateList];
   const summaries = [privOv && privOv.summary, sharedOv && sharedOv.summary].filter(Boolean);
   return {
-    timeline: combined,
+    timeline: applyAltChoicesToTimeline(dateStr, combined),
     isCustomized: Boolean(sharedOv || privOv),
     summary: summaries.join("；"),
     updatedAt: (privOv && privOv.updatedAt) || (sharedOv && sharedOv.updatedAt) || "",
@@ -2478,9 +2557,17 @@ function renderBookingButton(item) {
 }
 
 function isMealNode(item) {
-  if (!item) return false;
+  if (!item || item.noAiMeal) return false;
+  if (item.type !== "food") return false;
+  if (item.walkFoodGuide) return false;
   const title = String(item.title || "");
-  return item.type === "food" || (/午餐|晚餐|午饭|晚饭/.test(title) && !/办理入住|退房/.test(title));
+  if (/自助晚餐|含在房费|酒店.*晚餐|酒店.*早餐|机上餐食|机上自购|值机托运|途中补给/.test(title)) {
+    return false;
+  }
+  if (/下午茶|小吃|冰淇淋|霜淇淋|铜锣烧|布丁|现炸|夜帕菲|甜品|逛吃|商店街/.test(title)) {
+    return false;
+  }
+  return true;
 }
 
 function extractTimeHHMM(timeStr, fallback = "12:00") {
@@ -4045,6 +4132,23 @@ function renderItinerary(container, dayObj) {
                       : item.walkFoodGuide
                       ? `<button type="button" onclick="openWalkFoodGuide('${dayObj.date}', ${itemIdx})" class="text-left inline-flex items-center gap-1.5 mt-0.5 text-[15px] font-bold text-slate-900 hover:text-amber-700 leading-snug transition"><span>${escapeHtml(item.title)}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">🍡 逛吃攻略</span></button>`
                       : `<div class="inline-flex items-center gap-1.5 mt-0.5 text-[15px] font-bold text-slate-900 leading-snug"><span>${escapeHtml(item.title)}</span></div>`
+                  }
+                  ${
+                    Array.isArray(item.alternatives) && item.alternatives.length >= 2
+                      ? `<div class="mt-1.5 inline-flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 border border-slate-200 flex-wrap">
+                          <span class="text-[10px] font-bold text-slate-500 px-1.5">🔀 切换方案</span>
+                          ${item.alternatives
+                            .map((alt, altIdx) => {
+                              const active = (item._activeAltIdx || 0) === altIdx;
+                              return `<button type="button" onclick="selectTimelineAlternative('${dayObj.date}', ${itemIdx}, ${altIdx})" class="text-[11px] font-bold px-2 py-0.5 rounded-md transition ${
+                                active
+                                  ? "bg-indigo-600 text-white shadow-sm"
+                                  : "bg-white text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 border border-slate-200"
+                              }">${escapeHtml(alt.label || `方案 ${altIdx + 1}`)}</button>`;
+                            })
+                            .join("")}
+                        </div>`
+                      : ""
                   }
                   <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(item.detail)}</p>
                   ${renderRiskNoteHtml(item)}
