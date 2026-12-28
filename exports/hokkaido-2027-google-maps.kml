@@ -569,7 +569,7 @@
         <name>斜里バスターミナル</name>
         <address>斜里バスターミナル</address>
         <description>类别：巴士总站
-02/23 12:00 · 斜里巴士知床线 (斜里 → 知床自然中心)
+02/23 12:00 · 斜里巴士知床线 (斜里 → 知床自然中心) [💴 现金Only]
 📍 Google Maps 地点详情：https://www.google.com/maps/search/?api=1&amp;query=%E6%96%9C%E9%87%8C%E3%83%90%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB</description>
         <styleUrl>#icon-1532-0288D1</styleUrl>
         <ExtendedData>
@@ -583,7 +583,7 @@
         <address>ウトロ温泉バスターミナル</address>
         <description>类别：巴士总站
 02/24 08:30 · 知床流冰漫步 (约1.5小时)
-02/24 14:30 · 【你】斜里巴士 (宇登吕 → 知床斜里站)
+02/24 14:30 · 【你】斜里巴士 (宇登吕 → 知床斜里站) [💴 现金Only]
 📍 Google Maps 地点详情：https://www.google.com/maps/search/?api=1&amp;query=%E3%82%A6%E3%83%88%E3%83%AD%E6%B8%A9%E6%B3%89%E3%83%90%E3%82%B9%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB</description>
         <styleUrl>#icon-1532-0288D1</styleUrl>
         <ExtendedData>
@@ -596,7 +596,7 @@
         <name>女満別空港</name>
         <address>女満別空港</address>
         <description>类别：机场
-02/24 12:20 · 【朋友】知床机场巴士 → 女满别机场 (19:05 ADO80飞羽田)
+02/24 12:20 · 【朋友】知床机场巴士 → 女满别机场 (19:05 ADO80飞羽田) [💴 现金Only]
 📍 Google Maps 地点详情：https://www.google.com/maps/search/?api=1&amp;query=%E5%A5%B3%E6%BA%80%E5%88%A5%E7%A9%BA%E6%B8%AF</description>
         <styleUrl>#icon-1504-0288D1</styleUrl>
         <ExtendedData>
@@ -610,7 +610,7 @@
         <address>JR知床斜里駅</address>
         <description>类别：铁路 / 地铁站
 02/24 15:25 · 途中补给 · 知床斜里站前便当/热饮
-02/24 16:06 · JR 钏网本线 (知床斜里 → 钏路)
+02/24 16:06 · JR 钏网本线 (知床斜里 → 钏路) [💴 现金Only]
 📍 Google Maps 地点详情：https://www.google.com/maps/search/?api=1&amp;query=JR%E7%9F%A5%E5%BA%8A%E6%96%9C%E9%87%8C%E9%A7%85</description>
         <styleUrl>#icon-1716-0288D1</styleUrl>
         <ExtendedData>
@@ -1135,6 +1135,7 @@
         <name>函馆朝市 駅二市场（元祖活乌贼钓池 &amp; 海鲜丼）</name>
         <address>函館朝市 駅二市場</address>
         <description>日期时段：02/12 08:00
+💴 支付提示：仅限现金（现金Only）
 评分：⭐ 4.1 (2,800+条评价)
 特色菜：现钓活乌贼透明刺身（活いか釣り） / 三色海鲜丼（海胆/鲑鱼籽/甜虾） / 墨鱼汁软冰淇淋（イカスミソフト）
 推荐点餐：2人推荐：活乌贼现场钓体验 1–2 只（约 ¥1,500–2,000/只，现切刺身分享）+ 三色海鲜丼 ×2（各约 ¥2,200）+ 墨鱼汁冰淇淋 ×1（¥450）｜合计约 ¥6,500–8,000。
@@ -1407,7 +1408,7 @@
 类别：推荐逛吃美食
 营业时间：17:00–22:30
 点什么/逛什么：必点生羔羊肩肉（生ラム）与草本羊排，已提前在线预约
-备注：逛完平和通买物公园向西步行约 3 分钟直达，无缝衔接 18:30 晚餐。
+备注：仅 17:00 开店时段可提前网约；若 18:30 到店请提前在 EPARK 线上取号排队（逛完平和通步行 3 分钟直达）。
 📍 Google Maps 地点详情：https://www.google.com/maps/search/?api=1&amp;query=%E6%88%90%E5%90%89%E6%80%9D%E6%B1%97%20%E5%A4%A7%E9%BB%92%E5%B1%8B%20%E6%97%AD%E5%B7%9D%E4%BA%94%E4%B8%81%E7%9B%AE%E5%BA%97</description>
         <styleUrl>#icon-1534-FBC02D</styleUrl>
         <ExtendedData>
@@ -1931,7 +1932,8 @@
         <address>あいすランド阿寒</address>
         <description>日期：02/20 14:15（阿寒湖温泉街 · 阿伊努村落、小吃与冰上钓鱼连逛攻略）
 类别：景点/体验
-营业时间：08:00–17:00（冰封季限定）
+营业时间：08:00–17:00（天然冰钓 ¥2,200 · 现场现金Only）
+💴 支付提示：仅限现金（现金Only）
 看什么/怎么玩：冰面帐篷手钓西太公鱼 + 现炸天妇罗（含在门票内）
 备注：从 Pan de Pan 往阿寒湖冰面步行仅 2 分钟直达冰上乐园入口。
 📍 Google Maps 地点详情：https://www.google.com/maps/search/?api=1&amp;query=%E3%81%82%E3%81%84%E3%81%99%E3%83%A9%E3%83%B3%E3%83%89%E9%98%BF%E5%AF%92</description>
@@ -1947,6 +1949,7 @@
         <address>阿寒湖氷上フェスティバル 会場</address>
         <description>日期时段：02/20 19:30
 状态/门票：现场购票
+💴 支付提示：仅限现金（现金Only）
 ⚠️ 风险提示：直接踏上冰封湖面行走，务必穿防滑冰爪并避开冰上香蕉船等剧烈碰撞项目
 📍 Google Maps 地点详情：https://www.google.com/maps/search/?api=1&amp;query=%E9%98%BF%E5%AF%92%E6%B9%96%E6%B0%B7%E4%B8%8A%E3%83%95%E3%82%A7%E3%82%B9%E3%83%86%E3%82%A3%E3%83%90%E3%83%AB%20%E4%BC%9A%E5%A0%B4</description>
         <styleUrl>#icon-1729-0097A7</styleUrl>
@@ -2367,7 +2370,8 @@
         <address>ふらの歓寒村</address>
         <description>日期：02/19 16:00（富良野 · 精灵露台、欢寒村与市集连逛攻略）
 类别：备选景点
-营业时间：16:00–20:00（门票 ¥500 免预约，至 2/28）
+营业时间：16:00–20:00（最终入场 19:30 · 门票 ¥500 现金Only，含 1 次雪圈）
+💴 支付提示：仅限现金（现金Only）
 看什么/怎么玩：就在精灵露台正隔壁零绕路！7 万球雪灯、冰雪酒吧/冰屋与温和雪地轮胎滑道，和精灵露台连逛 1.5 小时刚好填满等车时间。
 备注：备选体验：门票便宜免预约，现场视天气与体力决定是否入园。
 📍 Google Maps 地点详情：https://www.google.com/maps/search/?api=1&amp;query=%E3%81%B5%E3%82%89%E3%81%AE%E6%AD%93%E5%AF%92%E6%9D%91</description>

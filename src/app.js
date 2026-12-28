@@ -2474,6 +2474,7 @@ function renderWalkGuidePinCardHtml(s, i, cityName) {
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-xs font-bold text-slate-900 leading-snug">${escapeHtml(s.name)}</span>
               ${roleBadge}
+              ${renderCashOnlyBadge(s.cashOnly)}
               ${s.tag ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">${escapeHtml(s.tag)}</span>` : ""}
             </div>
             ${s.openHours ? `<div class="text-[10px] text-slate-500 mt-0.5">🕒 ${escapeHtml(s.openHours)}</div>` : ""}
@@ -3364,6 +3365,11 @@ function renderTagBadge(tag, isHard) {
   return pills;
 }
 
+function renderCashOnlyBadge(cashOnly) {
+  if (!cashOnly) return "";
+  return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-yellow-100 text-amber-900 border border-amber-300">💴 现金Only</span>';
+}
+
 function renderItinerary(container, dayObj) {
   const oldStrip = document.getElementById("date-strip");
   const prevStripScrollLeft = oldStrip ? oldStrip.scrollLeft : null;
@@ -3522,6 +3528,7 @@ function renderItinerary(container, dayObj) {
                   <span class="text-xs font-bold text-[#1b365d]">${escapeHtml(item.time)}</span>
                   ${renderTagBadge(item.tag, item.isHard)}
                   ${renderRiskBadge(item.riskLevel)}
+                  ${renderCashOnlyBadge(item.cashOnly)}
                 </div>
                 ${
                   item.aiMealDetail
@@ -4018,6 +4025,7 @@ function generateTripKml() {
             `日期：${timePrefix}（${g.title || it.title}）`,
             `类别：${isBk ? (isSight ? "备选景点" : "备选小吃/店铺") : isSight ? "景点/体验" : "推荐逛吃美食"}`,
             s.openHours ? `营业时间：${s.openHours}` : "",
+            s.cashOnly ? `💴 支付提示：仅限现金（现金Only）` : "",
             s.whatToOrder ? `${isSight ? "看什么/怎么玩" : "点什么/逛什么"}：${s.whatToOrder}` : "",
             s.note ? `备注：${s.note}` : "",
           ];
@@ -4073,7 +4081,7 @@ function generateTripKml() {
             entries: [],
           });
         }
-        transitMap.get(key).entries.push(`${timePrefix} · ${it.title}${it.note ? `（${it.note}）` : ""}`);
+        transitMap.get(key).entries.push(`${timePrefix} · ${it.title}${it.cashOnly ? " [💴 现金Only]" : ""}${it.note ? `（${it.note}）` : ""}`);
         return;
       }
 
@@ -4086,6 +4094,7 @@ function generateTripKml() {
         const q = d?.mapsQuery || it.mapsQuery || name;
         const lines = [
           `日期时段：${timePrefix}`,
+          it.cashOnly ? `💴 支付提示：仅限现金（现金Only）` : "",
           d?.cuisine ? `菜系：${d.cuisine}` : "",
           d?.googleRating ? `评分：⭐ ${d.googleRating}${d.reviewCount ? ` (${d.reviewCount})` : ""}` : "",
           d?.pricePerPerson ? `人均：${d.pricePerPerson}` : "",
@@ -4123,6 +4132,7 @@ function generateTripKml() {
       const lines = [
         `日期时段：${timePrefix}`,
         it.tag ? `状态/门票：${it.tag}` : "",
+        it.cashOnly ? `💴 支付提示：仅限现金（现金Only）` : "",
         it.riskNote ? `⚠️ 风险提示：${it.riskNote}` : "",
         it.note ? `备注：${it.note}` : "",
         it.bookingUrl ? `预约链接：${it.bookingUrl}` : "",
@@ -4289,6 +4299,10 @@ function renderBookings(container) {
       </div>
 
       ${authBannerHtml}
+
+      <div class="mt-2.5 px-2.5 py-2 rounded-xl bg-yellow-50 border border-amber-200 text-[11px] text-amber-950 leading-relaxed">
+        <b>💴 北海道住宿税提醒（2026/04 起施行）：</b>北海道全道及札幌/函馆/洞爷湖/旭川/钏路/网走等市町村均开征住宿税，即使房费已全额预付，<b>前台入住仍需另付每人每晚约 ¥200–¥500 住宿税</b>（温泉酒店另加 ¥100–¥150 入汤税）。
+      </div>
 
       <div class="mt-3 flex gap-2">
         ${[
