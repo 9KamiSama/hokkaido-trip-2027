@@ -2,7 +2,7 @@
 <kml xmlns="http://www.opengis.net/kml/2.2">
   <Document>
     <name>2027冬·北海道行程地图（小姜专属版）</name>
-    <description>按类别分层（酒店/车站机场/正餐/逛吃/景点/备选）+ 按日期分的市内游览路线（不含跨城长途连线）。导入 Google My Maps (mymaps.google.com) 后即可在手机 Google Maps App 的「已保存 → 地图」中直接查看和导航。</description>
+    <description>按类别分层（酒店/车站机场/正餐/逛吃/景点/备选）+ 每日行程路线（酒店起止，含 JR/巴士等地面跨城连线，不含飞行航线；酒店早晚餐不重复打点）。导入 Google My Maps (mymaps.google.com) 后即可在手机 Google Maps App 的「已保存 → 地图」中直接查看和导航。</description>
     
     
     <Style id="icon-1602-9C27B0">
@@ -583,18 +583,6 @@
         <Point><coordinates>140.820800,42.564900,0</coordinates></Point>
       </Placemark>
       <Placemark>
-        <name>洞爷太阳皇宫自助晚餐</name>
-        <address>洞爺サンパレス リゾート＆スパ</address>
-        <description>日期时段：02/13 18:30
-📍 Google Maps 地点详情：https://www.google.com/maps/search/?api=1&amp;query=%E6%B4%9E%E7%88%BA%E3%82%B5%E3%83%B3%E3%83%91%E3%83%AC%E3%82%B9%20%E3%83%AA%E3%82%BE%E3%83%BC%E3%83%88%EF%BC%86%E3%82%B9%E3%83%91</description>
-        <styleUrl>#icon-1577-F57C00</styleUrl>
-        <ExtendedData>
-          <Data name="地点检索名"><value>洞爺サンパレス リゾート＆スパ</value></Data>
-          <Data name="Google Maps 详情"><value>https://www.google.com/maps/search/?api=1&amp;query=%E6%B4%9E%E7%88%BA%E3%82%B5%E3%83%B3%E3%83%91%E3%83%AC%E3%82%B9%20%E3%83%AA%E3%82%BE%E3%83%BC%E3%83%88%EF%BC%86%E3%82%B9%E3%83%91</value></Data>
-        </ExtendedData>
-        <Point><coordinates>140.818000,42.562800,0</coordinates></Point>
-      </Placemark>
-      <Placemark>
         <name>温泉市场（登别温泉极乐通）</name>
         <address>温泉市場 登別温泉</address>
         <description>日期时段：02/14 13:30
@@ -608,18 +596,6 @@
           <Data name="Google Maps 详情"><value>https://www.google.com/maps/search/?api=1&amp;query=%E6%B8%A9%E6%B3%89%E5%B8%82%E5%A0%B4%20%E7%99%BB%E5%88%A5%E6%B8%A9%E6%B3%89</value></Data>
         </ExtendedData>
         <Point><coordinates>141.144100,42.493700,0</coordinates></Point>
-      </Placemark>
-      <Placemark>
-        <name>第一滝本馆自助晚餐 &amp; 7 种泉质大浴场</name>
-        <address>第一滝本館</address>
-        <description>日期时段：02/14 17:30
-📍 Google Maps 地点详情：https://www.google.com/maps/search/?api=1&amp;query=%E7%AC%AC%E4%B8%80%E6%BB%9D%E6%9C%AC%E9%A4%A8</description>
-        <styleUrl>#icon-1577-F57C00</styleUrl>
-        <ExtendedData>
-          <Data name="地点检索名"><value>第一滝本館</value></Data>
-          <Data name="Google Maps 详情"><value>https://www.google.com/maps/search/?api=1&amp;query=%E7%AC%AC%E4%B8%80%E6%BB%9D%E6%9C%AC%E9%A4%A8</value></Data>
-        </ExtendedData>
-        <Point><coordinates>141.144900,42.495700,0</coordinates></Point>
       </Placemark>
       <Placemark>
         <name>スープカレー GARAKU 札幌本店（备选 Suage+）</name>
@@ -2025,221 +2001,304 @@
     </Folder>
     
     <Folder>
-      <name>🗺️ 每日市内路线（按日期）</name>
+      <name>🗺️ 每日行程路线（按日期）</name>
       <Placemark>
-        <name>02/11 路线 · 抵成田转羽田 T2 集合同飞函馆 (ADO59 14:40) · 补觉</name>
+        <name>02/11 路线 (1/2) · 成田空港 第2ターミナル → 羽田空港 第2ターミナル</name>
         <description>2027-02-11 抵成田转羽田 T2 集合同飞函馆 (ADO59 14:40) · 补觉
 顺序：
-1. 入住 富楼GRANTIA函馆站前店 &amp; 酒店补觉休整
-2. はこだて塩らーめん しなの（信浓）</description>
+1. 成田空港 第2ターミナル
+2. 羽田空港 第2ターミナル</description>
         <styleUrl>#style-route-1</styleUrl>
         <LineString>
           <tessellate>1</tessellate>
-          <coordinates>140.728900,41.773100,0 140.728100,41.772200,0</coordinates>
+          <coordinates>140.387400,35.773200,0 139.788500,35.551700,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/11 路线 (2/2) · 函館空港 → 住宿酒店：富楼GRANTIA函馆站前店 (Hotel Route Inn Grantia Hakodate Ekimae)</name>
+        <description>2027-02-11 抵成田转羽田 T2 集合同飞函馆 (ADO59 14:40) · 补觉
+顺序：
+1. 函館空港
+2. 入住 富楼GRANTIA函馆站前店 &amp; 酒店补觉休整
+3. はこだて塩らーめん しなの（信浓）
+4. 住宿酒店：富楼GRANTIA函馆站前店 (Hotel Route Inn Grantia Hakodate Ekimae)</description>
+        <styleUrl>#style-route-1</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>140.822200,41.770000,0 140.728900,41.773100,0 140.728100,41.772200,0 140.728900,41.773100,0</coordinates>
         </LineString>
       </Placemark>
       <Placemark>
         <name>02/12 路线 · 函馆市区经典一日游</name>
         <description>2027-02-12 函馆市区经典一日游
 顺序：
-1. 函馆朝市 駅二市场（元祖活乌贼钓池 &amp; 海鲜丼）
-2. 五稜郭公园 &amp; 五稜郭塔
-3. 函馆市热带植物园（猴子泡温泉）
-4. やきだんご 銀月
-5. 美鈴珈琲（汤川店）
-6. 金森红砖仓库（BAY 函馆运河广场）
-7. Pastry Snaffle&apos;s（金森洋物馆店）
-8. Petite Merveille（赤レンガ倉庫 BAY はこだて店）
-9. Angelique Voyage（アンジェリック ヴォヤージュ）
-10. 元町教堂群（圣约翰教堂 / 东正教堂）
-11. 八幡坂（直通港湾绝景坡道）
-12. 千秋庵総本家 宝来町本店
-13. 函馆山缆车山麓站（衔接 17:00 夜景 &amp; 冬花火）
-14. グルメ回転ずし 函太郎（宇贺浦本店 / 五棱郭公园店）</description>
+1. 出发酒店：富楼GRANTIA函馆站前店 (Hotel Route Inn Grantia Hakodate Ekimae)
+2. 函馆朝市 駅二市场（元祖活乌贼钓池 &amp; 海鲜丼）
+3. 五稜郭公园 &amp; 五稜郭塔
+4. 函馆市热带植物园（猴子泡温泉）
+5. やきだんご 銀月
+6. 美鈴珈琲（汤川店）
+7. 金森红砖仓库（BAY 函馆运河广场）
+8. Pastry Snaffle&apos;s（金森洋物馆店）
+9. Petite Merveille（赤レンガ倉庫 BAY はこだて店）
+10. Angelique Voyage（アンジェリック ヴォヤージュ）
+11. 元町教堂群（圣约翰教堂 / 东正教堂）
+12. 八幡坂（直通港湾绝景坡道）
+13. 千秋庵総本家 宝来町本店
+14. 函馆山缆车山麓站（衔接 17:00 夜景 &amp; 冬花火）
+15. グルメ回転ずし 函太郎（宇贺浦本店 / 五棱郭公园店）
+16. 住宿酒店：富楼GRANTIA函馆站前店 (Hotel Route Inn Grantia Hakodate Ekimae)</description>
         <styleUrl>#style-route-2</styleUrl>
         <LineString>
           <tessellate>1</tessellate>
-          <coordinates>140.725900,41.772000,0 140.757000,41.796900,0 140.793100,41.775300,0 140.789700,41.778400,0 140.785200,41.779600,0 140.716900,41.766900,0 140.716600,41.766100,0 140.717600,41.767600,0 140.708200,41.766200,0 140.712400,41.762800,0 140.711500,41.763200,0 140.717700,41.761500,0 140.714500,41.761100,0 140.751000,41.768200,0</coordinates>
+          <coordinates>140.728900,41.773100,0 140.725900,41.772000,0 140.757000,41.796900,0 140.793100,41.775300,0 140.789700,41.778400,0 140.785200,41.779600,0 140.716900,41.766900,0 140.716600,41.766100,0 140.717600,41.767600,0 140.708200,41.766200,0 140.712400,41.762800,0 140.711500,41.763200,0 140.717700,41.761500,0 140.714500,41.761100,0 140.751000,41.768200,0 140.728900,41.773100,0</coordinates>
         </LineString>
       </Placemark>
       <Placemark>
         <name>02/13 路线 · 函馆 → 洞爷湖 · 赛罗展望台与灯光隧道</name>
         <description>2027-02-13 函馆 → 洞爷湖 · 赛罗展望台与灯光隧道
 顺序：
-1. 赛罗展望台全景拍照 &amp; 下午茶
-2. わかさいも本舗 洞爷湖本店（1F 现炸窗口）
-3. 洞爷湖温泉灯光隧道（イルミネーショントンネル）
-4. 入住 洞爷太阳皇宫酒店 &amp; 泡湖景温泉
-5. 洞爺湖温泉イルミネーショントンネル（灯光隧道）
-6. 洞爷太阳皇宫自助晚餐</description>
+1. 出发酒店：富楼GRANTIA函馆站前店 (Hotel Route Inn Grantia Hakodate Ekimae)
+2. JR函館駅
+3. レストラン 望羊蹄（洞爷湖温泉）
+4. サイロ展望台
+5. わかさいも本舗 洞爷湖本店（1F 现炸窗口）
+6. 洞爷湖温泉灯光隧道（イルミネーショントンネル）
+7. 入住 洞爷太阳皇宫酒店 &amp; 泡湖景温泉
+8. 洞爺湖温泉イルミネーショントンネル（灯光隧道）
+9. 洞爷太阳皇宫自助晚餐</description>
         <styleUrl>#style-route-3</styleUrl>
         <LineString>
           <tessellate>1</tessellate>
-          <coordinates>140.783400,42.601500,0 140.822600,42.564800,0 140.822100,42.564300,0 140.818000,42.562800,0 140.822100,42.564300,0 140.818000,42.562800,0</coordinates>
+          <coordinates>140.728900,41.773100,0 140.726400,41.773700,0 140.820800,42.564900,0 140.783400,42.601500,0 140.822600,42.564800,0 140.822100,42.564300,0 140.818000,42.562800,0 140.822100,42.564300,0 140.818000,42.562800,0</coordinates>
         </LineString>
       </Placemark>
       <Placemark>
         <name>02/14 路线 · 洞爷湖冬季游船 → 登别地狱谷与大汤沼</name>
         <description>2027-02-14 洞爷湖冬季游船 → 登别地狱谷与大汤沼
 顺序：
-1. 第一滝本馆存行李 / 办理入住
-2. 温泉市场（登别温泉极乐通）
-3. 狐温懇 KONKON（原道产子布丁）
-4. 閻魔堂（阎罗王变脸秀）
-5. 泉源公園の間欠泉 &amp; 湯かけ鬼蔵
-6. 登别地狱谷展望台（衔接 14:30 主景点）
-7. 第一滝本馆自助晚餐 &amp; 7 种泉质大浴场</description>
+1. 出发酒店：洞爷太阳皇宫度假村及水疗中心 (Toya Sun Palace Resort &amp; Spa)
+2. 洞爺湖汽船 本社駅前桟橋
+3. JR洞爺駅
+4. 第一滝本馆存行李 / 办理入住
+5. 温泉市场（登别温泉极乐通）
+6. 狐温懇 KONKON（原道产子布丁）
+7. 閻魔堂（阎罗王变脸秀）
+8. 泉源公園の間欠泉 &amp; 湯かけ鬼蔵
+9. 登别地狱谷展望台（衔接 14:30 主景点）
+10. 第一滝本馆自助晚餐 &amp; 7 种泉质大浴场</description>
         <styleUrl>#style-route-4</styleUrl>
         <LineString>
           <tessellate>1</tessellate>
-          <coordinates>141.144900,42.495700,0 141.144100,42.493700,0 141.143600,42.493200,0 141.144400,42.493900,0 141.145600,42.495600,0 141.148900,42.497900,0 141.144900,42.495700,0</coordinates>
+          <coordinates>140.818000,42.562800,0 140.821100,42.564300,0 140.764700,42.549300,0 141.144900,42.495700,0 141.144100,42.493700,0 141.143600,42.493200,0 141.144400,42.493900,0 141.145600,42.495600,0 141.148900,42.497900,0 141.144900,42.495700,0</coordinates>
         </LineString>
       </Placemark>
       <Placemark>
         <name>02/15 路线 · 上午登别 → 札幌 · 根室花丸、六花亭本店、汤咖喱与夜帕菲</name>
         <description>2027-02-15 上午登别 → 札幌 · 根室花丸、六花亭本店、汤咖喱与夜帕菲
 顺序：
-1. 札幌蒙特利埃德尔霍夫酒店 寄存行李
-2. 六花亭 札幌本店（2F 喫茶室）
-3. 入住 札幌蒙特利埃德尔霍夫酒店稍作休整
-4. Queen&apos;s Soft Cream Cafe モユクサッポロ店（狸小路打卡）
-5. スープカレー GARAKU 札幌本店（备选 Suage+）
-6. パフェ、珈琲、酒、佐藤（本店）</description>
+1. 出发酒店：第一滝本馆 (Dai-ichi Takimotokan)
+2. JR登別駅
+3. 札幌蒙特利埃德尔霍夫酒店 寄存行李
+4. 六花亭 札幌本店（2F 喫茶室）
+5. 入住 札幌蒙特利埃德尔霍夫酒店稍作休整
+6. Queen&apos;s Soft Cream Cafe モユクサッポロ店（狸小路打卡）
+7. スープカレー GARAKU 札幌本店（备选 Suage+）
+8. パフェ、珈琲、酒、佐藤（本店）
+9. 住宿酒店：札幌蒙特利埃德尔霍夫酒店 (Hotel Monterey Edelhof Sapporo)</description>
         <styleUrl>#style-route-5</styleUrl>
         <LineString>
           <tessellate>1</tessellate>
-          <coordinates>141.355400,43.065000,0 141.348400,43.066000,0 141.355400,43.065000,0 141.352200,43.056600,0 141.354300,43.057400,0 141.354900,43.057200,0</coordinates>
+          <coordinates>141.144900,42.495700,0 141.174300,42.456300,0 141.355400,43.065000,0 141.348400,43.066000,0 141.355400,43.065000,0 141.352200,43.056600,0 141.354300,43.057400,0 141.354900,43.057200,0 141.355400,43.065000,0</coordinates>
         </LineString>
       </Placemark>
       <Placemark>
         <name>02/16 路线 · 札幌市区一日游（地铁东西线顺路版）</name>
         <description>2027-02-16 札幌市区一日游（地铁东西线顺路版）
 顺序：
-1. 北海道神宫 &amp; 六花亭神宫茶屋「判官さま」 (09:30–11:15)
-2. 白色恋人公园 &amp; 园区午餐 (11:45–13:30)
-3. 札幌市时计台（旧札幌农学校演武场）
-4. 大通公园 &amp; 札幌电视塔
-5. どんぐり (Donguri) 大通店
-6. 藻岩山缆车（札幌夜景 · 17:30–19:30）
-7. えびそば一幻 総本店（薄野）</description>
+1. 出发酒店：札幌蒙特利埃德尔霍夫酒店 (Hotel Monterey Edelhof Sapporo)
+2. 北海道神宫 &amp; 六花亭神宫茶屋「判官さま」 (09:30–11:15)
+3. 白色恋人公园 &amp; 园区午餐 (11:45–13:30)
+4. 札幌市时计台（旧札幌农学校演武场）
+5. 大通公园 &amp; 札幌电视塔
+6. どんぐり (Donguri) 大通店
+7. 藻岩山缆车（札幌夜景 · 17:30–19:30）
+8. えびそば一幻 総本店（薄野）
+9. 住宿酒店：札幌蒙特利埃德尔霍夫酒店 (Hotel Monterey Edelhof Sapporo)</description>
         <styleUrl>#style-route-6</styleUrl>
         <LineString>
           <tessellate>1</tessellate>
-          <coordinates>141.307700,43.054100,0 141.270800,43.088600,0 141.353500,43.062600,0 141.356400,43.061100,0 141.356300,43.060400,0 141.331600,43.031900,0 141.346900,43.051000,0</coordinates>
+          <coordinates>141.355400,43.065000,0 141.307700,43.054100,0 141.270800,43.088600,0 141.353500,43.062600,0 141.356400,43.061100,0 141.356300,43.060400,0 141.331600,43.031900,0 141.346900,43.051000,0 141.355400,43.065000,0</coordinates>
         </LineString>
       </Placemark>
       <Placemark>
         <name>02/17 路线 · 小樽一日游（零折返 + 卡日落 + 返程班次）</name>
         <description>2027-02-17 小樽一日游（零折返 + 卡日落 + 返程班次）
 顺序：
-1. 船见坂（晨光顺路打卡 · 09:45–10:15）
-2. 小樽三角市场 · 北のどんぶり屋 滝波食堂
-3. LeTAO 本店（2F 喫茶 + 3F 免费钟楼）
-4. 北菓楼 小樽本馆
-5. 六花亭 小樽运河店 &amp; 史努比茶屋
-6. 北一硝子三号馆 &amp; 北一厅（煤油灯咖啡厅）
-7. かま栄 工厂直营店（堺町通北口）
-8. 小樽运河（浅草桥经典机位 · 衔接 14:00 漫步）
-9. 天狗山缆车（提前卡 17:09 日落 · 15:15–17:55）
-10. 中華食堂 桂苑（小樽都通商店街）</description>
+1. 出发酒店：札幌蒙特利埃德尔霍夫酒店 (Hotel Monterey Edelhof Sapporo)
+2. 小樽駅
+3. 船见坂（晨光顺路打卡 · 09:45–10:15）
+4. 小樽三角市场 · 北のどんぶり屋 滝波食堂
+5. LeTAO 本店（2F 喫茶 + 3F 免费钟楼）
+6. 北菓楼 小樽本馆
+7. 六花亭 小樽运河店 &amp; 史努比茶屋
+8. 北一硝子三号馆 &amp; 北一厅（煤油灯咖啡厅）
+9. かま栄 工厂直营店（堺町通北口）
+10. 小樽运河（浅草桥经典机位 · 衔接 14:00 漫步）
+11. 天狗山缆车（提前卡 17:09 日落 · 15:15–17:55）
+12. 中華食堂 桂苑（小樽都通商店街）
+13. 小樽駅
+14. 住宿酒店：札幌蒙特利埃德尔霍夫酒店 (Hotel Monterey Edelhof Sapporo)</description>
         <styleUrl>#style-route-7</styleUrl>
         <LineString>
           <tessellate>1</tessellate>
-          <coordinates>140.991800,43.195900,0 140.992700,43.198100,0 141.007300,43.191200,0 141.006300,43.192000,0 141.006000,43.192200,0 141.005200,43.193000,0 141.002000,43.196100,0 141.001700,43.197700,0 140.977600,43.175700,0 140.996700,43.196500,0</coordinates>
+          <coordinates>141.355400,43.065000,0 140.993700,43.197700,0 140.991800,43.195900,0 140.992700,43.198100,0 141.007300,43.191200,0 141.006300,43.192000,0 141.006000,43.192200,0 141.005200,43.193000,0 141.002000,43.196100,0 141.001700,43.197700,0 140.977600,43.175700,0 140.996700,43.196500,0 140.993700,43.197700,0 141.355400,43.065000,0</coordinates>
         </LineString>
       </Placemark>
       <Placemark>
         <name>02/18 路线 · 一大早前往旭川 · 旭山动物园企鹅散步</name>
         <description>2027-02-18 一大早前往旭川 · 旭山动物园企鹅散步
 顺序：
-1. 旭山动物园 · 11:00 企鹅散步
-2. らーめんや天金 四条店（旭川酱油拉面百名店）
-3. 旭川成吉思汗 大黒屋（旭川五丁目店 · 18:30 晚餐终点）</description>
+1. 出发酒店：札幌蒙特利埃德尔霍夫酒店 (Hotel Monterey Edelhof Sapporo)
+2. JR札幌駅
+3. 旭山动物园 · 11:00 企鹅散步
+4. らーめんや天金 四条店（旭川酱油拉面百名店）
+5. 旭川成吉思汗 大黒屋（旭川五丁目店 · 18:30 晚餐终点）
+6. 住宿酒店：富楼GRAND酒店旭川站前店 (Hotel Route Inn Grand Asahikawa Ekimae)</description>
         <styleUrl>#style-route-0</styleUrl>
         <LineString>
           <tessellate>1</tessellate>
-          <coordinates>142.479600,43.768500,0 142.362700,43.766400,0 142.356300,43.766900,0</coordinates>
+          <coordinates>141.355400,43.065000,0 141.350800,43.068700,0 142.479600,43.768500,0 142.362700,43.766400,0 142.356300,43.766900,0 142.357500,43.763400,0</coordinates>
         </LineString>
       </Placemark>
       <Placemark>
-        <name>02/19 路线 (1/2) · 白鬚瀑布 (白金温泉) → ファミリーレストラン だいまる（美瑛）</name>
+        <name>02/19 路线 · 美瑛 · 富良野一日游 (白鬚瀑布 &amp; 精灵露台)</name>
         <description>2027-02-19 美瑛 · 富良野一日游 (白鬚瀑布 &amp; 精灵露台)
 顺序：
-1. 白鬚瀑布 (白金温泉)
-2. 白金青池冬季雪原
-3. ファミリーレストラン だいまる（美瑛）</description>
+1. 出发酒店：富楼GRAND酒店旭川站前店 (Hotel Route Inn Grand Asahikawa Ekimae)
+2. JR旭川駅
+3. 白鬚瀑布 (白金温泉)
+4. 白金青池冬季雪原
+5. ファミリーレストラン だいまる（美瑛）
+6. JR美瑛駅
+7. 富良野 Marche 农产市集
+8. 精灵露台（Ningle Terrace）
+9. 創作料理 くまげら（富良野）
+10. JR富良野駅
+11. 住宿酒店：富楼GRAND酒店旭川站前店 (Hotel Route Inn Grand Asahikawa Ekimae)</description>
         <styleUrl>#style-route-1</styleUrl>
         <LineString>
           <tessellate>1</tessellate>
-          <coordinates>142.640000,43.475400,0 142.614000,43.493500,0 142.467500,43.588000,0</coordinates>
-        </LineString>
-      </Placemark>
-      <Placemark>
-        <name>02/19 路线 (2/2) · 富良野 Marche 农产市集 → 創作料理 くまげら（富良野）</name>
-        <description>2027-02-19 美瑛 · 富良野一日游 (白鬚瀑布 &amp; 精灵露台)
-顺序：
-1. 富良野 Marche 农产市集
-2. 精灵露台（Ningle Terrace）
-3. 創作料理 くまげら（富良野）</description>
-        <styleUrl>#style-route-1</styleUrl>
-        <LineString>
-          <tessellate>1</tessellate>
-          <coordinates>142.384900,43.342200,0 142.358200,43.321200,0 142.388600,43.344600,0</coordinates>
+          <coordinates>142.357500,43.763400,0 142.358700,43.762700,0 142.640000,43.475400,0 142.614000,43.493500,0 142.467500,43.588000,0 142.463100,43.591000,0 142.384900,43.342200,0 142.358200,43.321200,0 142.388600,43.344600,0 142.391700,43.346800,0 142.357500,43.763400,0</coordinates>
         </LineString>
       </Placemark>
       <Placemark>
         <name>02/20 路线 · 早乘旭川阿寒湖线巴士 · 阿寒湖冰上嘉年华</name>
         <description>2027-02-20 早乘旭川阿寒湖线巴士 · 阿寒湖冰上嘉年华
 顺序：
-1. 民芸喫茶 ポロンノ（阿寒湖阿伊努村）
-2. 阿伊努村落（Ainu Kotan）木雕街
-3. 北海まりも製菓（绿球藻羊羹）
-4. Pan de Pan（足汤面包店）
-5. あいすランド阿寒（冰上钓西太公鱼 · 衔接 14:45 体验）
-6. 入住 新阿寒酒店 &amp; 天空温泉 / 湖景晚餐
-7. 阿寒湖冰上嘉年华 (冬华美) &amp; 烟花</description>
+1. 出发酒店：富楼GRAND酒店旭川站前店 (Hotel Route Inn Grand Asahikawa Ekimae)
+2. 旭川駅 バス乗り場
+3. 民芸喫茶 ポロンノ（阿寒湖阿伊努村）
+4. 阿伊努村落（Ainu Kotan）木雕街
+5. 北海まりも製菓（绿球藻羊羹）
+6. Pan de Pan（足汤面包店）
+7. あいすランド阿寒（冰上钓西太公鱼 · 衔接 14:45 体验）
+8. 入住 新阿寒酒店 &amp; 天空温泉 / 湖景晚餐
+9. 阿寒湖冰上嘉年华 (冬华美) &amp; 烟花
+10. 住宿酒店：新阿寒酒店 (New Akan Hotel)</description>
         <styleUrl>#style-route-2</styleUrl>
         <LineString>
           <tessellate>1</tessellate>
-          <coordinates>144.094000,43.434200,0 144.094200,43.434200,0 144.098700,43.433700,0 144.100300,43.432600,0 144.101600,43.433400,0 144.095600,43.432800,0 144.100500,43.434000,0</coordinates>
+          <coordinates>142.357500,43.763400,0 142.358400,43.763200,0 144.094000,43.434200,0 144.094200,43.434200,0 144.098700,43.433700,0 144.100300,43.432600,0 144.101600,43.433400,0 144.095600,43.432800,0 144.100500,43.434000,0 144.095600,43.432800,0</coordinates>
         </LineString>
       </Placemark>
       <Placemark>
         <name>02/21 路线 · 09:30 钏路知床号观光巴士 → 网走</name>
         <description>2027-02-21 09:30 钏路知床号观光巴士 → 网走
 顺序：
-1. 抵达网走 · 入住东横INN网走站前
-2. 回転寿し かに源（网走）</description>
+1. 出发酒店：新阿寒酒店 (New Akan Hotel)
+2. 阿寒湖温泉バスターミナル
+3. 摩周湖第一展望台 (随车停靠 30 分)
+4. 道の駅 ぐるっとパノラマ美幌峠
+5. 抵达网走 · 入住东横INN网走站前
+6. 回転寿し かに源（网走）
+7. 住宿酒店：东横INN 北海道鄂霍次克网走站前 (Toyoko Inn)</description>
         <styleUrl>#style-route-3</styleUrl>
         <LineString>
           <tessellate>1</tessellate>
-          <coordinates>144.254700,44.019300,0 144.273800,44.022000,0</coordinates>
+          <coordinates>144.095600,43.432800,0 144.095100,43.432300,0 144.525600,43.548000,0 144.244900,43.640300,0 144.254700,44.019300,0 144.273800,44.022000,0 144.254700,44.019300,0</coordinates>
         </LineString>
       </Placemark>
       <Placemark>
         <name>02/22 路线 · 网走市区 · 博物馆网走监狱 &amp; 15:30破冰船</name>
         <description>2027-02-22 网走市区 · 博物馆网走监狱 &amp; 15:30破冰船
 顺序：
-1. 博物馆 网走监狱
-2. 博物馆网走监狱 · 监狱食堂
-3. 天都山 鄂霍次克流冰馆
-4. 网走流冰破冰船「极光号」(15:30班次)</description>
+1. 出发酒店：东横INN 北海道鄂霍次克网走站前 (Toyoko Inn)
+2. 博物馆 网走监狱
+3. 博物馆网走监狱 · 监狱食堂
+4. 天都山 鄂霍次克流冰馆
+5. 网走流冰破冰船「极光号」(15:30班次)
+6. 住宿酒店：东横INN 北海道鄂霍次克网走站前 (Toyoko Inn)</description>
         <styleUrl>#style-route-4</styleUrl>
         <LineString>
           <tessellate>1</tessellate>
-          <coordinates>144.231900,43.997500,0 144.231400,43.997100,0 144.241400,43.997600,0 144.276800,44.019200,0</coordinates>
+          <coordinates>144.254700,44.019300,0 144.231900,43.997500,0 144.231400,43.997100,0 144.241400,43.997600,0 144.276800,44.019200,0 144.254700,44.019300,0</coordinates>
         </LineString>
       </Placemark>
       <Placemark>
         <name>02/23 路线 · 乘流冰物语号赴知床 · 知床自然中心徒步</name>
         <description>2027-02-23 乘流冰物语号赴知床 · 知床自然中心徒步
 顺序：
-1. 知床自然中心雪地徒步 (Furepe瀑布)
-2. 入住 知床第一酒店 &amp; 自助晚餐</description>
+1. 出发酒店：东横INN 北海道鄂霍次克网走站前 (Toyoko Inn)
+2. JR網走駅
+3. しれとこ 来々軒（斜里站前）
+4. 斜里バスターミナル
+5. 知床自然中心雪地徒步 (Furepe瀑布)
+6. 入住 知床第一酒店 &amp; 自助晚餐</description>
         <styleUrl>#style-route-5</styleUrl>
         <LineString>
           <tessellate>1</tessellate>
-          <coordinates>145.025200,44.105900,0 144.996400,44.069500,0</coordinates>
+          <coordinates>144.254700,44.019300,0 144.254100,44.019900,0 144.661900,43.910100,0 144.662600,43.910400,0 145.025200,44.105900,0 144.996400,44.069500,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/24 路线 (1/2) · 出发酒店：知床第一酒店 (Shiretoko Daiichi Hotel) → レストラン ピリカ（女满别机场 2F）</name>
+        <description>2027-02-24 上午流冰漫步 · 19:05飞羽田 &amp; 住日暮里
+顺序：
+1. 出发酒店：知床第一酒店 (Shiretoko Daiichi Hotel)
+2. ウトロ温泉バスターミナル
+3. らーめん 波飛沫（知床宇登吕）
+4. ウトロ温泉バスターミナル
+5. レストラン ピリカ（女满别机场 2F）</description>
+        <styleUrl>#style-route-6</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>144.996400,44.069500,0 144.991200,44.067200,0 144.993500,44.069000,0 144.991200,44.067200,0 144.164100,43.880600,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/24 路线 (2/2) · 羽田空港 第2ターミナル → 羽田 T2 → 日暮里电车 &amp; 入住日暮里酒店</name>
+        <description>2027-02-24 上午流冰漫步 · 19:05飞羽田 &amp; 住日暮里
+顺序：
+1. 羽田空港 第2ターミナル
+2. 羽田 T2 → 日暮里电车 &amp; 入住日暮里酒店</description>
+        <styleUrl>#style-route-6</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>139.788500,35.551700,0 139.771000,35.727800,0</coordinates>
+        </LineString>
+      </Placemark>
+      <Placemark>
+        <name>02/25 路线 · 日暮里 Skyliner → 成田 T2 返福州 (08:50)</name>
+        <description>2027-02-25 日暮里 Skyliner → 成田 T2 返福州 (08:50)
+顺序：
+1. 出发酒店：日暮里站周边酒店 (待定/自订)
+2. 京成日暮里駅
+3. 成田空港 第2ターミナル</description>
+        <styleUrl>#style-route-7</styleUrl>
+        <LineString>
+          <tessellate>1</tessellate>
+          <coordinates>139.771000,35.727800,0 139.770600,35.728100,0 140.387400,35.773200,0</coordinates>
         </LineString>
       </Placemark>
     </Folder>

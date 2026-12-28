@@ -56,8 +56,8 @@
 
 ## 7. 票务与酒店管理页（`bookings` Tab）
 
-- **主页面（`index.html`）**：内置 `#bookings-deadline-advisor-slot`（完整酒店最晚退订日天气检查器）+ 14 项 `TICKETS` + 10 家 `HOTELS`（总计 `$2,822.70 CAD` + `$153.58 USD (SFO)`）+ 登录解锁横幅与按钮 + **`📥 导出 Google Maps (.kml)`** 卡片（`renderKmlExportCard()` / `generateTripKml()` / `exportGoogleMapsKml()`，同步导出 7 个分类图层与每日顺序路线连线，亦在每日行程页底部展示）。
-- **朋友专属页（`friend.html`）**：13 项 `TICKETS`（朋友 4 段航班 + 知床机场巴士 + 8 项共同交通/活动）+ 9 家 `HOTELS`（8 家共同北海道酒店总计 `$2,695.39 CAD` + `02/24` 日暮里过夜占位）+ 朋友版 `📥 导出 Google Maps (.kml)`。**显示价格与实用备注，隐藏退改截止日、缩短天数警告、退改天气检查器及登录解锁按钮**。
+- **主页面（`index.html`）**：内置 `#bookings-deadline-advisor-slot`（完整酒店最晚退订日天气检查器）+ 14 项 `TICKETS` + 10 家 `HOTELS`（总计 `$2,822.70 CAD` + `$153.58 USD (SFO)`）+ 登录解锁横幅与按钮 + **`📥 导出 Google Maps (.kml)`** 卡片（`renderKmlExportCard()` / `generateTripKml()` / `exportGoogleMapsKml()`，按类别分 7 个图层含 Google 原生图标、`<address>`/`<ExtendedData>` 地点信息；每日路线均从酒店起至酒店止、保留 JR/巴士地面跨城连线且仅在航班处断开、跳过酒店早晚餐重复打点，亦在每日行程页底部展示）。
+- **朋友专属页（`friend.html`）**：13 项 `TICKETS`（朋友 4 段航班 + 知床机场巴士 + 8 项共同交通/活动）+ 9 家 `HOTELS`（8 家共同北海道酒店总计 `$2,695.39 CAD` + `02/24` 日暮里过夜占位）+ 朋友版 `📥 导出 Google Maps (.kml)`（同样采用酒店起止 + 含地面跨城不含航班 + 跳过酒店早晚餐重复打点）。**显示价格与实用备注，隐藏退改截止日、缩短天数警告、退改天气检查器及登录解锁按钮**。
 
 ## 8. 全部弹窗组件
 

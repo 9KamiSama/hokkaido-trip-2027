@@ -3963,15 +3963,35 @@ function generateTripKml() {
     seenCoords.add(coordKey(h.lat, h.lng, "hotel"));
   });
 
+  const isFlightItem = (it) => {
+    const t = it.title || "";
+    return /AIR DO|ADO\d+|ZIPAIR|ZG\s*022|国泰|飞往|飞返|起飞|航班|跨洋/.test(t);
+  };
+
   const isTransitItem = (it) => {
     const t = `${it.title || ""} ${it.mapsQuery || ""}`;
     if (/ロープウェイ|缆车/.test(t)) return false;
-    return /JR|特急|巴士|空港|机场|駅|バスターミナル|AIR DO|ZIPAIR|国泰|Skyliner|飞往|返程|抵达|退房前往/.test(t);
+    return /JR|特急|巴士|空港|机场|駅|バスターミナル|AIR DO|ZIPAIR|国泰|Skyliner|飞往|飞返|返程|抵达|退房前往/.test(t);
   };
 
   const isHotelCheckinItem = (it) => {
     const t = it.title || "";
     return /入住|存行李|寄存行李|办理入住/.test(t) && !it.aiMealDetail && !it.walkFoodGuide;
+  };
+
+  const isHotelMealItem = (it) => {
+    if (it.aiMealDetail) return false;
+    const t = it.title || "";
+    if (/自助晚餐|自助早餐|酒店.*晚餐|酒店.*早餐|皇宫.*晚餐|滝本馆.*晚餐/.test(t)) return true;
+    if (typeof it.lat === "number" && typeof it.lng === "number") {
+      return (HOTELS || []).some(
+        (h) =>
+          typeof h.lat === "number" &&
+          Math.abs(h.lat - it.lat) < 0.001 &&
+          Math.abs(h.lng - it.lng) < 0.001
+      );
+    }
+    return false;
   };
 
   const isBackupItem = (it) => {
@@ -3989,6 +4009,28 @@ function generateTripKml() {
       Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
     return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   };
+
+  const findStartHotel = (dateStr) =>
+    (HOTELS || []).find(
+      (h) =>
+        typeof h.lat === "number" &&
+        typeof h.lng === "number" &&
+        h.checkIn &&
+        h.checkOut &&
+        h.checkIn < dateStr &&
+        h.checkOut >= dateStr
+    );
+
+  const findEndHotel = (dateStr) =>
+    (HOTELS || []).find(
+      (h) =>
+        typeof h.lat === "number" &&
+        typeof h.lng === "number" &&
+        h.checkIn &&
+        h.checkOut &&
+        h.checkIn <= dateStr &&
+        h.checkOut > dateStr
+    );
 
   // 2. Days in chronological order
   (DAYS || []).forEach((dayObj, dayIdx) => {
@@ -4008,13 +4050,20 @@ function generateTripKml() {
       const last = curSeg.pts[curSeg.pts.length - 1];
       if (last) {
         if (Math.abs(last[0] - lat) < 0.0002 && Math.abs(last[1] - lng) < 0.0002) return;
-        if (haversineKm(last[0], last[1], lat, lng) > 18) {
+        // Safety break only for air-flight distances (>350 km); keep all ground inter-city JR/bus routes connected
+        if (haversineKm(last[0], last[1], lat, lng) > 350) {
           breakSegment();
         }
       }
       curSeg.pts.push([lat, lng]);
       curSeg.names.push(label);
     };
+
+    // Start daily route from the previous night's hotel (if in Japan)
+    const startHotel = findStartHotel(dayObj.date);
+    if (startHotel) {
+      addRoutePoint(startHotel.lat, startHotel.lng, `出发酒店：${startHotel.name}`);
+    }
 
     tl.forEach((it) => {
       const hasGeo = typeof it.lat === "number" && typeof it.lng === "number";
@@ -4071,10 +4120,28 @@ function generateTripKml() {
       }
 
       if (isTransitItem(it) && !it.aiMealDetail) {
-        breakSegment();
         const stName = (it.mapsQuery || it.title || "").trim();
         const isAirport = /空港|机场|Airport/i.test(stName);
         const isBus = /バス|巴士/.test(stName);
+        const isOtherPersonNote = !IS_FRIEND_APP && /^【朋友】/.test(it.title || "");
+        if (!isOtherPersonNote) {
+          if (isFlightItem(it)) {
+            // Flights never draw sky lines:
+            // - If coords are near previous point (<=120 km), it's the departure airport: connect ground leg to airport, then break.
+            // - If coords are far (>120 km), it's the arrival airport: break first, then start post-flight ground leg from arrival airport.
+            const last = curSeg.pts[curSeg.pts.length - 1];
+            if (last && haversineKm(last[0], last[1], it.lat, it.lng) <= 120) {
+              addRoutePoint(it.lat, it.lng, stName);
+              breakSegment();
+            } else {
+              breakSegment();
+              addRoutePoint(it.lat, it.lng, stName);
+            }
+          } else {
+            // Ground transit (JR, buses, Skyliner) stays connected in the daily route
+            addRoutePoint(it.lat, it.lng, stName);
+          }
+        }
         const key = `${it.lat.toFixed(3)},${it.lng.toFixed(3)}`;
         if (!transitMap.has(key)) {
           transitMap.set(key, {
@@ -4091,6 +4158,11 @@ function generateTripKml() {
       }
 
       if (it.aiMealDetail || isMealNode(it)) {
+        // Skip pinning hotel breakfasts/dinners so they don't overlap the hotel pin
+        if (isHotelMealItem(it)) {
+          addRoutePoint(it.lat, it.lng, it.title);
+          return;
+        }
         const d = it.aiMealDetail;
         const isSnackStandalone =
           /Soft Cream|冰激凌|冰淇淋|咖啡|帕菲|茶屋/.test(it.title || "") && !/午餐|晚餐/.test(it.title || "");
@@ -4158,6 +4230,12 @@ function generateTripKml() {
       }
     });
 
+    // End daily route at tonight's hotel (if in Japan)
+    const endHotel = findEndHotel(dayObj.date);
+    if (endHotel) {
+      addRoutePoint(endHotel.lat, endHotel.lng, `住宿酒店：${endHotel.name}`);
+    }
+
     breakSegment();
 
     daySegments.forEach((seg, segIdx) => {
@@ -4213,7 +4291,7 @@ function generateTripKml() {
 <kml xmlns="http://www.opengis.net/kml/2.2">
   <Document>
     <name>${escapeXml(docTitle)}</name>
-    <description>${escapeXml("按类别分层（酒店/车站机场/正餐/逛吃/景点/备选）+ 按日期分的市内游览路线（不含跨城长途连线）。导入 Google My Maps (mymaps.google.com) 后即可在手机 Google Maps App 的「已保存 → 地图」中直接查看和导航。")}</description>
+    <description>${escapeXml("按类别分层（酒店/车站机场/正餐/逛吃/景点/备选）+ 每日行程路线（酒店起止，含 JR/巴士等地面跨城连线，不含飞行航线；酒店早晚餐不重复打点）。导入 Google My Maps (mymaps.google.com) 后即可在手机 Google Maps App 的「已保存 → 地图」中直接查看和导航。")}</description>
     ${stylesXml}
     ${makeFolder("🏨 住宿酒店", folders.hotels)}
     ${makeFolder("🚉 车站与机场", folders.transit)}
@@ -4221,7 +4299,7 @@ function generateTripKml() {
     ${makeFolder("🍡 逛吃美食与小吃", folders.snacks)}
     ${makeFolder("🏛️ 景点与体验", folders.sights)}
     ${makeFolder("🔘 备选（景点 / 小吃 / 餐厅）", folders.backups)}
-    ${makeFolder("🗺️ 每日市内路线（按日期）", folders.routes)}
+    ${makeFolder("🗺️ 每日行程路线（按日期）", folders.routes)}
   </Document>
 </kml>
 `;
@@ -4256,7 +4334,7 @@ function renderKmlExportCard() {
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">🗺️ 批量导入 Google Maps（我的地图）</div>
-          <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">按类别分层（酒店 / 车站机场 / 正餐 / 逛吃 / 景点 / 备选）+ 每日路线连线，含完整备注与图标。</p>
+          <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">按类别分层（酒店 / 车站机场 / 正餐 / 逛吃 / 景点 / 备选）+ 每日酒店起止路线（含地面跨城，不含航班），含完整备注与 Google 原生图标。</p>
         </div>
         <button type="button" onclick="exportGoogleMapsKml()" class="shrink-0 px-3 py-2 rounded-xl bg-[#1b365d] hover:bg-[#152a49] text-white text-xs font-bold shadow-sm active:scale-95 transition">📥 导出 Google Maps (.kml)</button>
       </div>
