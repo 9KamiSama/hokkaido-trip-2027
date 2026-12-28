@@ -664,8 +664,15 @@ function applyAltChoicesToTimeline(dateStr, rawList) {
       "riskNote",
       "noAiMeal",
     ];
+    const prevHasAlt = i > 0 && cloned[i - 1] && Array.isArray(cloned[i - 1].alternatives) && cloned[i - 1].alternatives.length >= 2;
+    const prevAltIdx = prevHasAlt ? (cloned[i - 1]._activeAltIdx || 0) : -1;
     for (const f of copyFields) {
       if (opt[f] !== undefined) it[f] = opt[f];
+    }
+    if (prevHasAlt && Array.isArray(opt.transitByPrevAlt) && opt.transitByPrevAlt[prevAltIdx]) {
+      const pair = opt.transitByPrevAlt[prevAltIdx];
+      if (pair.transitFromPrev !== undefined) it.transitFromPrev = pair.transitFromPrev;
+      if (pair.transitOrigin !== undefined) it.transitOrigin = pair.transitOrigin;
     }
     it._activeAltIdx = activeIdx;
     if (i + 1 < cloned.length && cloned[i + 1]) {
