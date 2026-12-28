@@ -2513,7 +2513,7 @@ function buildTransitRouteUrl(prevItem, curItem, dayObj, cityObj) {
   }
 
   let mode = "transit";
-  if (/🚆|🚇|🚌|🚋|🚃|🚡|巴士|电车|地铁|市电|缆车|Skyliner|快铁|特急/.test(tr)) {
+  if (/🚆|🚇|🚌|🚋|🚃|🚡|巴士(?!站|总站|停)|电车(?!站)|地铁(?!站)|市电(?!站)|缆车(?!站)|Skyliner|快铁|特急/.test(tr)) {
     mode = "transit";
   } else if (/🚕|打车|出租|包车/.test(tr)) {
     mode = "driving";
