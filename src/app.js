@@ -204,6 +204,8 @@ let state = {
   mealUsedSearch: true,
   walkGuideMode: "list",
   walkGuideSelectedIdx: 0,
+  simTimeEnabled: false,
+  simTimeMinutes: null,
 };
 
 let walkGuideMapInst = null;
@@ -3370,6 +3372,334 @@ function renderCashOnlyBadge(cashOnly) {
   return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-yellow-100 text-amber-900 border border-amber-300">💴 现金Only</span>';
 }
 
+function parseTimeToMinutes(str) {
+  const m = String(str || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+  return h * 60 + min;
+}
+
+function formatMinutesToHHMM(totalMins) {
+  const clamped = Math.max(0, Math.min(1439, Math.round(totalMins)));
+  const h = String(Math.floor(clamped / 60)).padStart(2, "0");
+  const m = String(clamped % 60).padStart(2, "0");
+  return `${h}:${m}`;
+}
+
+function formatRemainMins(mins) {
+  const r = Math.max(0, Math.round(mins));
+  if (r < 60) return `${r} 分钟`;
+  const h = Math.floor(r / 60);
+  const m = r % 60;
+  return m === 0 ? `${h} 小时` : `${h} 小时 ${m} 分`;
+}
+
+function parseTransitDurationMins(text) {
+  const s = String(text || "");
+  let total = 0;
+  let found = false;
+  const hrRe = /(\d+(?:\.\d+)?)\s*小时(?:\s*(\d+)\s*分)?/g;
+  let hm;
+  while ((hm = hrRe.exec(s)) !== null) {
+    total += Math.round(Number(hm[1]) * 60) + (hm[2] ? Number(hm[2]) : 0);
+    found = true;
+  }
+  const minRe = /(\d+)(?:\s*[–\-~]\s*(\d+))?\s*分(?:钟)?/g;
+  let mm;
+  while ((mm = minRe.exec(s)) !== null) {
+    // Avoid double-counting minutes already captured in "X小时Y分"
+    const before = s.slice(Math.max(0, mm.index - 4), mm.index);
+    if (/小时\s*$/.test(before)) continue;
+    const a = Number(mm[1]);
+    const b = mm[2] ? Number(mm[2]) : a;
+    total += Math.round((a + b) / 2);
+    found = true;
+  }
+  return found && total > 0 ? total : 12;
+}
+
+function getDayTimezoneInfo(dateStr) {
+  if (IS_FRIEND_APP && dateStr === "2027-02-10") {
+    return { timeZone: "Asia/Shanghai", tzLabel: "CST" };
+  }
+  return { timeZone: "Asia/Tokyo", tzLabel: "JST" };
+}
+
+function getRealClockInTz(timeZone) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).formatToParts(new Date());
+    const map = {};
+    parts.forEach((p) => {
+      map[p.type] = p.value;
+    });
+    const hour = Number(map.hour) % 24;
+    const minute = Number(map.minute) || 0;
+    return {
+      dateStr: `${map.year}-${map.month}-${map.day}`,
+      minutes: hour * 60 + minute,
+    };
+  } catch (e) {
+    const now = new Date();
+    const y = now.getFullYear();
+    const mo = String(now.getMonth() + 1).padStart(2, "0");
+    const da = String(now.getDate()).padStart(2, "0");
+    return {
+      dateStr: `${y}-${mo}-${da}`,
+      minutes: now.getHours() * 60 + now.getMinutes(),
+    };
+  }
+}
+
+function getActiveClockForDay(dayDate) {
+  const { timeZone, tzLabel } = getDayTimezoneInfo(dayDate);
+  if (state.simTimeEnabled && typeof state.simTimeMinutes === "number") {
+    return { active: true, isSim: true, minutes: state.simTimeMinutes, tzLabel };
+  }
+  const real = getRealClockInTz(timeZone);
+  if (real.dateStr === dayDate) {
+    return { active: true, isSim: false, minutes: real.minutes, tzLabel };
+  }
+  return { active: false, isSim: false, minutes: null, tzLabel };
+}
+
+function getDaySimRange(timeline) {
+  const minsList = (timeline || [])
+    .map((it) => parseTimeToMinutes(it.time))
+    .filter((v) => v !== null);
+  if (!minsList.length) return { min: 420, max: 1380, mid: 690 };
+  const first = minsList[0];
+  const last = minsList[minsList.length - 1];
+  const min = Math.max(0, Math.floor((first - 45) / 5) * 5);
+  const max = Math.min(1435, Math.ceil((last + 45) / 5) * 5);
+  const mid =
+    minsList.length >= 2
+      ? Math.round((minsList[0] + minsList[1]) / 10) * 5
+      : first;
+  return { min, max: Math.max(min + 60, max), mid };
+}
+
+function toggleSimTime() {
+  state.simTimeEnabled = !state.simTimeEnabled;
+  if (state.simTimeEnabled) {
+    const dayObj = DAYS.find((d) => d.date === state.selectedDate) || DAYS[0];
+    const tl = getEffectiveTimelineInfo(dayObj.date).timeline;
+    const range = getDaySimRange(tl);
+    state.simTimeMinutes = range.mid;
+  }
+  render();
+}
+
+function onSimTimeInput(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return;
+  state.simTimeMinutes = num;
+  const readout = document.getElementById("sim-time-readout");
+  if (readout) readout.textContent = formatMinutesToHHMM(num);
+  const btnLabel = document.getElementById("sim-time-btn-label");
+  if (btnLabel) btnLabel.textContent = `模拟 ${formatMinutesToHHMM(num)}`;
+  updateTimelineNowIndicator();
+}
+
+function setSimTimePreset(mins) {
+  state.simTimeEnabled = true;
+  state.simTimeMinutes = Math.max(0, Math.min(1435, Math.round(mins / 5) * 5));
+  const slider = document.getElementById("sim-time-slider");
+  if (slider) slider.value = String(state.simTimeMinutes);
+  onSimTimeInput(state.simTimeMinutes);
+}
+
+function updateTimelineNowIndicator() {
+  const container = document.getElementById("timeline-container");
+  if (!container) return;
+  const dateStr = container.getAttribute("data-date");
+  const dayObj = DAYS.find((d) => d.date === dateStr);
+  const marker = document.getElementById("timeline-now-marker");
+  const fill = document.getElementById("timeline-progress-fill");
+  if (!dayObj || !marker || !fill) return;
+
+  const tl = getEffectiveTimelineInfo(dayObj.date).timeline || [];
+  const clk = getActiveClockForDay(dayObj.date);
+
+  const nodeEls = container.querySelectorAll("[data-tl-node]");
+  const trEls = container.querySelectorAll("[data-tl-transit]");
+
+  if (!clk.active || !tl.length) {
+    marker.classList.add("hidden");
+    fill.classList.add("hidden");
+    nodeEls.forEach((el) => el.classList.remove("timeline-item-past"));
+    trEls.forEach((el) => el.classList.remove("timeline-transit-past"));
+    return;
+  }
+
+  // Build ordered timeline anchors (major nodes + transit sub-nodes)
+  const anchors = [];
+  let prevNodeMins = null;
+  tl.forEach((item, idx) => {
+    const nodeMins = parseTimeToMinutes(item.time);
+    const nodeEl = container.querySelector(`[data-tl-node="${idx}"]`);
+    if (nodeMins === null || !nodeEl) return;
+    const yNode = (nodeEl.offsetTop || 0) + 18;
+    if (idx > 0 && item.transitFromPrev && prevNodeMins !== null && nodeMins > prevNodeMins) {
+      const trEl = container.querySelector(`[data-tl-transit="${idx}"]`);
+      if (trEl) {
+        const gap = nodeMins - prevNodeMins;
+        const rawDur = parseTransitDurationMins(item.transitFromPrev);
+        const clampedDur = Math.max(
+          Math.min(5, Math.floor(gap * 0.35)),
+          Math.min(rawDur, Math.floor(gap * 0.72))
+        );
+        const departMins = Math.max(prevNodeMins + 1, nodeMins - clampedDur);
+        if (departMins < nodeMins) {
+          const yTr = (trEl.offsetTop || 0) + Math.round((trEl.offsetHeight || 22) / 2);
+          anchors.push({
+            mins: departMins,
+            y: yTr,
+            kind: "transit",
+            idx,
+            title: item.title,
+            isHard: !!item.isHard,
+            transitText: item.transitFromPrev,
+          });
+        }
+      }
+    }
+    anchors.push({
+      mins: nodeMins,
+      y: yNode,
+      kind: "node",
+      idx,
+      title: item.title,
+      isHard: !!item.isHard,
+    });
+    prevNodeMins = nodeMins;
+  });
+
+  if (!anchors.length) {
+    marker.classList.add("hidden");
+    fill.classList.add("hidden");
+    return;
+  }
+
+  const nowMins = clk.minutes;
+  const trimTitle = (t) => {
+    const s = String(t || "").replace(/（[^）]*）|\([^)]*\)/g, "").trim();
+    return s.length > 14 ? s.slice(0, 14) + "…" : s;
+  };
+
+  let yNow = anchors[0].y;
+  let statusText = "";
+  let pct = 0;
+  let urgent = false;
+
+  const first = anchors[0];
+  const last = anchors[anchors.length - 1];
+
+  if (nowMins < first.mins) {
+    yNow = Math.max(6, first.y - 14);
+    const remain = first.mins - nowMins;
+    pct = 0;
+    urgent = first.isHard && remain <= 30;
+    statusText = `距首项「${trimTitle(first.title)}」还有 ${formatRemainMins(remain)}`;
+  } else if (nowMins >= last.mins) {
+    yNow = Math.min(Math.max(last.y + 20, (container.offsetHeight || last.y + 20) - 8), last.y + 36);
+    pct = 100;
+    statusText = "今日行程已全部到达尾声";
+  } else {
+    let segIdx = 0;
+    for (let k = 0; k < anchors.length - 1; k++) {
+      if (nowMins >= anchors[k].mins && nowMins < anchors[k + 1].mins) {
+        segIdx = k;
+        break;
+      }
+    }
+    const a = anchors[segIdx];
+    const b = anchors[segIdx + 1];
+    const span = Math.max(1, b.mins - a.mins);
+    const frac = Math.max(0, Math.min(1, (nowMins - a.mins) / span));
+    yNow = a.y + frac * (b.y - a.y);
+    const remain = b.mins - nowMins;
+    pct = Math.round(frac * 100);
+    urgent = b.isHard && remain <= 30;
+
+    if (b.kind === "transit") {
+      statusText = `距出发(交通)还有 ${formatRemainMins(remain)} · ${pct}%`;
+    } else if (a.kind === "transit") {
+      statusText = `在途 → 距「${trimTitle(b.title)}」还有 ${formatRemainMins(remain)} · ${pct}%`;
+    } else {
+      statusText = `距下一站「${trimTitle(b.title)}」还有 ${formatRemainMins(remain)} · ${pct}%`;
+    }
+  }
+
+  // Dim passed nodes & transit sub-nodes strictly above the red dot
+  const anchorByNodeIdx = new Map();
+  const anchorByTrIdx = new Map();
+  anchors.forEach((an) => {
+    if (an.kind === "node") anchorByNodeIdx.set(an.idx, an);
+    else if (an.kind === "transit") anchorByTrIdx.set(an.idx, an);
+  });
+
+  nodeEls.forEach((el) => {
+    const idx = Number(el.getAttribute("data-tl-node"));
+    const an = anchorByNodeIdx.get(idx);
+    if (an && an.mins <= nowMins) {
+      el.classList.add("timeline-item-past");
+    } else {
+      el.classList.remove("timeline-item-past");
+    }
+  });
+  trEls.forEach((el) => {
+    const idx = Number(el.getAttribute("data-tl-transit"));
+    const an = anchorByTrIdx.get(idx);
+    if (an && an.mins <= nowMins) {
+      el.classList.add("timeline-transit-past");
+    } else {
+      el.classList.remove("timeline-transit-past");
+    }
+  });
+
+  // Update vertical red progress line & floating red dot/arrow marker
+  const fillHeight = Math.max(0, yNow - 24);
+  fill.style.height = `${fillHeight}px`;
+  fill.classList.remove("hidden");
+
+  marker.style.top = `${yNow}px`;
+  marker.classList.remove("hidden");
+
+  const pillClass = urgent
+    ? "bg-rose-600 text-white border-rose-700 shadow-md"
+    : "bg-white/95 text-rose-700 border-rose-300 shadow-sm";
+  const barTrack = urgent ? "bg-rose-400/50" : "bg-rose-100";
+  const barFill = urgent ? "bg-amber-300" : "bg-rose-500";
+  const simBadge = clk.isSim
+    ? `<span class="px-1 py-0.2 rounded text-[9px] font-bold ${urgent ? "bg-white/20 text-white" : "bg-rose-100 text-rose-700"}">模拟</span>`
+    : "";
+
+  marker.innerHTML = `
+    <span class="timeline-now-dot"></span>
+    <span class="timeline-now-arrow"></span>
+    <div class="timeline-now-pill inline-flex flex-col rounded-lg border px-2 py-0.5 backdrop-blur-sm ${pillClass}">
+      <div class="flex items-center gap-1 text-[10px] font-bold leading-tight whitespace-nowrap overflow-hidden">
+        <span>${formatMinutesToHHMM(nowMins)} ${clk.tzLabel}</span>
+        ${simBadge}
+        <span class="font-medium truncate">${urgent ? "⚠️ " : ""}${escapeHtml(statusText)}</span>
+      </div>
+      <div class="w-full h-1 rounded-full ${barTrack} mt-0.5 overflow-hidden">
+        <div class="h-full rounded-full ${barFill}" style="width:${pct}%"></div>
+      </div>
+    </div>
+  `;
+}
+
 function renderItinerary(container, dayObj) {
   const oldStrip = document.getElementById("date-strip");
   const prevStripScrollLeft = oldStrip ? oldStrip.scrollLeft : null;
@@ -3482,17 +3812,53 @@ function renderItinerary(container, dayObj) {
     </section>
 
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-      <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
         <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
           <i data-lucide="list-ordered" class="w-4 h-4 text-[#1b365d]"></i>
           <span>当日时间轴与市内/城际交通</span>
         </h2>
-        ${
-          tlInfo.isCustomized
-            ? `<button onclick="resetAiTimeline('${dayObj.date}')" class="text-[11px] font-semibold text-indigo-600 hover:underline">↺ 恢复原定行程</button>`
-            : '<span class="text-[11px] text-slate-400">含冬季低频班次实刻</span>'
-        }
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="toggleSimTime()" class="text-[10px] font-bold px-2 py-1 rounded-lg border transition ${state.simTimeEnabled ? "bg-rose-600 text-white border-rose-600 shadow-sm" : "bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border-slate-200"}">
+            ⏱️ <span id="sim-time-btn-label">${state.simTimeEnabled ? `模拟 ${formatMinutesToHHMM(typeof state.simTimeMinutes === "number" ? state.simTimeMinutes : getDaySimRange(activeTimeline).mid)}` : "模拟时间"}</span>
+          </button>
+          ${
+            tlInfo.isCustomized
+              ? `<button onclick="resetAiTimeline('${dayObj.date}')" class="text-[11px] font-semibold text-indigo-600 hover:underline">↺ 恢复原定</button>`
+              : ""
+          }
+        </div>
       </div>
+      ${(() => {
+        if (!state.simTimeEnabled) return "";
+        const simRange = getDaySimRange(activeTimeline);
+        const tzInfo = getDayTimezoneInfo(dayObj.date);
+        const curSim = Math.max(
+          simRange.min,
+          Math.min(simRange.max, typeof state.simTimeMinutes === "number" ? state.simTimeMinutes : simRange.mid)
+        );
+        state.simTimeMinutes = curSim;
+        const firstM = parseTimeToMinutes(activeTimeline[0]?.time) ?? simRange.min;
+        const lastM = parseTimeToMinutes(activeTimeline[activeTimeline.length - 1]?.time) ?? simRange.max;
+        const midM = Math.round((firstM + lastM) / 10) * 5;
+        return `
+          <div class="mb-3 p-2.5 rounded-xl bg-rose-50/90 border border-rose-200 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-bold text-rose-900 flex items-center gap-1">⏱️ 模拟当前时间 <span class="text-[10px] font-normal text-rose-600">(${tzInfo.tzLabel} · 仅本机预览)</span></span>
+              <span id="sim-time-readout" class="font-mono font-bold text-rose-700 bg-white px-2 py-0.5 rounded border border-rose-200">${formatMinutesToHHMM(curSim)}</span>
+            </div>
+            <input id="sim-time-slider" type="range" min="${simRange.min}" max="${simRange.max}" step="5" value="${curSim}" oninput="onSimTimeInput(this.value)" class="w-full accent-rose-600 cursor-pointer h-1.5" />
+            <div class="flex items-center justify-between gap-1 flex-wrap text-[10px]">
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" onclick="setSimTimePreset(${Math.max(simRange.min, firstM - 20)})" class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 font-medium">首项前</button>
+                <button type="button" onclick="setSimTimePreset(${simRange.mid})" class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 font-medium">早间</button>
+                <button type="button" onclick="setSimTimePreset(${midM})" class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 font-medium">午间</button>
+                <button type="button" onclick="setSimTimePreset(${Math.min(simRange.max, lastM + 15)})" class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 font-medium">结束后</button>
+              </div>
+              <button type="button" onclick="toggleSimTime()" class="px-2 py-0.5 rounded bg-rose-600 text-white font-semibold hover:bg-rose-700">关闭模拟</button>
+            </div>
+          </div>
+        `;
+      })()}
       <button onclick="openReplanModal()" class="w-full mb-3 text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition">
         <span>✨ AI 分析调整当日后续行程</span>
       </button>
@@ -3501,7 +3867,9 @@ function renderItinerary(container, dayObj) {
           ? `<div class="mb-3 p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950"><div class="flex items-center justify-between text-[11px] font-bold text-indigo-900 mb-0.5"><span>✨ 已应用 AI 调整方案</span><span class="font-normal text-indigo-500">${tlInfo.updatedAt}</span></div><p class="leading-relaxed">${escapeHtml(tlInfo.summary)}</p></div>`
           : ""
       }
-      <div class="relative timeline-line space-y-2.5">
+      <div id="timeline-container" data-date="${dayObj.date}" class="relative timeline-line space-y-2.5">
+        <div id="timeline-progress-fill" class="timeline-progress-fill hidden"></div>
+        <div id="timeline-now-marker" class="timeline-now-marker hidden"></div>
         ${activeTimeline
           .map((item, itemIdx) => {
             const typeMap = {
@@ -3517,11 +3885,11 @@ function renderItinerary(container, dayObj) {
             return `
               ${
                 item.transitFromPrev
-                  ? `<div class="relative pl-10 py-0.5"><span class="absolute left-[12px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-300 border border-white"></span><div class="inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100/90 border border-slate-200/80 rounded-full px-2.5 py-0.5 leading-tight"><span>${escapeHtml(item.transitFromPrev)}</span></div></div>`
+                  ? `<div data-tl-transit="${itemIdx}" class="relative pl-10 py-0.5"><span class="absolute left-[12px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-300 border border-white"></span><div class="inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100/90 border border-slate-200/80 rounded-full px-2.5 py-0.5 leading-tight"><span>${escapeHtml(item.transitFromPrev)}</span></div></div>`
                   : ""
               }
-              <div class="relative pl-10 pb-1">
-                <div class="absolute left-0 top-0.5 w-8 h-8 rounded-full ${t.bg} flex items-center justify-center border-2 border-white shadow-sm">
+              <div data-tl-node="${itemIdx}" class="relative pl-10 pb-1">
+                <div class="absolute left-0 top-0.5 w-8 h-8 rounded-full ${t.bg} flex items-center justify-center border-2 border-white shadow-sm z-[3]">
                   <i data-lucide="${t.icon}" class="w-4 h-4"></i>
                 </div>
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -3656,6 +4024,11 @@ function renderItinerary(container, dayObj) {
   if (DRIFT_ICE_DATES.includes(dayObj.date)) {
     updateDriftIceSlots();
     if (!state.driftIceWeather && !state.driftIceLoading) fetchDriftIceWeather(false);
+  }
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(() => updateTimelineNowIndicator());
+  } else {
+    updateTimelineNowIndicator();
   }
 }
 
@@ -5070,3 +5443,21 @@ try {
 } catch (syncInitErr) {
   console.error("Cloud sync init error:", syncInitErr);
 }
+
+try {
+  setInterval(() => {
+    try {
+      if (state.activeTab === "itinerary" && !state.simTimeEnabled && document.visibilityState === "visible") {
+        updateTimelineNowIndicator();
+      }
+    } catch (e) {}
+  }, 30000);
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("resize", () => {
+      try {
+        if (state.activeTab === "itinerary") updateTimelineNowIndicator();
+      } catch (e) {}
+    });
+  }
+} catch (tlTickErr) {}
+

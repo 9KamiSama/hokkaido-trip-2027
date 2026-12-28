@@ -53,6 +53,10 @@
   - 一级节点标题为纯 `<div>`，**不可点击跳转 Google Maps**。
   - 地图按钮由 `renderMapButtons()` 依据 `mapsLocations` 或 `mapsQuery` 渲染；可选在线预约按钮由 `renderBookingButton()` 依据 `bookingUrl` / `bookingLabel` 渲染。
   - 若节点含 `aiMealDetail`，点击标题触发 `openSavedMealDetail(dateStr, idx)` 打开餐厅详情弹窗；若节点含 `walkFoodGuide`，点击标题触发 `openWalkFoodGuide(dateStr, idx)` 打开逛吃攻略弹窗（支持 `📋 列表模式` ↔ `🗺️ 地图模式` 切换）。
+- **实时时间轴进度指示器（`updateTimelineNowIndicator()`）**：
+  - 按行程日时区（日本段 `Asia/Tokyo` JST，朋友 `02/10` 福州出发日 `Asia/Shanghai` CST）实时计算当前位置，在 `#timeline-container` 竖线上渲染脉冲红点 + 右向红箭头（`#timeline-now-marker`）、已走过红色进度线（`#timeline-progress-fill`）与迷你倒计时进度条胶囊。
+  - **大节点 + 交通子节点双级插值**：通过 `parseTransitDurationMins()` 自动解析 `transitFromPrev` 耗时，将相邻大节点拆分为「停留段 → 交通子节点 → 下一大节点」两段分别插值；临近 `isHard` 硬性节点 ≤ 30 分钟时自动高亮警示；红点上方已过节点/交通子节点自动添加 `.timeline-item-past` / `.timeline-transit-past` 轻微变暗（悬停/点击恢复清晰）。
+  - **测试预览与零跳顶**：右上角提供 `⏱️ 模拟时间` 按钮（`toggleSimTime()` / `onSimTimeInput()` / `setSimTimePreset()`），可在任意日期拖动滑块预览；真实模式下每 30 秒仅更新红点位置与文案，绝不整页重绘。
 
 ## 7. 票务与酒店管理页（`bookings` Tab）
 

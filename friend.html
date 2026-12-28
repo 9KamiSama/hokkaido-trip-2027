@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /><title>2027冬·北海道同行助手</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231b365d'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M12 48L29 21l8 12 6-8 9 23z' fill='%23f8fafc'/%3E%3Ccircle cx='47' cy='17' r='4' fill='%23fbbf24'/%3E%3C/svg%3E" /><link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231b365d'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M12 48L29 21l8 12 6-8 9 23z' fill='%23f8fafc'/%3E%3Ccircle cx='47' cy='17' r='4' fill='%23fbbf24'/%3E%3C/svg%3E" /><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer onload="if(window.lucide)lucide.createIcons()"></script><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script><style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');:root{--bg-snow:#f3f6fa;--indigo-jp:#1b365d;--amber-friend:#f59e0b;}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}body{font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background-color:#e6ecf3;color:#1e293b;margin:0;padding:0;}.app-shell{max-width:480px;margin:0 auto;min-height:100vh;background-color:var(--bg-snow);position:relative;padding-bottom:84px;box-shadow:0 0 40px rgba(15,23,42,0.08);}.no-scrollbar{-webkit-overflow-scrolling:touch;-ms-overflow-style:none;scrollbar-width:none;}.no-scrollbar::-webkit-scrollbar{display:none;}.timeline-line::before{content:'';position:absolute;left:15px;top:24px;bottom:12px;width:2px;background:#cbd5e1;}.friend-glow{background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border-color:#f59e0b;}.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(15,23,42,0.92);color:#fff;padding:10px 18px;border-radius:9999px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:all 0.25s ease;z-index:100;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,0.2);}.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}.walk-pin{width:28px;height:28px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(15,23,42,0.35);transition:transform 0.15s ease;}.walk-pin.primary{background:#f59e0b;}.walk-pin.sight{background:#0284c7;}.walk-pin.backup{background:#64748b;}.walk-pin.active{transform:scale(1.25);box-shadow:0 0 0 4px rgba(245,158,11,0.35),0 4px 12px rgba(15,23,42,0.4);}.walk-pin.backup.active{box-shadow:0 0 0 4px rgba(100,116,139,0.35),0 4px 12px rgba(15,23,42,0.4);}</style></head><body><div class="app-shell"><header class="sticky top-0 z-30 bg-[#1b365d] text-white px-4 pt-3 pb-3 shadow-md"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><div class="w-8 h-8 rounded-lg overflow-hidden border border-white/25 shadow-sm shrink-0" aria-label="App Icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b365d"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><path d="M12 48L29 21l8 12 6-8 9 23z" fill="#f8fafc"/><path d="M29 21l-5 8 5-2 5 2z" fill="#bae6fd"/><circle cx="47" cy="17" r="4" fill="#fbbf24"/></svg></div><div class="min-w-0"><div class="flex items-center gap-1.5"><span class="text-sm sm:text-base font-bold tracking-tight truncate">2027 北海道冬之旅·同行版</span><span id="header-friend-badge" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 shrink-0">同行</span></div><p class="text-[11px] text-sky-200 mt-0.5" id="header-subtitle">2027.02.10 – 02.25 · 共16天</p></div></div><div class="flex items-center gap-1 shrink-0"><button id="btn-cloud-sync" onclick="openCloudSyncModal()" title="云端实时同步" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-1.5 py-1.5 rounded-lg flex items-center gap-1 relative"><span>☁️</span><span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span></button><button id="btn-ai-settings" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-2 py-1.5 rounded-lg flex items-center gap-1 relative"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i><span>AI</span><span id="ai-key-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400"></span></button><button id="btn-jump-today" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-2 py-1.5 rounded-lg flex items-center gap-1"><i data-lucide="calendar-check" class="w-3.5 h-3.5"></i><span id="btn-jump-label">Day 1</span></button></div></div></header><main id="main-content" class="px-3.5 pt-3 space-y-3.5"><div id="init-loading-fallback" style="padding:28px 16px;text-align:center;color:#475569;font-size:13px;">正在加载 2027 冬·北海道同行行程助手...</div></main><nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur border-t border-slate-200 z-40 px-2 py-1.5 flex justify-around items-center shadow-[0_-4px_16px_rgba(0,0,0,0.05)]"><button data-tab="itinerary" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-[#1b365d] font-semibold transition"><i data-lucide="map-pin" class="w-5 h-5"></i><span class="text-[11px]">每日行程</span></button><button data-tab="bookings" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-400 font-medium transition"><i data-lucide="ticket" class="w-5 h-5"></i><span class="text-[11px]">票务酒店</span></button><button data-tab="transit" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-400 font-medium transition"><i data-lucide="alert-triangle" class="w-5 h-5"></i><span class="text-[11px]">交通预警</span></button></nav></div><div id="cloud-sync-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"><div class="bg-white w-full max-w-[440px] rounded-2xl p-4 shadow-2xl border border-slate-200 space-y-3"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-sky-50 text-sky-700 flex items-center justify-center text-sm">☁️</span><h3 class="text-sm font-bold text-slate-900">云端实时同步设置 (Firebase)</h3></div><button type="button" onclick="closeCloudSyncModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><p class="text-[11px] text-slate-600 leading-relaxed bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">🔒 共同行程调整、共同餐厅、流冰与交通 AI 情报会实时双端同步；你的 <b>AI 专属安全贴士 / 明日提醒</b>、个人往返日程与勾选状态独立存储，互不干扰。<b>Gemini API Key</b> 永远仅保存在本机浏览器。</p><div id="cloud-sync-status-bar" class="text-[11px] px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700"></div><div class="space-y-2"><div><label class="block text-xs font-semibold text-slate-700 mb-1" for="input-fb-url">Firebase Database URL</label><input id="input-fb-url" type="url" placeholder="https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div><div><label class="block text-xs font-semibold text-slate-700 mb-1" for="input-fb-room">行程共享 ID (Room ID)</label><input id="input-fb-room" type="text" placeholder="hokkaido-2027" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div></div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="saveAndTestCloudSync()" class="col-span-2 py-2.5 rounded-xl bg-[#1b365d] hover:opacity-95 text-white text-xs font-bold transition">✅ 测试并保存连接</button><button type="button" onclick="pullAllFromCloud(false)" class="py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold transition">⬇️ 立即从云端拉取</button><button type="button" onclick="pushAllLocalToCloud()" class="py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold transition">⬆️ 强制上传本地修改</button><button type="button" onclick="disconnectCloudSync()" class="col-span-2 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-[11px] font-medium transition">断开云端连接（仅用本地存储）</button></div><details class="text-[11px] text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-200"><summary class="cursor-pointer font-semibold text-slate-800 select-none">📖 3 步获取 Firebase Database URL</summary><ol class="list-decimal pl-4 mt-1.5 space-y-1 leading-relaxed"><li>打开 Firebase Console 创建项目，进入 <b>Build → Realtime Database</b> 创建数据库。</li><li>在 <b>Rules</b> 中允许对 <code class="font-mono bg-white px-1 rounded">/trips/你的RoomID</code> 读写并发布。</li><li>复制顶部的 <code class="font-mono bg-white px-1 rounded">https://...firebasedatabase.app</code> 填入上方并保存即可。</li></ol></details></div></div><div id="restaurant-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"><div class="bg-white w-full max-w-[460px] max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"><div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-gradient-to-r from-orange-50 to-amber-50 shrink-0"><div class="flex items-center gap-2 min-w-0"><span id="meal-modal-icon" class="w-7 h-7 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center text-sm shrink-0">🍽️</span><div class="min-w-0"><h3 id="meal-modal-title" class="text-sm font-bold text-slate-900 truncate">AI 推荐餐厅</h3><p id="meal-modal-subtitle" class="text-[10px] text-slate-500 truncate"></p></div></div><button type="button" onclick="closeMealModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-white hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><div id="meal-modal-body" class="p-4 overflow-y-auto space-y-3 text-xs"></div></div></div><div id="ai-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"><div class="bg-white w-full max-w-[440px] rounded-2xl p-4 shadow-2xl border border-slate-200 space-y-3"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-indigo-50 text-[#1b365d] flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i></span><h3 class="text-sm font-bold text-slate-900">Gemini AI 助手设置</h3></div><button id="btn-close-ai-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><p class="text-[11px] text-slate-600 leading-relaxed bg-sky-50 border border-sky-200 rounded-xl p-2.5">🔒 您的 API Key 仅保存在当前浏览器的 <code class="font-mono bg-white px-1 rounded">localStorage</code> 本地存储中，绝不会硬编码或上传至任何第三方服务器，仅在您点击 AI 按钮时直接请求 Google Gemini 官方接口。</p><div class="space-y-1.5"><label class="block text-xs font-semibold text-slate-700" for="input-gemini-key">Gemini API Key</label><div class="flex gap-1.5"><input id="input-gemini-key" type="password" placeholder="粘贴您的 AIza... 密钥" class="flex-1 text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /><button id="btn-toggle-key-vis" type="button" class="text-xs px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">显示</button></div></div><div class="space-y-1.5"><label class="block text-xs font-semibold text-slate-700" for="select-gemini-model">模型选择</label><select id="select-gemini-model" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]"><option value="gemini-helium">gemini-helium (氦 · 推荐默认 · 高速全能)</option><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (超轻量极速 · 省费用)</option><option value="gemini-3.8-flash">gemini-3.8-flash (均衡稳定)</option><option value="gemini-4-neon">gemini-4-neon (氖 · 旗舰深度推理)</option></select></div><div class="flex items-center justify-between gap-2 pt-1"><button id="btn-clear-ai-key" type="button" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 transition">清除密钥</button><button id="btn-save-ai-key" type="button" class="flex-1 text-xs font-semibold bg-[#1b365d] text-white px-4 py-2 rounded-xl hover:bg-[#152a49] active:scale-95 transition">保存设置</button></div></div></div><div id="replan-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2.5"><div class="bg-white w-full max-w-[460px] max-h-[88vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"><div class="sticky top-0 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between z-10"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-indigo-50 text-[#1b365d] flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i></span><div><h3 class="text-sm font-bold text-slate-900">AI 分析调整当日后续行程</h3><p id="replan-subtitle" class="text-[10px] text-slate-500"></p></div></div><button id="btn-close-replan-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><div class="p-4 overflow-y-auto space-y-3.5 text-xs"><div class="grid grid-cols-5 gap-2"><div class="col-span-2 space-y-1"><label class="block text-[11px] font-semibold text-slate-700" for="replan-time">当前时间</label><input id="replan-time" type="time" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div><div class="col-span-3 space-y-1"><div class="flex items-center justify-between"><label class="block text-[11px] font-semibold text-slate-700" for="replan-location">当前位置</label><button id="btn-relocate" type="button" onclick="locateForReplan()" class="text-[10px] text-blue-600 font-semibold hover:underline">📍 重新定位</button></div><input id="replan-location" type="text" placeholder="定位中或手动输入地点..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div></div><div id="replan-geo-hint" class="text-[10px] text-slate-500 -mt-2"></div><div id="replan-hard-box" class="rounded-xl p-2.5 bg-rose-50 border border-rose-200 space-y-1"></div><div class="space-y-1.5"><div class="text-[11px] font-bold text-slate-800">当天规划景点/活动状态</div><div id="replan-spots-list" class="space-y-1.5"></div></div><div class="space-y-1"><label class="block text-[11px] font-bold text-slate-800" for="replan-extra-spots">追加更多想去景点 / 餐饮 / 购物</label><input id="replan-extra-spots" type="text" placeholder="例如：想顺便喝杯咖啡、去买六花亭、吃汤咖喱..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div><button id="btn-run-replan" type="button" onclick="runAiReplan()" class="w-full text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition disabled:opacity-60"><span>✨ 生成后续行程调整方案</span></button><div id="replan-result"></div></div></div></div><div id="toast" class="toast">已复制到剪贴板</div>
+<html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /><title>2027冬·北海道同行助手</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231b365d'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M12 48L29 21l8 12 6-8 9 23z' fill='%23f8fafc'/%3E%3Ccircle cx='47' cy='17' r='4' fill='%23fbbf24'/%3E%3C/svg%3E" /><link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231b365d'/%3E%3Cstop offset='1' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M12 48L29 21l8 12 6-8 9 23z' fill='%23f8fafc'/%3E%3Ccircle cx='47' cy='17' r='4' fill='%23fbbf24'/%3E%3C/svg%3E" /><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer onload="if(window.lucide)lucide.createIcons()"></script><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script><style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');:root{--bg-snow:#f3f6fa;--indigo-jp:#1b365d;--amber-friend:#f59e0b;}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}body{font-family:'Inter','Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background-color:#e6ecf3;color:#1e293b;margin:0;padding:0;}.app-shell{max-width:480px;margin:0 auto;min-height:100vh;background-color:var(--bg-snow);position:relative;padding-bottom:84px;box-shadow:0 0 40px rgba(15,23,42,0.08);}.no-scrollbar{-webkit-overflow-scrolling:touch;-ms-overflow-style:none;scrollbar-width:none;}.no-scrollbar::-webkit-scrollbar{display:none;}.timeline-line::before{content:'';position:absolute;left:15px;top:24px;bottom:12px;width:2px;background:#cbd5e1;}.timeline-progress-fill{position:absolute;left:15px;top:24px;width:2px;background:linear-gradient(180deg,#fb7185 0%,#ef4444 100%);z-index:2;pointer-events:none;transition:height 0.2s ease;}.timeline-now-marker{position:absolute;left:0;right:0;z-index:20;pointer-events:none;transform:translateY(-50%);transition:top 0.2s ease;display:flex;align-items:center;}.timeline-now-dot{position:absolute;left:10px;width:12px;height:12px;border-radius:9999px;background:#ef4444;border:2px solid #fff;box-shadow:0 0 0 3px rgba(239,68,68,0.28);animation:tlNowPulse 2s ease-in-out infinite;}.timeline-now-arrow{position:absolute;left:24px;width:0;height:0;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;border-left:6px solid #ef4444;}.timeline-now-pill{margin-left:34px;max-width:calc(100% - 38px);}.timeline-item-past{opacity:0.58;transition:opacity 0.2s ease;}.timeline-item-past:hover{opacity:0.95;}.timeline-transit-past{opacity:0.5;transition:opacity 0.2s ease;}@keyframes tlNowPulse{0%,100%{box-shadow:0 0 0 3px rgba(239,68,68,0.28);}50%{box-shadow:0 0 0 6px rgba(239,68,68,0.12);}}.friend-glow{background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%);border-color:#f59e0b;}.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(15,23,42,0.92);color:#fff;padding:10px 18px;border-radius:9999px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:all 0.25s ease;z-index:100;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,0.2);}.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}.walk-pin{width:28px;height:28px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(15,23,42,0.35);transition:transform 0.15s ease;}.walk-pin.primary{background:#f59e0b;}.walk-pin.sight{background:#0284c7;}.walk-pin.backup{background:#64748b;}.walk-pin.active{transform:scale(1.25);box-shadow:0 0 0 4px rgba(245,158,11,0.35),0 4px 12px rgba(15,23,42,0.4);}.walk-pin.backup.active{box-shadow:0 0 0 4px rgba(100,116,139,0.35),0 4px 12px rgba(15,23,42,0.4);}</style></head><body><div class="app-shell"><header class="sticky top-0 z-30 bg-[#1b365d] text-white px-4 pt-3 pb-3 shadow-md"><div class="flex items-center justify-between gap-2"><div class="flex items-center gap-2.5 min-w-0"><div class="w-8 h-8 rounded-lg overflow-hidden border border-white/25 shadow-sm shrink-0" aria-label="App Icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b365d"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><path d="M12 48L29 21l8 12 6-8 9 23z" fill="#f8fafc"/><path d="M29 21l-5 8 5-2 5 2z" fill="#bae6fd"/><circle cx="47" cy="17" r="4" fill="#fbbf24"/></svg></div><div class="min-w-0"><div class="flex items-center gap-1.5"><span class="text-sm sm:text-base font-bold tracking-tight truncate">2027 北海道冬之旅·同行版</span><span id="header-friend-badge" class="hidden text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 shrink-0">同行</span></div><p class="text-[11px] text-sky-200 mt-0.5" id="header-subtitle">2027.02.10 – 02.25 · 共16天</p></div></div><div class="flex items-center gap-1 shrink-0"><button id="btn-cloud-sync" onclick="openCloudSyncModal()" title="云端实时同步" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-1.5 py-1.5 rounded-lg flex items-center gap-1 relative"><span>☁️</span><span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span></button><button id="btn-ai-settings" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-2 py-1.5 rounded-lg flex items-center gap-1 relative"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i><span>AI</span><span id="ai-key-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400"></span></button><button id="btn-jump-today" class="text-[11px] font-medium bg-white/15 hover:bg-white/25 active:scale-95 transition px-2 py-1.5 rounded-lg flex items-center gap-1"><i data-lucide="calendar-check" class="w-3.5 h-3.5"></i><span id="btn-jump-label">Day 1</span></button></div></div></header><main id="main-content" class="px-3.5 pt-3 space-y-3.5"><div id="init-loading-fallback" style="padding:28px 16px;text-align:center;color:#475569;font-size:13px;">正在加载 2027 冬·北海道同行行程助手...</div></main><nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur border-t border-slate-200 z-40 px-2 py-1.5 flex justify-around items-center shadow-[0_-4px_16px_rgba(0,0,0,0.05)]"><button data-tab="itinerary" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-[#1b365d] font-semibold transition"><i data-lucide="map-pin" class="w-5 h-5"></i><span class="text-[11px]">每日行程</span></button><button data-tab="bookings" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-400 font-medium transition"><i data-lucide="ticket" class="w-5 h-5"></i><span class="text-[11px]">票务酒店</span></button><button data-tab="transit" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-400 font-medium transition"><i data-lucide="alert-triangle" class="w-5 h-5"></i><span class="text-[11px]">交通预警</span></button></nav></div><div id="cloud-sync-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"><div class="bg-white w-full max-w-[440px] rounded-2xl p-4 shadow-2xl border border-slate-200 space-y-3"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-sky-50 text-sky-700 flex items-center justify-center text-sm">☁️</span><h3 class="text-sm font-bold text-slate-900">云端实时同步设置 (Firebase)</h3></div><button type="button" onclick="closeCloudSyncModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><p class="text-[11px] text-slate-600 leading-relaxed bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">🔒 共同行程调整、共同餐厅、流冰与交通 AI 情报会实时双端同步；你的 <b>AI 专属安全贴士 / 明日提醒</b>、个人往返日程与勾选状态独立存储，互不干扰。<b>Gemini API Key</b> 永远仅保存在本机浏览器。</p><div id="cloud-sync-status-bar" class="text-[11px] px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-700"></div><div class="space-y-2"><div><label class="block text-xs font-semibold text-slate-700 mb-1" for="input-fb-url">Firebase Database URL</label><input id="input-fb-url" type="url" placeholder="https://xxx-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div><div><label class="block text-xs font-semibold text-slate-700 mb-1" for="input-fb-room">行程共享 ID (Room ID)</label><input id="input-fb-room" type="text" placeholder="hokkaido-2027" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div></div><div class="grid grid-cols-2 gap-2"><button type="button" onclick="saveAndTestCloudSync()" class="col-span-2 py-2.5 rounded-xl bg-[#1b365d] hover:opacity-95 text-white text-xs font-bold transition">✅ 测试并保存连接</button><button type="button" onclick="pullAllFromCloud(false)" class="py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold transition">⬇️ 立即从云端拉取</button><button type="button" onclick="pushAllLocalToCloud()" class="py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold transition">⬆️ 强制上传本地修改</button><button type="button" onclick="disconnectCloudSync()" class="col-span-2 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-[11px] font-medium transition">断开云端连接（仅用本地存储）</button></div><details class="text-[11px] text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-200"><summary class="cursor-pointer font-semibold text-slate-800 select-none">📖 3 步获取 Firebase Database URL</summary><ol class="list-decimal pl-4 mt-1.5 space-y-1 leading-relaxed"><li>打开 Firebase Console 创建项目，进入 <b>Build → Realtime Database</b> 创建数据库。</li><li>在 <b>Rules</b> 中允许对 <code class="font-mono bg-white px-1 rounded">/trips/你的RoomID</code> 读写并发布。</li><li>复制顶部的 <code class="font-mono bg-white px-1 rounded">https://...firebasedatabase.app</code> 填入上方并保存即可。</li></ol></details></div></div><div id="restaurant-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"><div class="bg-white w-full max-w-[460px] max-h-[90vh] flex flex-col rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"><div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-gradient-to-r from-orange-50 to-amber-50 shrink-0"><div class="flex items-center gap-2 min-w-0"><span id="meal-modal-icon" class="w-7 h-7 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center text-sm shrink-0">🍽️</span><div class="min-w-0"><h3 id="meal-modal-title" class="text-sm font-bold text-slate-900 truncate">AI 推荐餐厅</h3><p id="meal-modal-subtitle" class="text-[10px] text-slate-500 truncate"></p></div></div><button type="button" onclick="closeMealModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-white hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><div id="meal-modal-body" class="p-4 overflow-y-auto space-y-3 text-xs"></div></div></div><div id="ai-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3"><div class="bg-white w-full max-w-[440px] rounded-2xl p-4 shadow-2xl border border-slate-200 space-y-3"><div class="flex items-center justify-between"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-indigo-50 text-[#1b365d] flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i></span><h3 class="text-sm font-bold text-slate-900">Gemini AI 助手设置</h3></div><button id="btn-close-ai-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><p class="text-[11px] text-slate-600 leading-relaxed bg-sky-50 border border-sky-200 rounded-xl p-2.5">🔒 您的 API Key 仅保存在当前浏览器的 <code class="font-mono bg-white px-1 rounded">localStorage</code> 本地存储中，绝不会硬编码或上传至任何第三方服务器，仅在您点击 AI 按钮时直接请求 Google Gemini 官方接口。</p><div class="space-y-1.5"><label class="block text-xs font-semibold text-slate-700" for="input-gemini-key">Gemini API Key</label><div class="flex gap-1.5"><input id="input-gemini-key" type="password" placeholder="粘贴您的 AIza... 密钥" class="flex-1 text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /><button id="btn-toggle-key-vis" type="button" class="text-xs px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">显示</button></div></div><div class="space-y-1.5"><label class="block text-xs font-semibold text-slate-700" for="select-gemini-model">模型选择</label><select id="select-gemini-model" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]"><option value="gemini-helium">gemini-helium (氦 · 推荐默认 · 高速全能)</option><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (超轻量极速 · 省费用)</option><option value="gemini-3.8-flash">gemini-3.8-flash (均衡稳定)</option><option value="gemini-4-neon">gemini-4-neon (氖 · 旗舰深度推理)</option></select></div><div class="flex items-center justify-between gap-2 pt-1"><button id="btn-clear-ai-key" type="button" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 transition">清除密钥</button><button id="btn-save-ai-key" type="button" class="flex-1 text-xs font-semibold bg-[#1b365d] text-white px-4 py-2 rounded-xl hover:bg-[#152a49] active:scale-95 transition">保存设置</button></div></div></div><div id="replan-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2.5"><div class="bg-white w-full max-w-[460px] max-h-[88vh] rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"><div class="sticky top-0 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between z-10"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-indigo-50 text-[#1b365d] flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i></span><div><h3 class="text-sm font-bold text-slate-900">AI 分析调整当日后续行程</h3><p id="replan-subtitle" class="text-[10px] text-slate-500"></p></div></div><button id="btn-close-replan-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button></div><div class="p-4 overflow-y-auto space-y-3.5 text-xs"><div class="grid grid-cols-5 gap-2"><div class="col-span-2 space-y-1"><label class="block text-[11px] font-semibold text-slate-700" for="replan-time">当前时间</label><input id="replan-time" type="time" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div><div class="col-span-3 space-y-1"><div class="flex items-center justify-between"><label class="block text-[11px] font-semibold text-slate-700" for="replan-location">当前位置</label><button id="btn-relocate" type="button" onclick="locateForReplan()" class="text-[10px] text-blue-600 font-semibold hover:underline">📍 重新定位</button></div><input id="replan-location" type="text" placeholder="定位中或手动输入地点..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div></div><div id="replan-geo-hint" class="text-[10px] text-slate-500 -mt-2"></div><div id="replan-hard-box" class="rounded-xl p-2.5 bg-rose-50 border border-rose-200 space-y-1"></div><div class="space-y-1.5"><div class="text-[11px] font-bold text-slate-800">当天规划景点/活动状态</div><div id="replan-spots-list" class="space-y-1.5"></div></div><div class="space-y-1"><label class="block text-[11px] font-bold text-slate-800" for="replan-extra-spots">追加更多想去景点 / 餐饮 / 购物</label><input id="replan-extra-spots" type="text" placeholder="例如：想顺便喝杯咖啡、去买六花亭、吃汤咖喱..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1b365d]" /></div><button id="btn-run-replan" type="button" onclick="runAiReplan()" class="w-full text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition disabled:opacity-60"><span>✨ 生成后续行程调整方案</span></button><div id="replan-result"></div></div></div></div><div id="toast" class="toast">已复制到剪贴板</div>
   <script>window.__APP_PROFILE__="friend";</script>
   <script>!function(){function showFatal(title,msg){try{var box=document.getElementById("fatal-error-banner");box||((box=document.createElement("div")).id="fatal-error-banner",box.style.cssText="position:fixed;top:12px;left:12px;right:12px;z-index:99999;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;padding:12px 14px;border-radius:12px;font-family:-apple-system,sans-serif;font-size:12px;line-height:1.5;box-shadow:0 10px 25px rgba(0,0,0,0.18);max-height:45vh;overflow:auto;",(document.body||document.documentElement).appendChild(box));var row=document.createElement("div");row.style.marginTop="6px",row.textContent=title+": "+String(msg||"未知错误"),box.innerHTML='<div style="font-weight:700;margin-bottom:4px;">页面检测到运行错误</div><div style="color:#475569;margin-bottom:8px;">请截图此提示发给助手排查，或点击下方按钮清除本地缓存后重试：</div>',box.appendChild(row);var btn=document.createElement("button");btn.textContent="清除缓存并刷新",btn.style.cssText="margin-top:8px;padding:6px 12px;background:#1b365d;color:#fff;border:none;border-radius:8px;font-size:12px;cursor:pointer;",btn.onclick=function(){try{localStorage.clear()}catch(e){}location.reload()},box.appendChild(btn)}catch(e){}}window.addEventListener("error",(function(ev){var detail=(ev&&ev.message?ev.message:"Script error")+(ev&&ev.lineno?" (line "+ev.lineno+")":"");ev&&ev.target&&"IMG"===ev.target.tagName||"Script error."!==detail&&showFatal("错误",detail)}),!0),window.addEventListener("unhandledrejection",(function(ev){var r=ev&&ev.reason,msg=r&&r.message?r.message:String(r||"");/Failed to fetch|NetworkError|Load failed|AbortError/i.test(msg)||showFatal("异步错误",msg)}))}();</script>
   <script>
@@ -209,6 +209,8 @@ let state = {
   mealUsedSearch: true,
   walkGuideMode: "list",
   walkGuideSelectedIdx: 0,
+  simTimeEnabled: false,
+  simTimeMinutes: null,
 };
 
 let walkGuideMapInst = null;
@@ -3375,6 +3377,334 @@ function renderCashOnlyBadge(cashOnly) {
   return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-yellow-100 text-amber-900 border border-amber-300">💴 现金Only</span>';
 }
 
+function parseTimeToMinutes(str) {
+  const m = String(str || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+  return h * 60 + min;
+}
+
+function formatMinutesToHHMM(totalMins) {
+  const clamped = Math.max(0, Math.min(1439, Math.round(totalMins)));
+  const h = String(Math.floor(clamped / 60)).padStart(2, "0");
+  const m = String(clamped % 60).padStart(2, "0");
+  return `${h}:${m}`;
+}
+
+function formatRemainMins(mins) {
+  const r = Math.max(0, Math.round(mins));
+  if (r < 60) return `${r} 分钟`;
+  const h = Math.floor(r / 60);
+  const m = r % 60;
+  return m === 0 ? `${h} 小时` : `${h} 小时 ${m} 分`;
+}
+
+function parseTransitDurationMins(text) {
+  const s = String(text || "");
+  let total = 0;
+  let found = false;
+  const hrRe = /(\d+(?:\.\d+)?)\s*小时(?:\s*(\d+)\s*分)?/g;
+  let hm;
+  while ((hm = hrRe.exec(s)) !== null) {
+    total += Math.round(Number(hm[1]) * 60) + (hm[2] ? Number(hm[2]) : 0);
+    found = true;
+  }
+  const minRe = /(\d+)(?:\s*[–\-~]\s*(\d+))?\s*分(?:钟)?/g;
+  let mm;
+  while ((mm = minRe.exec(s)) !== null) {
+    // Avoid double-counting minutes already captured in "X小时Y分"
+    const before = s.slice(Math.max(0, mm.index - 4), mm.index);
+    if (/小时\s*$/.test(before)) continue;
+    const a = Number(mm[1]);
+    const b = mm[2] ? Number(mm[2]) : a;
+    total += Math.round((a + b) / 2);
+    found = true;
+  }
+  return found && total > 0 ? total : 12;
+}
+
+function getDayTimezoneInfo(dateStr) {
+  if (IS_FRIEND_APP && dateStr === "2027-02-10") {
+    return { timeZone: "Asia/Shanghai", tzLabel: "CST" };
+  }
+  return { timeZone: "Asia/Tokyo", tzLabel: "JST" };
+}
+
+function getRealClockInTz(timeZone) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).formatToParts(new Date());
+    const map = {};
+    parts.forEach((p) => {
+      map[p.type] = p.value;
+    });
+    const hour = Number(map.hour) % 24;
+    const minute = Number(map.minute) || 0;
+    return {
+      dateStr: `${map.year}-${map.month}-${map.day}`,
+      minutes: hour * 60 + minute,
+    };
+  } catch (e) {
+    const now = new Date();
+    const y = now.getFullYear();
+    const mo = String(now.getMonth() + 1).padStart(2, "0");
+    const da = String(now.getDate()).padStart(2, "0");
+    return {
+      dateStr: `${y}-${mo}-${da}`,
+      minutes: now.getHours() * 60 + now.getMinutes(),
+    };
+  }
+}
+
+function getActiveClockForDay(dayDate) {
+  const { timeZone, tzLabel } = getDayTimezoneInfo(dayDate);
+  if (state.simTimeEnabled && typeof state.simTimeMinutes === "number") {
+    return { active: true, isSim: true, minutes: state.simTimeMinutes, tzLabel };
+  }
+  const real = getRealClockInTz(timeZone);
+  if (real.dateStr === dayDate) {
+    return { active: true, isSim: false, minutes: real.minutes, tzLabel };
+  }
+  return { active: false, isSim: false, minutes: null, tzLabel };
+}
+
+function getDaySimRange(timeline) {
+  const minsList = (timeline || [])
+    .map((it) => parseTimeToMinutes(it.time))
+    .filter((v) => v !== null);
+  if (!minsList.length) return { min: 420, max: 1380, mid: 690 };
+  const first = minsList[0];
+  const last = minsList[minsList.length - 1];
+  const min = Math.max(0, Math.floor((first - 45) / 5) * 5);
+  const max = Math.min(1435, Math.ceil((last + 45) / 5) * 5);
+  const mid =
+    minsList.length >= 2
+      ? Math.round((minsList[0] + minsList[1]) / 10) * 5
+      : first;
+  return { min, max: Math.max(min + 60, max), mid };
+}
+
+function toggleSimTime() {
+  state.simTimeEnabled = !state.simTimeEnabled;
+  if (state.simTimeEnabled) {
+    const dayObj = DAYS.find((d) => d.date === state.selectedDate) || DAYS[0];
+    const tl = getEffectiveTimelineInfo(dayObj.date).timeline;
+    const range = getDaySimRange(tl);
+    state.simTimeMinutes = range.mid;
+  }
+  render();
+}
+
+function onSimTimeInput(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return;
+  state.simTimeMinutes = num;
+  const readout = document.getElementById("sim-time-readout");
+  if (readout) readout.textContent = formatMinutesToHHMM(num);
+  const btnLabel = document.getElementById("sim-time-btn-label");
+  if (btnLabel) btnLabel.textContent = `模拟 ${formatMinutesToHHMM(num)}`;
+  updateTimelineNowIndicator();
+}
+
+function setSimTimePreset(mins) {
+  state.simTimeEnabled = true;
+  state.simTimeMinutes = Math.max(0, Math.min(1435, Math.round(mins / 5) * 5));
+  const slider = document.getElementById("sim-time-slider");
+  if (slider) slider.value = String(state.simTimeMinutes);
+  onSimTimeInput(state.simTimeMinutes);
+}
+
+function updateTimelineNowIndicator() {
+  const container = document.getElementById("timeline-container");
+  if (!container) return;
+  const dateStr = container.getAttribute("data-date");
+  const dayObj = DAYS.find((d) => d.date === dateStr);
+  const marker = document.getElementById("timeline-now-marker");
+  const fill = document.getElementById("timeline-progress-fill");
+  if (!dayObj || !marker || !fill) return;
+
+  const tl = getEffectiveTimelineInfo(dayObj.date).timeline || [];
+  const clk = getActiveClockForDay(dayObj.date);
+
+  const nodeEls = container.querySelectorAll("[data-tl-node]");
+  const trEls = container.querySelectorAll("[data-tl-transit]");
+
+  if (!clk.active || !tl.length) {
+    marker.classList.add("hidden");
+    fill.classList.add("hidden");
+    nodeEls.forEach((el) => el.classList.remove("timeline-item-past"));
+    trEls.forEach((el) => el.classList.remove("timeline-transit-past"));
+    return;
+  }
+
+  // Build ordered timeline anchors (major nodes + transit sub-nodes)
+  const anchors = [];
+  let prevNodeMins = null;
+  tl.forEach((item, idx) => {
+    const nodeMins = parseTimeToMinutes(item.time);
+    const nodeEl = container.querySelector(`[data-tl-node="${idx}"]`);
+    if (nodeMins === null || !nodeEl) return;
+    const yNode = (nodeEl.offsetTop || 0) + 18;
+    if (idx > 0 && item.transitFromPrev && prevNodeMins !== null && nodeMins > prevNodeMins) {
+      const trEl = container.querySelector(`[data-tl-transit="${idx}"]`);
+      if (trEl) {
+        const gap = nodeMins - prevNodeMins;
+        const rawDur = parseTransitDurationMins(item.transitFromPrev);
+        const clampedDur = Math.max(
+          Math.min(5, Math.floor(gap * 0.35)),
+          Math.min(rawDur, Math.floor(gap * 0.72))
+        );
+        const departMins = Math.max(prevNodeMins + 1, nodeMins - clampedDur);
+        if (departMins < nodeMins) {
+          const yTr = (trEl.offsetTop || 0) + Math.round((trEl.offsetHeight || 22) / 2);
+          anchors.push({
+            mins: departMins,
+            y: yTr,
+            kind: "transit",
+            idx,
+            title: item.title,
+            isHard: !!item.isHard,
+            transitText: item.transitFromPrev,
+          });
+        }
+      }
+    }
+    anchors.push({
+      mins: nodeMins,
+      y: yNode,
+      kind: "node",
+      idx,
+      title: item.title,
+      isHard: !!item.isHard,
+    });
+    prevNodeMins = nodeMins;
+  });
+
+  if (!anchors.length) {
+    marker.classList.add("hidden");
+    fill.classList.add("hidden");
+    return;
+  }
+
+  const nowMins = clk.minutes;
+  const trimTitle = (t) => {
+    const s = String(t || "").replace(/（[^）]*）|\([^)]*\)/g, "").trim();
+    return s.length > 14 ? s.slice(0, 14) + "…" : s;
+  };
+
+  let yNow = anchors[0].y;
+  let statusText = "";
+  let pct = 0;
+  let urgent = false;
+
+  const first = anchors[0];
+  const last = anchors[anchors.length - 1];
+
+  if (nowMins < first.mins) {
+    yNow = Math.max(6, first.y - 14);
+    const remain = first.mins - nowMins;
+    pct = 0;
+    urgent = first.isHard && remain <= 30;
+    statusText = `距首项「${trimTitle(first.title)}」还有 ${formatRemainMins(remain)}`;
+  } else if (nowMins >= last.mins) {
+    yNow = Math.min(Math.max(last.y + 20, (container.offsetHeight || last.y + 20) - 8), last.y + 36);
+    pct = 100;
+    statusText = "今日行程已全部到达尾声";
+  } else {
+    let segIdx = 0;
+    for (let k = 0; k < anchors.length - 1; k++) {
+      if (nowMins >= anchors[k].mins && nowMins < anchors[k + 1].mins) {
+        segIdx = k;
+        break;
+      }
+    }
+    const a = anchors[segIdx];
+    const b = anchors[segIdx + 1];
+    const span = Math.max(1, b.mins - a.mins);
+    const frac = Math.max(0, Math.min(1, (nowMins - a.mins) / span));
+    yNow = a.y + frac * (b.y - a.y);
+    const remain = b.mins - nowMins;
+    pct = Math.round(frac * 100);
+    urgent = b.isHard && remain <= 30;
+
+    if (b.kind === "transit") {
+      statusText = `距出发(交通)还有 ${formatRemainMins(remain)} · ${pct}%`;
+    } else if (a.kind === "transit") {
+      statusText = `在途 → 距「${trimTitle(b.title)}」还有 ${formatRemainMins(remain)} · ${pct}%`;
+    } else {
+      statusText = `距下一站「${trimTitle(b.title)}」还有 ${formatRemainMins(remain)} · ${pct}%`;
+    }
+  }
+
+  // Dim passed nodes & transit sub-nodes strictly above the red dot
+  const anchorByNodeIdx = new Map();
+  const anchorByTrIdx = new Map();
+  anchors.forEach((an) => {
+    if (an.kind === "node") anchorByNodeIdx.set(an.idx, an);
+    else if (an.kind === "transit") anchorByTrIdx.set(an.idx, an);
+  });
+
+  nodeEls.forEach((el) => {
+    const idx = Number(el.getAttribute("data-tl-node"));
+    const an = anchorByNodeIdx.get(idx);
+    if (an && an.mins <= nowMins) {
+      el.classList.add("timeline-item-past");
+    } else {
+      el.classList.remove("timeline-item-past");
+    }
+  });
+  trEls.forEach((el) => {
+    const idx = Number(el.getAttribute("data-tl-transit"));
+    const an = anchorByTrIdx.get(idx);
+    if (an && an.mins <= nowMins) {
+      el.classList.add("timeline-transit-past");
+    } else {
+      el.classList.remove("timeline-transit-past");
+    }
+  });
+
+  // Update vertical red progress line & floating red dot/arrow marker
+  const fillHeight = Math.max(0, yNow - 24);
+  fill.style.height = `${fillHeight}px`;
+  fill.classList.remove("hidden");
+
+  marker.style.top = `${yNow}px`;
+  marker.classList.remove("hidden");
+
+  const pillClass = urgent
+    ? "bg-rose-600 text-white border-rose-700 shadow-md"
+    : "bg-white/95 text-rose-700 border-rose-300 shadow-sm";
+  const barTrack = urgent ? "bg-rose-400/50" : "bg-rose-100";
+  const barFill = urgent ? "bg-amber-300" : "bg-rose-500";
+  const simBadge = clk.isSim
+    ? `<span class="px-1 py-0.2 rounded text-[9px] font-bold ${urgent ? "bg-white/20 text-white" : "bg-rose-100 text-rose-700"}">模拟</span>`
+    : "";
+
+  marker.innerHTML = `
+    <span class="timeline-now-dot"></span>
+    <span class="timeline-now-arrow"></span>
+    <div class="timeline-now-pill inline-flex flex-col rounded-lg border px-2 py-0.5 backdrop-blur-sm ${pillClass}">
+      <div class="flex items-center gap-1 text-[10px] font-bold leading-tight whitespace-nowrap overflow-hidden">
+        <span>${formatMinutesToHHMM(nowMins)} ${clk.tzLabel}</span>
+        ${simBadge}
+        <span class="font-medium truncate">${urgent ? "⚠️ " : ""}${escapeHtml(statusText)}</span>
+      </div>
+      <div class="w-full h-1 rounded-full ${barTrack} mt-0.5 overflow-hidden">
+        <div class="h-full rounded-full ${barFill}" style="width:${pct}%"></div>
+      </div>
+    </div>
+  `;
+}
+
 function renderItinerary(container, dayObj) {
   const oldStrip = document.getElementById("date-strip");
   const prevStripScrollLeft = oldStrip ? oldStrip.scrollLeft : null;
@@ -3487,17 +3817,53 @@ function renderItinerary(container, dayObj) {
     </section>
 
     <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
-      <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
         <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
           <i data-lucide="list-ordered" class="w-4 h-4 text-[#1b365d]"></i>
           <span>当日时间轴与市内/城际交通</span>
         </h2>
-        ${
-          tlInfo.isCustomized
-            ? `<button onclick="resetAiTimeline('${dayObj.date}')" class="text-[11px] font-semibold text-indigo-600 hover:underline">↺ 恢复原定行程</button>`
-            : '<span class="text-[11px] text-slate-400">含冬季低频班次实刻</span>'
-        }
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="toggleSimTime()" class="text-[10px] font-bold px-2 py-1 rounded-lg border transition ${state.simTimeEnabled ? "bg-rose-600 text-white border-rose-600 shadow-sm" : "bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border-slate-200"}">
+            ⏱️ <span id="sim-time-btn-label">${state.simTimeEnabled ? `模拟 ${formatMinutesToHHMM(typeof state.simTimeMinutes === "number" ? state.simTimeMinutes : getDaySimRange(activeTimeline).mid)}` : "模拟时间"}</span>
+          </button>
+          ${
+            tlInfo.isCustomized
+              ? `<button onclick="resetAiTimeline('${dayObj.date}')" class="text-[11px] font-semibold text-indigo-600 hover:underline">↺ 恢复原定</button>`
+              : ""
+          }
+        </div>
       </div>
+      ${(() => {
+        if (!state.simTimeEnabled) return "";
+        const simRange = getDaySimRange(activeTimeline);
+        const tzInfo = getDayTimezoneInfo(dayObj.date);
+        const curSim = Math.max(
+          simRange.min,
+          Math.min(simRange.max, typeof state.simTimeMinutes === "number" ? state.simTimeMinutes : simRange.mid)
+        );
+        state.simTimeMinutes = curSim;
+        const firstM = parseTimeToMinutes(activeTimeline[0]?.time) ?? simRange.min;
+        const lastM = parseTimeToMinutes(activeTimeline[activeTimeline.length - 1]?.time) ?? simRange.max;
+        const midM = Math.round((firstM + lastM) / 10) * 5;
+        return `
+          <div class="mb-3 p-2.5 rounded-xl bg-rose-50/90 border border-rose-200 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-bold text-rose-900 flex items-center gap-1">⏱️ 模拟当前时间 <span class="text-[10px] font-normal text-rose-600">(${tzInfo.tzLabel} · 仅本机预览)</span></span>
+              <span id="sim-time-readout" class="font-mono font-bold text-rose-700 bg-white px-2 py-0.5 rounded border border-rose-200">${formatMinutesToHHMM(curSim)}</span>
+            </div>
+            <input id="sim-time-slider" type="range" min="${simRange.min}" max="${simRange.max}" step="5" value="${curSim}" oninput="onSimTimeInput(this.value)" class="w-full accent-rose-600 cursor-pointer h-1.5" />
+            <div class="flex items-center justify-between gap-1 flex-wrap text-[10px]">
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" onclick="setSimTimePreset(${Math.max(simRange.min, firstM - 20)})" class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 font-medium">首项前</button>
+                <button type="button" onclick="setSimTimePreset(${simRange.mid})" class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 font-medium">早间</button>
+                <button type="button" onclick="setSimTimePreset(${midM})" class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 font-medium">午间</button>
+                <button type="button" onclick="setSimTimePreset(${Math.min(simRange.max, lastM + 15)})" class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 font-medium">结束后</button>
+              </div>
+              <button type="button" onclick="toggleSimTime()" class="px-2 py-0.5 rounded bg-rose-600 text-white font-semibold hover:bg-rose-700">关闭模拟</button>
+            </div>
+          </div>
+        `;
+      })()}
       <button onclick="openReplanModal()" class="w-full mb-3 text-xs font-semibold bg-gradient-to-r from-[#1b365d] to-indigo-700 text-white py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.99] transition">
         <span>✨ AI 分析调整当日后续行程</span>
       </button>
@@ -3506,7 +3872,9 @@ function renderItinerary(container, dayObj) {
           ? `<div class="mb-3 p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950"><div class="flex items-center justify-between text-[11px] font-bold text-indigo-900 mb-0.5"><span>✨ 已应用 AI 调整方案</span><span class="font-normal text-indigo-500">${tlInfo.updatedAt}</span></div><p class="leading-relaxed">${escapeHtml(tlInfo.summary)}</p></div>`
           : ""
       }
-      <div class="relative timeline-line space-y-2.5">
+      <div id="timeline-container" data-date="${dayObj.date}" class="relative timeline-line space-y-2.5">
+        <div id="timeline-progress-fill" class="timeline-progress-fill hidden"></div>
+        <div id="timeline-now-marker" class="timeline-now-marker hidden"></div>
         ${activeTimeline
           .map((item, itemIdx) => {
             const typeMap = {
@@ -3522,11 +3890,11 @@ function renderItinerary(container, dayObj) {
             return `
               ${
                 item.transitFromPrev
-                  ? `<div class="relative pl-10 py-0.5"><span class="absolute left-[12px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-300 border border-white"></span><div class="inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100/90 border border-slate-200/80 rounded-full px-2.5 py-0.5 leading-tight"><span>${escapeHtml(item.transitFromPrev)}</span></div></div>`
+                  ? `<div data-tl-transit="${itemIdx}" class="relative pl-10 py-0.5"><span class="absolute left-[12px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-300 border border-white"></span><div class="inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100/90 border border-slate-200/80 rounded-full px-2.5 py-0.5 leading-tight"><span>${escapeHtml(item.transitFromPrev)}</span></div></div>`
                   : ""
               }
-              <div class="relative pl-10 pb-1">
-                <div class="absolute left-0 top-0.5 w-8 h-8 rounded-full ${t.bg} flex items-center justify-center border-2 border-white shadow-sm">
+              <div data-tl-node="${itemIdx}" class="relative pl-10 pb-1">
+                <div class="absolute left-0 top-0.5 w-8 h-8 rounded-full ${t.bg} flex items-center justify-center border-2 border-white shadow-sm z-[3]">
                   <i data-lucide="${t.icon}" class="w-4 h-4"></i>
                 </div>
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -3661,6 +4029,11 @@ function renderItinerary(container, dayObj) {
   if (DRIFT_ICE_DATES.includes(dayObj.date)) {
     updateDriftIceSlots();
     if (!state.driftIceWeather && !state.driftIceLoading) fetchDriftIceWeather(false);
+  }
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(() => updateTimelineNowIndicator());
+  } else {
+    updateTimelineNowIndicator();
   }
 }
 
@@ -5075,6 +5448,24 @@ try {
 } catch (syncInitErr) {
   console.error("Cloud sync init error:", syncInitErr);
 }
+
+try {
+  setInterval(() => {
+    try {
+      if (state.activeTab === "itinerary" && !state.simTimeEnabled && document.visibilityState === "visible") {
+        updateTimelineNowIndicator();
+      }
+    } catch (e) {}
+  }, 30000);
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("resize", () => {
+      try {
+        if (state.activeTab === "itinerary") updateTimelineNowIndicator();
+      } catch (e) {}
+    });
+  }
+} catch (tlTickErr) {}
+
 
 </script>
 </body></html>
