@@ -693,7 +693,7 @@ function selectTimelineAlternative(dateStr, itemIdx, altIdx) {
     localStorage.setItem(ALT_CHOICES_KEY, JSON.stringify(state.altChoices));
   } catch (e) {}
   pushToCloud(`altChoices/${key}`, state.altChoices[key]);
-  renderItinerary();
+  render();
 }
 window.selectTimelineAlternative = selectTimelineAlternative;
 
