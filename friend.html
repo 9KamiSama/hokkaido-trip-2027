@@ -3949,6 +3949,7 @@ function generateTripKml() {
 
   const isTransitItem = (it) => {
     const t = `${it.title || ""} ${it.mapsQuery || ""}`;
+    if (/ロープウェイ|缆车/.test(t)) return false;
     return /JR|特急|巴士|空港|机场|駅|バスターミナル|AIR DO|ZIPAIR|国泰|Skyliner|飞往|返程|抵达|退房前往/.test(t);
   };
 
@@ -3959,23 +3960,45 @@ function generateTripKml() {
 
   const isBackupItem = (it) => {
     const t = `${it.tag || ""} ${it.title || ""}`;
+    if (/（备选[：:]|\(备选[：:]/.test(it.title || "")) return false;
     return /备选|弹性可选|弹性\s*·/.test(t);
+  };
+
+  const haversineKm = (lat1, lng1, lat2, lng2) => {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   };
 
   // 2. Days in chronological order
   (DAYS || []).forEach((dayObj, dayIdx) => {
     const dateLabel = dayObj.date.slice(5).replace("-", "/");
     const tl = getEffectiveTimelineInfo(dayObj.date).timeline || [];
-    const dayRoutePts = [];
-    const dayRouteNames = [];
+    const daySegments = [];
+    let curSeg = { pts: [], names: [] };
+
+    const breakSegment = () => {
+      if (curSeg.pts.length >= 2) daySegments.push(curSeg);
+      curSeg = { pts: [], names: [] };
+    };
 
     const addRoutePoint = (lat, lng, label) => {
       if (typeof lat !== "number" || typeof lng !== "number") return;
       if (lat < 24 || lat > 46 || lng < 122 || lng > 146) return;
-      const last = dayRoutePts[dayRoutePts.length - 1];
-      if (last && Math.abs(last[0] - lat) < 0.0002 && Math.abs(last[1] - lng) < 0.0002) return;
-      dayRoutePts.push([lat, lng]);
-      dayRouteNames.push(label);
+      const last = curSeg.pts[curSeg.pts.length - 1];
+      if (last) {
+        if (Math.abs(last[0] - lat) < 0.0002 && Math.abs(last[1] - lng) < 0.0002) return;
+        // Break line on inter-city jumps (>18 km) so cross-city transit is never drawn
+        if (haversineKm(last[0], last[1], lat, lng) > 18) {
+          breakSegment();
+        }
+      }
+      curSeg.pts.push([lat, lng]);
+      curSeg.names.push(label);
     };
 
     tl.forEach((it) => {
@@ -4031,7 +4054,8 @@ function generateTripKml() {
       }
 
       if (isTransitItem(it) && !it.aiMealDetail) {
-        addRoutePoint(it.lat, it.lng, it.mapsQuery || it.title);
+        // Inter-city transit breaks the local sightseeing line instead of drawing a cross-city jump
+        breakSegment();
         const stName = (it.mapsQuery || it.title || "").trim();
         const isAirport = /空港|机场|Airport/i.test(stName);
         const key = `${it.lat.toFixed(3)},${it.lng.toFixed(3)}`;
@@ -4112,15 +4136,21 @@ function generateTripKml() {
       }
     });
 
-    if (dayRoutePts.length >= 2) {
+    breakSegment();
+
+    daySegments.forEach((seg, segIdx) => {
       const styleId = `style-route-${dayIdx % ROUTE_COLORS.length}`;
-      const coordsStr = dayRoutePts.map(([la, ln]) => `${ln.toFixed(6)},${la.toFixed(6)},0`).join(" ");
-      const routeDesc = `${dayObj.date} ${dayObj.title}\n顺序：\n${dayRouteNames
+      const coordsStr = seg.pts.map(([la, ln]) => `${ln.toFixed(6)},${la.toFixed(6)},0`).join(" ");
+      const routeTitle =
+        daySegments.length === 1
+          ? `${dateLabel} 路线 · ${dayObj.title}`
+          : `${dateLabel} 路线 (${segIdx + 1}/${daySegments.length}) · ${seg.names[0]} → ${seg.names[seg.names.length - 1]}`;
+      const routeDesc = `${dayObj.date} ${dayObj.title}\n顺序：\n${seg.names
         .map((n, idx) => `${idx + 1}. ${n}`)
         .join("\n")}`;
       folders.routes.push(`
       <Placemark>
-        <name>${escapeXml(`${dateLabel} 路线 · ${dayObj.title}`)}</name>
+        <name>${escapeXml(routeTitle)}</name>
         <description>${escapeXml(routeDesc)}</description>
         <styleUrl>#${styleId}</styleUrl>
         <LineString>
@@ -4128,7 +4158,7 @@ function generateTripKml() {
           <coordinates>${coordsStr}</coordinates>
         </LineString>
       </Placemark>`);
-    }
+    });
   });
 
   transitMap.forEach((st) => {
@@ -4155,7 +4185,7 @@ function generateTripKml() {
 <kml xmlns="http://www.opengis.net/kml/2.2">
   <Document>
     <name>${escapeXml(docTitle)}</name>
-    <description>${escapeXml("按类别分层（酒店/车站机场/正餐/逛吃/景点/备选）+ 每日景点连线。导入 Google My Maps (mymaps.google.com) 后即可在手机 Google Maps App 的「已保存 → 地图」中直接查看和导航。")}</description>
+    <description>${escapeXml("按类别分层（酒店/车站机场/正餐/逛吃/景点/备选）+ 按日期分的市内游览路线（不含跨城长途连线）。导入 Google My Maps (mymaps.google.com) 后即可在手机 Google Maps App 的「已保存 → 地图」中直接查看和导航。")}</description>
     ${stylesXml}
     ${makeFolder("🏨 住宿酒店", folders.hotels)}
     ${makeFolder("🚉 车站与机场", folders.transit)}
@@ -4163,7 +4193,7 @@ function generateTripKml() {
     ${makeFolder("🍡 逛吃美食与小吃", folders.snacks)}
     ${makeFolder("🏛️ 景点与体验", folders.sights)}
     ${makeFolder("🔘 备选（景点 / 小吃 / 餐厅）", folders.backups)}
-    ${makeFolder("🗺️ 每日行程连线", folders.routes)}
+    ${makeFolder("🗺️ 每日市内路线（按日期）", folders.routes)}
   </Document>
 </kml>
 `;
