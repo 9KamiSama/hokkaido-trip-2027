@@ -2427,9 +2427,7 @@ function buildTransitRouteUrl(prevItem, curItem, dayObj, cityObj) {
   }
 
   let mode = "transit";
-  if (/^\s*🚶/.test(tr) && !/→\s*(?:乘|地铁|JR|巴士|市电|缆车|Skyliner)/.test(tr)) {
-    mode = "walking";
-  } else if (/🚆|🚇|🚌|🚋|🚃|巴士|电车|地铁|JR|市电|缆车|Skyliner|快铁/.test(tr)) {
+  if (/🚆|🚇|🚌|🚋|🚃|🚡|巴士|电车|地铁|市电|缆车|Skyliner|快铁|特急/.test(tr)) {
     mode = "transit";
   } else if (/🚕|打车|出租|包车/.test(tr)) {
     mode = "driving";
@@ -2449,13 +2447,27 @@ function buildTransitRouteUrl(prevItem, curItem, dayObj, cityObj) {
 
 function renderMapButtons(item, cityObj) {
   if (item && Array.isArray(item.mapsLocations) && item.mapsLocations.length > 0) {
-    return item.mapsLocations
-      .filter((loc) => loc && loc.query)
+    const validLocs = item.mapsLocations.filter((loc) => loc && loc.query);
+    let html = validLocs
       .map(
         (loc) =>
           `<a href="${"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(loc.query)}" target="_blank" rel="noopener" class="inline-flex items-center gap-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">📍 ${escapeHtml(loc.label || "地图")}</a>`
       )
       .join("");
+    if (item.type === "transit" && validLocs.length >= 2) {
+      const originQ = validLocs[0].query;
+      const destQ = validLocs[validLocs.length - 1].query;
+      if (originQ && destQ && originQ !== destQ) {
+        const dirUrl =
+          "https://www.google.com/maps/dir/?api=1&origin=" +
+          encodeURIComponent(originQ) +
+          "&destination=" +
+          encodeURIComponent(destQ) +
+          "&travelmode=transit";
+        html += `<a href="${dirUrl}" target="_blank" rel="noopener" title="在 Google Maps 打开本段交通线路" class="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition">🗺️ 线路导航↗</a>`;
+      }
+    }
+    return html;
   }
   return `<a href="${buildGoogleMapsUrl(item, cityObj)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">📍 地图</a>`;
 }
@@ -3454,6 +3466,27 @@ function renderCashOnlyBadge(cashOnly) {
   return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-yellow-100 text-amber-900 border border-amber-300">💴 现金Only</span>';
 }
 
+function renderTransitPayBadge(pay) {
+  if (!pay) return "";
+  const p = String(pay).trim();
+  if (!p) return "";
+  if (p.includes("已预购")) {
+    return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 border border-sky-300">🎫 ${escapeHtml(p)}</span>`;
+  }
+  if (p.includes("SUICA")) {
+    return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">💳 ${escapeHtml(p)}</span>`;
+  }
+  if (p.includes("非接触式支付")) {
+    return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">💳 ${escapeHtml(p)}</span>`;
+  }
+  return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-300">💴 ${escapeHtml(p)}</span>`;
+}
+
+function formatTransitTextHtml(text) {
+  const esc = escapeHtml(text || "");
+  return esc.replace(/\((现金(?:·整理券)?)\)/g, '(<strong class="font-bold text-rose-700">$1</strong>)');
+}
+
 function parseTimeToMinutes(str) {
   const m = String(str || "").trim().match(/^(\d{1,2}):(\d{2})$/);
   if (!m) return null;
@@ -3991,7 +4024,7 @@ function renderItinerary(container, dayObj) {
             return `
               ${
                 item.transitFromPrev
-                  ? `<div data-tl-transit="${itemIdx}" class="relative z-[1] pl-10 py-0.5"><span class="absolute left-[12px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-300 border border-white"></span><a href="${transitRouteUrl}" target="_blank" rel="noopener" title="在 Google Maps 打开本段路线" class="tl-transit-pill inline-flex items-center gap-1 text-[11px] text-slate-600 hover:text-sky-700 bg-slate-100/90 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 rounded-full px-2.5 py-0.5 leading-tight transition"><span>${escapeHtml(item.transitFromPrev)}</span><span class="text-[9px] text-sky-600 font-semibold shrink-0">🗺️↗</span></a></div>`
+                  ? `<div data-tl-transit="${itemIdx}" class="relative z-[1] pl-10 py-0.5"><span class="absolute left-[12px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-300 border border-white"></span><a href="${transitRouteUrl}" target="_blank" rel="noopener" title="在 Google Maps 打开本段路线" class="tl-transit-pill inline-flex items-center gap-1 text-[11px] text-slate-600 hover:text-sky-700 bg-slate-100/90 hover:bg-sky-50 border border-slate-200/80 hover:border-sky-300 rounded-full px-2.5 py-0.5 leading-tight transition"><span>${formatTransitTextHtml(item.transitFromPrev)}</span><span class="text-[9px] text-sky-600 font-semibold shrink-0">🗺️↗</span></a></div>`
                   : ""
               }
               <div data-tl-node="${itemIdx}" class="relative z-[1] pl-10 pb-1">
@@ -4004,6 +4037,7 @@ function renderItinerary(container, dayObj) {
                     ${renderTagBadge(item.tag, item.isHard)}
                     ${renderRiskBadge(item.riskLevel)}
                     ${renderCashOnlyBadge(item.cashOnly)}
+                    ${renderTransitPayBadge(item.transitPay)}
                   </div>
                   ${
                     item.aiMealDetail
