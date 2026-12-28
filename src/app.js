@@ -206,6 +206,7 @@ let state = {
   walkGuideSelectedIdx: 0,
   simTimeEnabled: false,
   simTimeMinutes: null,
+  tlNowPillOpen: false,
 };
 
 let walkGuideMapInst = null;
@@ -3675,6 +3676,11 @@ function updateTimelineNowIndicator() {
   marker.style.top = `${yNow}px`;
   marker.classList.remove("hidden");
 
+  const simStatusEl = document.getElementById("sim-time-status");
+  if (simStatusEl) {
+    simStatusEl.textContent = `${urgent ? "⚠️ " : ""}${statusText}（点击时间轴红点可展开/收起详情胶囊）`;
+  }
+
   const pillClass = urgent
     ? "bg-rose-600 text-white border-rose-700 shadow-md"
     : "bg-white/95 text-rose-700 border-rose-300 shadow-sm";
@@ -3684,20 +3690,34 @@ function updateTimelineNowIndicator() {
     ? `<span class="px-1 py-0.2 rounded text-[9px] font-bold ${urgent ? "bg-white/20 text-white" : "bg-rose-100 text-rose-700"}">模拟</span>`
     : "";
 
+  const pillHtml = state.tlNowPillOpen
+    ? `
+      <span class="timeline-now-arrow"></span>
+      <div onclick="toggleTimelineNowPill()" title="点击收起" class="timeline-now-pill inline-flex flex-col rounded-lg border px-2 py-1 backdrop-blur-sm ${pillClass}">
+        <div class="flex items-center gap-1 text-[10px] font-bold leading-tight whitespace-nowrap overflow-hidden">
+          <span>${formatMinutesToHHMM(nowMins)} ${clk.tzLabel}</span>
+          ${simBadge}
+          <span class="font-medium truncate">${urgent ? "⚠️ " : ""}${escapeHtml(statusText)}</span>
+          <span class="ml-1 opacity-60 text-[9px]">✕</span>
+        </div>
+        <div class="w-full h-1 rounded-full ${barTrack} mt-0.5 overflow-hidden">
+          <div class="h-full rounded-full ${barFill}" style="width:${pct}%"></div>
+        </div>
+      </div>
+    `
+    : "";
+
   marker.innerHTML = `
-    <span class="timeline-now-dot"></span>
-    <span class="timeline-now-arrow"></span>
-    <div class="timeline-now-pill inline-flex flex-col rounded-lg border px-2 py-0.5 backdrop-blur-sm ${pillClass}">
-      <div class="flex items-center gap-1 text-[10px] font-bold leading-tight whitespace-nowrap overflow-hidden">
-        <span>${formatMinutesToHHMM(nowMins)} ${clk.tzLabel}</span>
-        ${simBadge}
-        <span class="font-medium truncate">${urgent ? "⚠️ " : ""}${escapeHtml(statusText)}</span>
-      </div>
-      <div class="w-full h-1 rounded-full ${barTrack} mt-0.5 overflow-hidden">
-        <div class="h-full rounded-full ${barFill}" style="width:${pct}%"></div>
-      </div>
-    </div>
+    <button type="button" onclick="toggleTimelineNowPill()" aria-label="查看当前时间进度" title="${formatMinutesToHHMM(nowMins)} ${clk.tzLabel} · ${escapeHtml(statusText)}（点击展开/收起）" class="timeline-now-hit">
+      <span class="timeline-now-dot"></span>
+    </button>
+    ${pillHtml}
   `;
+}
+
+function toggleTimelineNowPill() {
+  state.tlNowPillOpen = !state.tlNowPillOpen;
+  updateTimelineNowIndicator();
 }
 
 function renderItinerary(container, dayObj) {
@@ -3847,6 +3867,7 @@ function renderItinerary(container, dayObj) {
               <span id="sim-time-readout" class="font-mono font-bold text-rose-700 bg-white px-2 py-0.5 rounded border border-rose-200">${formatMinutesToHHMM(curSim)}</span>
             </div>
             <input id="sim-time-slider" type="range" min="${simRange.min}" max="${simRange.max}" step="5" value="${curSim}" oninput="onSimTimeInput(this.value)" class="w-full accent-rose-600 cursor-pointer h-1.5" />
+            <div id="sim-time-status" class="text-[10px] text-rose-700 font-medium truncate"></div>
             <div class="flex items-center justify-between gap-1 flex-wrap text-[10px]">
               <div class="flex items-center gap-1 flex-wrap">
                 <button type="button" onclick="setSimTimePreset(${Math.max(simRange.min, firstM - 20)})" class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-100 text-rose-800 border border-rose-200 font-medium">首项前</button>
@@ -3885,41 +3906,43 @@ function renderItinerary(container, dayObj) {
             return `
               ${
                 item.transitFromPrev
-                  ? `<div data-tl-transit="${itemIdx}" class="relative pl-10 py-0.5"><span class="absolute left-[12px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-300 border border-white"></span><div class="inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100/90 border border-slate-200/80 rounded-full px-2.5 py-0.5 leading-tight"><span>${escapeHtml(item.transitFromPrev)}</span></div></div>`
+                  ? `<div data-tl-transit="${itemIdx}" class="relative z-[1] pl-10 py-0.5"><span class="absolute left-[12px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-slate-300 border border-white"></span><div class="tl-transit-pill inline-flex items-center gap-1 text-[11px] text-slate-500 bg-slate-100/90 border border-slate-200/80 rounded-full px-2.5 py-0.5 leading-tight"><span>${escapeHtml(item.transitFromPrev)}</span></div></div>`
                   : ""
               }
-              <div data-tl-node="${itemIdx}" class="relative pl-10 pb-1">
-                <div class="absolute left-0 top-0.5 w-8 h-8 rounded-full ${t.bg} flex items-center justify-center border-2 border-white shadow-sm z-[3]">
+              <div data-tl-node="${itemIdx}" class="relative z-[1] pl-10 pb-1">
+                <div class="tl-node-icon absolute left-0 top-0.5 w-8 h-8 rounded-full ${t.bg} flex items-center justify-center border-2 border-white shadow-sm">
                   <i data-lucide="${t.icon}" class="w-4 h-4"></i>
                 </div>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-xs font-bold text-[#1b365d]">${escapeHtml(item.time)}</span>
-                  ${renderTagBadge(item.tag, item.isHard)}
-                  ${renderRiskBadge(item.riskLevel)}
-                  ${renderCashOnlyBadge(item.cashOnly)}
-                </div>
-                ${
-                  item.aiMealDetail
-                    ? `<button type="button" onclick="openSavedMealDetail('${dayObj.date}', ${itemIdx})" class="text-left inline-flex items-center gap-1.5 mt-0.5 text-[15px] font-bold text-slate-900 hover:text-orange-700 leading-snug transition"><span>${escapeHtml(item.title)}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-orange-100 text-orange-800">详情</span></button>`
-                    : item.walkFoodGuide
-                    ? `<button type="button" onclick="openWalkFoodGuide('${dayObj.date}', ${itemIdx})" class="text-left inline-flex items-center gap-1.5 mt-0.5 text-[15px] font-bold text-slate-900 hover:text-amber-700 leading-snug transition"><span>${escapeHtml(item.title)}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">🍡 逛吃攻略</span></button>`
-                    : `<div class="inline-flex items-center gap-1.5 mt-0.5 text-[15px] font-bold text-slate-900 leading-snug"><span>${escapeHtml(item.title)}</span></div>`
-                }
-                <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(item.detail)}</p>
-                ${renderRiskNoteHtml(item)}
-                <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
-                  ${renderMapButtons(item, city)}
-                  ${renderBookingButton(item)}
+                <div class="tl-node-body">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-bold text-[#1b365d]">${escapeHtml(item.time)}</span>
+                    ${renderTagBadge(item.tag, item.isHard)}
+                    ${renderRiskBadge(item.riskLevel)}
+                    ${renderCashOnlyBadge(item.cashOnly)}
+                  </div>
                   ${
-                    item.walkFoodGuide && Array.isArray(item.walkFoodGuide.stops) && item.walkFoodGuide.stops.length
-                      ? `<button type="button" onclick="openWalkFoodGuide('${dayObj.date}', ${itemIdx})" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition">🍡 逛吃攻略 (${item.walkFoodGuide.stops.length}处)</button>`
-                      : ""
+                    item.aiMealDetail
+                      ? `<button type="button" onclick="openSavedMealDetail('${dayObj.date}', ${itemIdx})" class="text-left inline-flex items-center gap-1.5 mt-0.5 text-[15px] font-bold text-slate-900 hover:text-orange-700 leading-snug transition"><span>${escapeHtml(item.title)}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-orange-100 text-orange-800">详情</span></button>`
+                      : item.walkFoodGuide
+                      ? `<button type="button" onclick="openWalkFoodGuide('${dayObj.date}', ${itemIdx})" class="text-left inline-flex items-center gap-1.5 mt-0.5 text-[15px] font-bold text-slate-900 hover:text-amber-700 leading-snug transition"><span>${escapeHtml(item.title)}</span><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">🍡 逛吃攻略</span></button>`
+                      : `<div class="inline-flex items-center gap-1.5 mt-0.5 text-[15px] font-bold text-slate-900 leading-snug"><span>${escapeHtml(item.title)}</span></div>`
                   }
-                  ${
-                    showMealBtn
-                      ? `<button type="button" onclick="openMealModal('${dayObj.date}', ${itemIdx})" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 transition">🍽️ AI 推荐餐厅</button>`
-                      : ""
-                  }
+                  <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(item.detail)}</p>
+                  ${renderRiskNoteHtml(item)}
+                  <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                    ${renderMapButtons(item, city)}
+                    ${renderBookingButton(item)}
+                    ${
+                      item.walkFoodGuide && Array.isArray(item.walkFoodGuide.stops) && item.walkFoodGuide.stops.length
+                        ? `<button type="button" onclick="openWalkFoodGuide('${dayObj.date}', ${itemIdx})" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition">🍡 逛吃攻略 (${item.walkFoodGuide.stops.length}处)</button>`
+                        : ""
+                    }
+                    ${
+                      showMealBtn
+                        ? `<button type="button" onclick="openMealModal('${dayObj.date}', ${itemIdx})" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 transition">🍽️ AI 推荐餐厅</button>`
+                        : ""
+                    }
+                  </div>
                 </div>
               </div>
             `;
