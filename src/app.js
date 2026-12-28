@@ -3869,28 +3869,28 @@ function generateTripKml() {
     "ccdb2777",
   ];
 
+  const NATIVE_ICONS = [
+    { id: "icon-1602-9C27B0", abgr: "ffb0279c" }, // hotel bed (purple)
+    { id: "icon-1504-0288D1", abgr: "ffd18802" }, // airport (blue)
+    { id: "icon-1716-0288D1", abgr: "ffd18802" }, // train station (blue)
+    { id: "icon-1532-0288D1", abgr: "ffd18802" }, // bus terminal (blue)
+    { id: "icon-1577-F57C00", abgr: "ff007cf5" }, // restaurant (orange)
+    { id: "icon-1534-FBC02D", abgr: "ff2dc0fb" }, // cafe / snack (amber)
+    { id: "icon-1729-0097A7", abgr: "ffa79700" }, // scenic sight / vista (teal)
+    { id: "icon-1502-757575", abgr: "ff757575" }, // backup (gray star)
+  ];
+
   const stylesXml = `
-    <Style id="style-hotel">
-      <IconStyle><color>ffaa4488</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/lodging.png</href></Icon></IconStyle>
-    </Style>
-    <Style id="style-airport">
-      <IconStyle><color>ffd27619</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/airports.png</href></Icon></IconStyle>
-    </Style>
-    <Style id="style-station">
-      <IconStyle><color>ffbd6b02</color><scale>1.05</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/rail.png</href></Icon></IconStyle>
-    </Style>
-    <Style id="style-meal">
-      <IconStyle><color>ff007cf5</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/dining.png</href></Icon></IconStyle>
-    </Style>
-    <Style id="style-snack">
-      <IconStyle><color>ff0ba0f5</color><scale>1.05</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/coffee.png</href></Icon></IconStyle>
-    </Style>
-    <Style id="style-sight">
-      <IconStyle><color>ff7b8900</color><scale>1.1</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/camera.png</href></Icon></IconStyle>
-    </Style>
-    <Style id="style-backup">
-      <IconStyle><color>ff757575</color><scale>0.95</scale><Icon><href>https://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle>
-    </Style>
+    ${NATIVE_ICONS.map(
+      (ic) => `
+    <Style id="${ic.id}">
+      <IconStyle>
+        <color>${ic.abgr}</color>
+        <scale>1</scale>
+        <Icon><href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href></Icon>
+      </IconStyle>
+    </Style>`
+    ).join("")}
     ${ROUTE_COLORS.map(
       (c, i) => `
     <Style id="style-route-${i}">
@@ -3913,13 +3913,21 @@ function generateTripKml() {
   const seenCoords = new Set();
   const coordKey = (lat, lng, bucket) => `${bucket}:${lat.toFixed(4)},${lng.toFixed(4)}`;
 
-  const makePointPm = (name, lat, lng, styleId, descLines) => {
-    const desc = (descLines || []).filter(Boolean).join("\n");
+  const makePointPm = (name, lat, lng, styleId, descLines, placeQuery) => {
+    const queryStr = String(placeQuery || name || "").replace(/^【[^】]+】/, "").trim();
+    const gmapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(queryStr);
+    const fullLines = [...(descLines || []).filter(Boolean), `📍 Google Maps 地点详情：${gmapsUrl}`];
+    const desc = fullLines.join("\n");
     return `
       <Placemark>
         <name>${escapeXml(name)}</name>
+        <address>${escapeXml(queryStr)}</address>
         <description>${escapeXml(desc)}</description>
         <styleUrl>#${styleId}</styleUrl>
+        <ExtendedData>
+          <Data name="地点检索名"><value>${escapeXml(queryStr)}</value></Data>
+          <Data name="Google Maps 详情"><value>${escapeXml(gmapsUrl)}</value></Data>
+        </ExtendedData>
         <Point><coordinates>${lng.toFixed(6)},${lat.toFixed(6)},0</coordinates></Point>
       </Placemark>`;
   };
@@ -3938,7 +3946,8 @@ function generateTripKml() {
       !IS_FRIEND_APP && h.cancelDeadline ? `最晚免费退订日：${h.cancelDeadline}` : "",
       h.note ? `备注：${h.note}` : "",
     ];
-    folders.hotels.push(makePointPm(title, h.lat, h.lng, "style-hotel", lines));
+    const hotelQuery = h.mapsQuery || `${h.name} ${h.city || ""}`.trim();
+    folders.hotels.push(makePointPm(title, h.lat, h.lng, "icon-1602-9C27B0", lines, hotelQuery));
     seenCoords.add(coordKey(h.lat, h.lng, "hotel"));
   });
 
@@ -3987,7 +3996,6 @@ function generateTripKml() {
       const last = curSeg.pts[curSeg.pts.length - 1];
       if (last) {
         if (Math.abs(last[0] - lat) < 0.0002 && Math.abs(last[1] - lng) < 0.0002) return;
-        // Break line on inter-city jumps (>18 km) so cross-city transit is never drawn
         if (haversineKm(last[0], last[1], lat, lng) > 18) {
           breakSegment();
         }
@@ -4013,12 +4021,13 @@ function generateTripKml() {
             s.whatToOrder ? `${isSight ? "看什么/怎么玩" : "点什么/逛什么"}：${s.whatToOrder}` : "",
             s.note ? `备注：${s.note}` : "",
           ];
+          const q = s.mapsQuery || s.name;
           if (isBk) {
             const k = coordKey(s.lat, s.lng, "backup");
             if (!seenCoords.has(k)) {
               seenCoords.add(k);
               const prefix = isSight ? "【备选·景点】" : "【备选·小吃】";
-              folders.backups.push(makePointPm(`${prefix}${s.name}`, s.lat, s.lng, "style-backup", lines));
+              folders.backups.push(makePointPm(`${prefix}${s.name}`, s.lat, s.lng, "icon-1502-757575", lines, q));
             }
           } else {
             addRoutePoint(s.lat, s.lng, s.name);
@@ -4026,13 +4035,13 @@ function generateTripKml() {
               const k = coordKey(s.lat, s.lng, "sight");
               if (!seenCoords.has(k)) {
                 seenCoords.add(k);
-                folders.sights.push(makePointPm(s.name, s.lat, s.lng, "style-sight", lines));
+                folders.sights.push(makePointPm(s.name, s.lat, s.lng, "icon-1729-0097A7", lines, q));
               }
             } else {
               const k = coordKey(s.lat, s.lng, "snack");
               if (!seenCoords.has(k)) {
                 seenCoords.add(k);
-                folders.snacks.push(makePointPm(s.name, s.lat, s.lng, "style-snack", lines));
+                folders.snacks.push(makePointPm(s.name, s.lat, s.lng, "icon-1534-FBC02D", lines, q));
               }
             }
           }
@@ -4049,10 +4058,10 @@ function generateTripKml() {
       }
 
       if (isTransitItem(it) && !it.aiMealDetail) {
-        // Inter-city transit breaks the local sightseeing line instead of drawing a cross-city jump
         breakSegment();
         const stName = (it.mapsQuery || it.title || "").trim();
         const isAirport = /空港|机场|Airport/i.test(stName);
+        const isBus = /バス|巴士/.test(stName);
         const key = `${it.lat.toFixed(3)},${it.lng.toFixed(3)}`;
         if (!transitMap.has(key)) {
           transitMap.set(key, {
@@ -4060,6 +4069,7 @@ function generateTripKml() {
             lat: it.lat,
             lng: it.lng,
             isAirport,
+            isBus,
             entries: [],
           });
         }
@@ -4073,6 +4083,7 @@ function generateTripKml() {
           /Soft Cream|冰激凌|冰淇淋|咖啡|帕菲|茶屋/.test(it.title || "") && !/午餐|晚餐/.test(it.title || "");
         const isBk = isBackupItem(it);
         const name = d?.name || it.title;
+        const q = d?.mapsQuery || it.mapsQuery || name;
         const lines = [
           `日期时段：${timePrefix}`,
           d?.cuisine ? `菜系：${d.cuisine}` : "",
@@ -4089,25 +4100,26 @@ function generateTripKml() {
           const k = coordKey(it.lat, it.lng, "backup");
           if (!seenCoords.has(k)) {
             seenCoords.add(k);
-            folders.backups.push(makePointPm(`【备选·餐厅】${name}`, it.lat, it.lng, "style-backup", lines));
+            folders.backups.push(makePointPm(`【备选·餐厅】${name}`, it.lat, it.lng, "icon-1502-757575", lines, q));
           }
         } else if (isSnackStandalone) {
           const k = coordKey(it.lat, it.lng, "snack");
           if (!seenCoords.has(k)) {
             seenCoords.add(k);
-            folders.snacks.push(makePointPm(name, it.lat, it.lng, "style-snack", lines));
+            folders.snacks.push(makePointPm(name, it.lat, it.lng, "icon-1534-FBC02D", lines, q));
           }
         } else {
           const k = coordKey(it.lat, it.lng, "meal");
           if (!seenCoords.has(k)) {
             seenCoords.add(k);
-            folders.meals.push(makePointPm(name, it.lat, it.lng, "style-meal", lines));
+            folders.meals.push(makePointPm(name, it.lat, it.lng, "icon-1577-F57C00", lines, q));
           }
         }
         return;
       }
 
       const isBk = isBackupItem(it);
+      const q = it.mapsQuery || (it.mapsLocations && it.mapsLocations[0]?.query) || it.title;
       const lines = [
         `日期时段：${timePrefix}`,
         it.tag ? `状态/门票：${it.tag}` : "",
@@ -4119,14 +4131,14 @@ function generateTripKml() {
         const k = coordKey(it.lat, it.lng, "backup");
         if (!seenCoords.has(k)) {
           seenCoords.add(k);
-          folders.backups.push(makePointPm(`【备选·景点】${it.title}`, it.lat, it.lng, "style-backup", lines));
+          folders.backups.push(makePointPm(`【备选·景点】${it.title}`, it.lat, it.lng, "icon-1502-757575", lines, q));
         }
       } else {
         addRoutePoint(it.lat, it.lng, it.title);
         const k = coordKey(it.lat, it.lng, "sight");
         if (!seenCoords.has(k)) {
           seenCoords.add(k);
-          folders.sights.push(makePointPm(it.title, it.lat, it.lng, "style-sight", lines));
+          folders.sights.push(makePointPm(it.title, it.lat, it.lng, "icon-1729-0097A7", lines, q));
         }
       }
     });
@@ -4157,13 +4169,19 @@ function generateTripKml() {
   });
 
   transitMap.forEach((st) => {
+    const stStyle = st.isAirport
+      ? "icon-1504-0288D1"
+      : st.isBus
+      ? "icon-1532-0288D1"
+      : "icon-1716-0288D1";
     folders.transit.push(
       makePointPm(
         st.name,
         st.lat,
         st.lng,
-        st.isAirport ? "style-airport" : "style-station",
-        [`类别：${st.isAirport ? "机场" : "车站 / 巴士站"}`, ...st.entries]
+        stStyle,
+        [`类别：${st.isAirport ? "机场" : st.isBus ? "巴士总站" : "铁路 / 地铁站"}`, ...st.entries],
+        st.name
       )
     );
   });
