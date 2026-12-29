@@ -1,6 +1,6 @@
 # 2027冬·东京北海道行程助手 — Antigravity 交接文档（HANDOVER）
 
-> 面向 **Antigravity**（AI 编程 Agent）的总入口交接文档。所有数据均基于最新版 [`src/app.js`](./src/app.js)（`150` 个函数）与双端产物 `index.html`（`567,792` 字节）/ `friend.html`（`565,428` 字节，预设 `2027.02.v24`）**实测核查**。
+> 面向 **Antigravity**（AI 编程 Agent）的总入口交接文档。所有数据均基于最新版 [`src/app.js`](./src/app.js)（`167` 个函数）与双端产物 `index.html`（`629,079` 字节）/ `friend.html`（`626,715` 字节，预设 `2027.02.v25`）**实测核查**。
 
 ## 1. 文档索引（配套 4 件套）
 
@@ -8,7 +8,7 @@
 |---|---|
 | [`README.md`](./README.md) | 项目总览、在线地址、技术栈、本地验证与 GitHub Pages 部署 |
 | [`TRIP_RULES.md`](./TRIP_RULES.md) | 行程规划规则、硬性节点定义、交通支付规范、已核实交通/营业/停运约束 |
-| [`COMPONENT_DESIGN.md`](./COMPONENT_DESIGN.md) | 全部组件、DOM ID、数据 Schema、150 个函数索引、Firebase 与 Gemini 架构 |
+| [`COMPONENT_DESIGN.md`](./COMPONENT_DESIGN.md) | 全部组件、DOM ID、数据 Schema、167 个函数索引、Firebase 与 Gemini 架构 |
 | [`HANDOVER.md`](./HANDOVER.md) | 环境坑点、安全红线、验收清单、后续路线图与开场指令（本文件） |
 
 ---
@@ -16,13 +16,14 @@
 ## 2. 环境与已知坑点（必读）
 
 1. **单源双产原则**：修改行程数据统一改 [`data/trip-presets.json`](./data/trip-presets.json)，修改交互逻辑统一改 [`src/app.js`](./src/app.js)，然后运行 `node tools/build_and_sync.mjs`（加 `--sync-firebase` 同步预设到 Firebase `/presets`），**严禁直接手改 `index.html` 的 JS 逻辑**，否则下次构建会被 `src/app.js` 覆盖。
-2. **常量命名纠偏**：交通监测走廊的真实顶层变量名是 **`CORRIDORS`**（不是 `TRAFFIC_ROUTES`；主页面含 3 座机场 + 11 段地面走廊共 14 项，朋友版含 2 座机场 + 10 段地面走廊共 12 项）。
+2. **常量命名纠偏**：交通监测走廊的真实顶层变量名是 **`CORRIDORS`**（不是 `TRAFFIC_ROUTES`；主页面含 3 座机场 + 11 段地面走廊共 14 项，朋友版含 2 座机场 + 10 段地面走廊共 12 项）；全局弹性备选池的顶层变量名是 **`BACKUP_POOL`**（来自 `presets.backupPool`，共 69 项）。
 3. **滚动跳顶坑点**：严禁在任何地方恢复 `scrollIntoView()`；日期条必须使用纯横向 `strip.scrollTo()`；背景 `pullAllFromCloud()` 必须保留 `JSON.stringify` diff 判断。
 4. **Gemini 联网与氦模型坑点**：启用 `tools: [{ google_search: {} }]` 时**严禁同时传 `responseMimeType` 或 `responseSchema`**（会直接报 HTTP 400）；默认模型为 `gemini-helium`（API 默认 `thinkingLevel=high`），需维持 `:streamGenerateContent?alt=sse` 流式传输 + `thinkingLevel: "low"/"medium"` + 过滤 `part.thought` + `Load failed` 自动重试，防止移动端 Safari 联网长等待断流。
 5. **维基菜图坑点**：英文维基 `gsrnamespace=6` 文件搜索对 `jingisukan`/`kaisendon` 返回 0 图；必须维持 `prop=pageimages&gsrnamespace=0` + `DISH_JA_MAP` + `referrerpolicy="no-referrer"`，且不永久缓存失败结果。
 6. **双端同步隔离坑点**：朋友端的 AI 当日贴士/明日提醒、勾选状态与个人日程写入 `friend/` 子路径；衔接日（`02/11`、`02/24`）仅共同段写入 `timelines/{date}`，绝不覆盖对方个人航班段；13 处二选一方案切换状态统一写入共享路径 `altChoices/{date}_{idx}`。
 7. **二选一连续节点与重绘坑点**：`selectTimelineAlternative()` 必须调用顶层 `render()`（不可直接无参调 `renderItinerary()`）；当相邻两个节点均为二选一时（如 `2/17` `[5]→[6]`），须在后一节点的 `alternatives[j].transitByPrevAlt[prevAltIdx]` 中定义全部 `2×2` 组合的中间交通。
 8. **Google Maps 路线跳转坑点**：官方 `maps/dir/?api=1` 不支持 `departure_time`（勿拼接非官方 `data=` 参数以免手机端失效）；`buildTransitRouteUrl()` 中须优先判定公交关键词（且用 `巴士(?!站|总站|停)` 防止“步行至巴士站”误判为 `transit`）。
+9. **PR-3 动态屏蔽语料坑点**：`collectActiveItineraryCorpus()` 严禁把 `item.detail` 纳入匹配语料（`detail` 常在备注中提及 `Suage+`、`旭川拉面村` 等平替，纳入会导致误屏蔽真正未入排程的备选）；仅扫描活跃时间轴的 `title`、`mapsQuery`、`aiMealDetail.name` 及 `walkFoodGuide.stops` 中 `!s.isBackup` 的主点位。`CITIES` 经度字段名为 `lon` 而非 `lng`，且美瑛富良野的 `cityKey` 为 `BieiFurano`。
 
 ---
 

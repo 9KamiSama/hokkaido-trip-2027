@@ -1,5 +1,5 @@
 {
-  "version": "2027.02.v24",
+  "version": "2027.02.v25",
   "updatedAt": "2026-12-28T03:00:59.972Z",
   "cities": {
     "Tokyo": {
@@ -449,28 +449,29 @@
       "mapsQuery": "釧路プリンスホテル"
     },
     {
-      "id": "h-friend-nippori",
-      "profiles": [
-        "friend"
-      ],
-      "city": "东京(日暮里)",
+      "id": "h-friend-9h-narita",
+      "city": "成田",
       "cityKey": "Tokyo",
-      "name": "日暮里站周边酒店 (待定/自订)",
+      "name": "9h 九小时胶囊旅馆 成田机场 T2 (Nine Hours Narita Airport)",
       "checkIn": "2027-02-24",
       "checkOut": "2027-02-25",
       "nights": 1,
-      "roomType": "单人房（返程中转过夜）",
+      "roomType": "胶囊舱位（成田 T2 第 2 停车场 B1F · 24h 入住）",
       "jpy": null,
       "cad": null,
-      "usd": null,
-      "status": "待订",
-      "cancelDeadline": null,
-      "link": "https://www.google.com/maps/search/?api=1&query=%E6%97%A5%E6%9A%AE%E9%87%8C%E9%A7%85+%E3%83%9B%E3%83%86%E3%83%AB",
-      "linkLabel": "日暮里周边酒店",
-      "note": "2/24 晚 21:00 抵羽田 T2 后乘电车约 45 分钟直达日暮里（末班至 00:05），避免晚点错过双机场大巴；次日早 06:05 乘京成 Skyliner 5 号 36 分钟直达成田机场 T2（空港第2ビル駅）。",
-      "lat": 35.7278,
-      "lng": 139.771,
-      "mapsQuery": "JR日暮里駅"
+      "cny": 249.23,
+      "status": "已预付",
+      "cancelDeadline": "2027-02-23",
+      "link": "https://ninehours.co.jp/narita",
+      "linkLabel": "9h 官网",
+      "profiles": [
+        "friend"
+      ],
+      "note": "已于去哪儿实付 CNY 249.23（14:00–次日 05:00 可入住，北京时间 2027-02-23 22:59 前免费取消）。直连成田 T2 第 2 停车场 B1F，次日 06:40 退房步 3 分钟直达国泰值机柜台！⚠️ 2/24 晚 ADO80 21:00 抵羽田，须赶 21:23 / 21:43 / 21:48 末班赴成田电车；若晚点超 25 分赶不上，当场改乘京急→山手线宿日暮里 + 次日 06:05 Skyliner 兜底。",
+      "friendNote": "已于去哪儿实付 CNY 249.23（14:00–次日 05:00 可入住，北京时间 2027-02-23 22:59 前免费取消）。直连成田 T2 第 2 停车场 B1F，次日 06:40 退房步 3 分钟直达国泰值机柜台！⚠️ 2/24 晚 ADO80 21:00 抵羽田，须赶 21:23 / 21:43 / 21:48 末班赴成田电车；若晚点超 25 分赶不上，当场改乘京急→山手线宿日暮里 + 次日 06:05 Skyliner 兜底。",
+      "lat": 35.7736,
+      "lng": 140.3868,
+      "mapsQuery": "ナインアワーズ成田空港"
     }
   ],
   "tickets": [
@@ -860,33 +861,10 @@
       "cancelDeadline": null,
       "link": "https://www.airdo.jp/",
       "linkLabel": "AIR DO 官网",
-      "note": "2027-02-24（周三）19:05 女满别机场直飞 → 21:00 抵达羽田空港第2航站楼（免费手提与托运）。抵达后乘京急线转 JR 山手线（约 45 分钟，末班至 00:05）前往日暮里住宿。",
-      "stationJp": "女満別空港 (MMB) → 羽田空港第2ターミナル (HND T2) / 羽田 → 日暮里",
-      "buyGuide": "18:00 前在女满别机场办 AIR DO 值机托运（冰爪放托运、应急药物随身）。21:00 抵羽田 T2 后下 B1F 乘京急线至品川转 JR 山手线内回约 45 分抵「日暮里」（¥590，支持 Suica / 非接触信用卡 / 现金，平日 21:07–00:05 密集发车）。",
+      "note": "2027-02-24（周三）19:05 女满别机场直飞 → 21:00 抵达羽田空港第 2 航站楼（免费托运 20kg）。抵达后乘 21:23 / 21:43 / 21:48 京急→京成线直奔成田 T2 入住 9h 胶囊（约 23:35–23:55 办理入住）。",
+      "stationJp": "女満別空港 (MMB) → 羽田空港第2ターミナル (HND T2) / 羽田 → 空港第2ビル (成田T2)",
+      "buyGuide": "18:00 前在女满别机场办 AIR DO 值机托运（免费 20kg，冰爪放托运、凝血因子随身）。21:00 抵羽田 T2 取行李后下 B1F 乘京急快特/急行（21:23→23:15 或 21:43→23:35 / 21:48→23:54，约 ¥1,810，直刷 Suica）赴成田 T2 入住 9h 胶囊。⚠️ 末班 21:48 死线：若航班晚点超 25 分赶不上，当场改乘京急→品川换山手线宿日暮里（末班 00:05），次日 06:05 Skyliner 赴成田 T2 兜底！",
       "category": "flight"
-    },
-    {
-      "id": "t-friend-skyliner",
-      "profiles": [
-        "friend"
-      ],
-      "date": "2027-02-25",
-      "time": "06:05~06:41",
-      "title": "京成 Skyliner 5 号（京成日暮里 → 成田机场 T2）",
-      "stationJp": "京成日暮里 → 空港第2ビル（成田T2）",
-      "openDate": "乘车前 1 个月可购电子优惠票",
-      "status": "待预订",
-      "jpy": 2580,
-      "priceNote": "正价 ¥2,580（官网优惠约 ¥2,310）",
-      "cancelDeadline": null,
-      "link": "https://www.keisei.co.jp/keisei/tetudou/skyliner/cn/",
-      "linkLabel": "京成 Skyliner 官网",
-      "buyGuide": "全车指定席（36 分钟直达）。① 推荐官网提前购买外籍优惠电子票（约 ¥2,310，到日暮里站 Skyliner 自助机扫二维码秒换指定席车票）；② 也可当日在京成日暮里站售票机现场买（支持信用卡/Suica/现金，或刷 Suica 进站+单买 ¥1,300 特急券）。⚠️ 务必在「空港第2ビル」下车（T2），勿坐过站到 T1！",
-      "note": "推荐 Skyliner 5 号 06:05→06:41（稳赶 07:50 国泰截止值机）；备选 3 号 05:45→06:22 或 7 号 06:25→07:05。",
-      "actionTags": [
-        "需扫码换票"
-      ],
-      "category": "transit"
     },
     {
       "id": "t-friend-cx-ret",
@@ -895,16 +873,16 @@
       ],
       "date": "2027-02-25",
       "time": "08:50–19:30",
-      "title": "回程国际：国泰航空 (东京成田 NRT T2 → 福州 FOC)",
+      "title": "回程国际：国泰航空 CX509 + CX990 (成田 NRT T2 → 香港 → 福州 FOC)",
       "openDate": null,
       "status": "已订",
       "jpy": null,
       "cancelDeadline": null,
       "link": "https://www.cathaypacific.com/",
       "linkLabel": "国泰航空官网",
-      "note": "2027-02-25（周四）08:50 成田机场第2航站楼 (3F) 起飞 → 19:30 抵达福州（1次中转，免费随身/手提/托运）。起飞前 60 分钟（07:50）截止值机，推荐乘 06:05 日暮里发 Skyliner 5 号（06:41 到空港第2ビル駅）。",
-      "stationJp": "成田空港第2ターミナル (NRT T2) → 福州長楽 (FOC)",
-      "buyGuide": "07:50 截止值机与托运（T2 3F 出发大厅）；确认冰爪在托运行李内、凝血因子及病情证明随身携带。",
+      "note": "2027-02-25（周四）08:50 成田第 2 航站楼 3F 起飞 → 13:25 抵香港 T1 → 17:45 转 CX990 → 19:30 抵达福州长乐 T2。",
+      "stationJp": "成田空港第2ターミナル (NRT T2) → 香港 (HKG T1) → 福州長楽 (FOC T2)",
+      "buyGuide": "CX509（08:50 成田 T2 → 13:25 香港 T1，5h35m）→ 香港转机 4h20m → CX990（17:45 香港 T1 → 19:30 福州长乐 T2，1h45m），含 23kg 托运（缺口程免厦门转高铁）。已住 T2 内 9h 胶囊，06:40 退房步 3 分钟直达 3F 柜台（07:50 截止值机）；确认冰爪放托运、凝血因子及病情证明随身携带。",
       "category": "flight"
     },
     {
@@ -1737,9 +1715,9 @@
         {
           "time": "08:00",
           "scope": "friend",
-          "transitFromPrev": "🚆 京成 Sky Access 08:42~10:22 / 09:13~10:53 (SUICA|现金) 或 🚌 利木津巴士 (非接触式支付|现金)",
+          "transitFromPrev": "🚆 京成 Sky Access 假日图 08:42~10:22 / 09:13~10:53 / 09:49~11:29 (SUICA|现金) 或 🚌 利木津巴士 (非接触式支付|现金)",
           "title": "跨机场移动：成田 T2 → 羽田空港第2航站楼 (HND T2)",
-          "detail": "首选京成 Sky Access（IC ¥1,829 / 票 ¥1,850，不打车；京成不支持信用卡刷卡进站）。⚠️【2/11 公休日时刻表】土休日早间 07:13、07:53 终到京急久里浜（需在京急蒲田换乘）；07:00 后零换乘直达羽田为 08:42~10:22 及 09:13~10:53，比 11:30 汇合宽裕 1 小时+。若红眼过困不想扶箱，可选利木津巴士（¥3,600）车上补觉。",
+          "detail": "2/11 为日本建国纪念日法定假日，运行【土休日时刻表】！首选京成 Sky Access 羽田直达班次（IC ¥1,829，2026/11/21 改正土休日图确认：08:42~10:22 / 09:13~10:53 / 09:49~11:29；注意 7 点档 07:13/07:53 开往京急久里浜不直达羽田）。若红眼航班太困可选利木津巴士直达羽田 T2（¥3,600，全程补觉）。",
           "type": "transit",
           "tag": "现场购票",
           "mapsQuery": "羽田空港 第2ターミナル",
@@ -3143,7 +3121,7 @@
           "time": "17:00",
           "transitFromPrev": "🚇 地铁南北线「札幌 → 大通/薄野」(SUICA|非接触式支付|现金) + 🚶 步行 3 分钟",
           "title": "狸小路商店街逛吃（含 Queen's Soft Cream Cafe）",
-          "detail": "全长约 900 米有顶棚防雪拱廊（1–7 丁目），冬季避风雪逛街首选！先在 3 丁目 moyuk SAPPORO 1F 打卡 Queen's Soft Cream Cafe 鲜奶冰淇淋，再顺路逛药妆/唐吉诃德/小食，步行 4–5 分钟直达晚餐汤咖喱。",
+          "detail": "全长约 900 米有顶棚防雪拱廊（1–7 丁目），冬季避风雪逛街首选！先在 3 丁目 moyuk SAPPORO 1F 打卡 Queen's Soft Cream Cafe 鲜奶冰淇淋，再顺路逛药妆/唐吉诃德/小食，步行 4–5 分钟直达晚餐汤咖喱。 💡【免干等技巧】若晚餐吃 GARAKU 本店，17:00 逛狸小路前可先绕去店门口发券机取整理券扫码看进度，再回头轻松逛街！",
           "type": "spot",
           "mapsQuery": "狸小路商店街 札幌",
           "scope": "shared",
@@ -3212,7 +3190,7 @@
           "time": "18:30",
           "transitFromPrev": "🚶 狸小路 3 丁目往东步行至 GARAKU（南3条东2丁目）· 约 10–12 分钟",
           "title": "晚餐 · 札幌汤咖喱 GARAKU（南3条东2丁目新址）",
-          "detail": "已搬至南3条东2丁目（二条市场旁，晚市 17:00–21:00 / L.O. 20:30），门口扫码取号。若不想多走 10 分钟可一键切右方「Suage+」，或去夜帕菲佐藤旁 2 分钟的姐妹店 TREASURE / sitatte sapporo 店。",
+          "detail": "已搬至南3条东2丁目（二条市场旁，晚市 17:00–21:00 / L.O. 20:30），不可预约且晚高峰常排 1 小时+（有时 19:00 汤底售罄停发券），建议 17:00 逛狸小路前先绕去门口发券机取号扫码看进度！若雪大不想走地面 10 分钟，可一键切右方「Suage+」，或改去地下直通チカホ的「GARAKU sitatte sapporo 店」（支持 EPARK）及佐藤旁 2 分钟的姐妹店 TREASURE。",
           "type": "food",
           "mapsQuery": "スープカレー GARAKU 札幌本店",
           "mapsLocations": [
@@ -3257,7 +3235,7 @@
             {
               "label": "🍛 GARAKU 本店（南3条东2丁目）",
               "title": "晚餐 · 札幌汤咖喱 GARAKU（南3条东2丁目新址）",
-              "detail": "已搬至南3条东2丁目（晚市 17:00–21:00 / L.O. 20:30），和风高汤派招牌嫩炖鸡腿。若想零绕路可切右方 Suage+，或佐藤旁 2 分钟的姐妹店 TREASURE。",
+              "detail": "已搬至南3条东2丁目（二条市场旁，晚市 17:00–21:00 / L.O. 20:30），不可预约且晚高峰常排 1 小时+（有时 19:00 汤底售罄停发券），建议 17:00 逛狸小路前先绕去门口发券机取号扫码看进度！若雪大不想走地面 10 分钟，可一键切右方「Suage+」，或改去地下直通チカホ的「GARAKU sitatte sapporo 店」（支持 EPARK）及佐藤旁 2 分钟的姐妹店 TREASURE。",
               "mapsQuery": "スープカレー GARAKU 札幌本店",
               "lat": 43.0584,
               "lng": 141.359,
@@ -3607,7 +3585,7 @@
           "time": "17:15",
           "transitFromPrev": "🚋 步行至西4丁目乘札幌市电外回「西4丁目 → ロープウェイ入口」(25分·¥230·SUICA|非接触式支付|现金) + 🚌 免费接驳巴士(平日17:17起每15分)",
           "title": "藻岩山缆车夜景（风雪大可一键切 JR 塔 T38）",
-          "detail": "日本新三大夜景！冬季上行末班 21:30；山麓站购票 ¥2,100 可刷卡（半山/山顶售票机仅现金）。⚠️ 若遇大风雪或体力偏累，可一键切右方室内平替「JR 塔展望室 T38（¥740）」。",
+          "detail": "日本新三大夜景！冬季上行末班 21:30；山麓站购票 ¥2,100 可刷卡（半山/山顶售票机仅现金）。⚠️ 若遇大风雪或体力偏累，可一键切右方室内平替「JR 塔展望室 T38（¥740）」。 ⏳【排队预期】2 月晴天两段缆车往返排队常需 60–90 分钟，如风雪起雾或太累直接一键切 T38。",
           "type": "spot",
           "tag": "现场购票",
           "mapsQuery": "札幌もいわ山ロープウェイ 山麓駅",
@@ -3631,7 +3609,7 @@
             {
               "label": "🚠 藻岩山缆车夜景（¥2,100）",
               "title": "藻岩山缆车夜景（日本新三大夜景）",
-              "detail": "冬季平日 17:17 起每 15 分钟有免费接驳车往返电停与山麓站，缆车上行末班 21:30；山麓站售票可刷卡 ¥2,100（半山/山顶机仅现金）。山顶极寒注意防风保暖。",
+              "detail": "冬季平日 17:17 起每 15 分钟有免费接驳车往返电停与山麓站，缆车上行末班 21:30；山麓站售票可刷卡 ¥2,100（半山/山顶机仅现金）。山顶极寒注意防风保暖。 ⏳ 2 月晴天两段缆车往返排队常需 60–90 分钟，下山若晚于 20:00 可就近室内用餐。",
               "mapsQuery": "札幌もいわ山ロープウェイ 山麓駅",
               "mapsLocations": [
                 {
@@ -3674,7 +3652,7 @@
           "time": "20:00",
           "transitFromPrev": "🚌 接驳车下山 + 🚋 札幌市电「ロープウェイ入口 → 東本願寺前」(10分·¥230·SUICA|非接触式支付|现金) + 🚶 步行 5 分钟",
           "title": "晚餐 · えびそば一幻 鲜虾拉面（薄野总本店 · 仅现金）",
-          "detail": "甘虾熬制浓郁虾汤拉面（¥1,090 起、无贝类），⚠️ 仅收现金（不收卡/电子货币）。营业至凌晨 3 点，若风雪大或太累可弹性改在酒店/札幌站附近就餐。",
+          "detail": "甘虾熬制浓郁虾汤拉面（¥1,090 起、无贝类），⚠️ 仅收现金（不收卡/电子货币）。营业至凌晨 3 点，若风雪大或太累可弹性改在酒店/札幌站附近就餐。 💡 若藻岩山下山已过 20:00 且寒风不想室外排长队，可灵活改在薄野/札幌站室内商场吃热拉面平替。",
           "type": "food",
           "mapsQuery": "えびそば一幻 総本店",
           "scope": "shared",
@@ -3769,12 +3747,14 @@
               ],
               "transitPay": "SUICA|现金",
               "transitFromPrev": "🚶 酒店步行至 JR 札幌站 · 约 7 分钟",
-              "transitOrigin": "ホテルモントレエーデルホフ札幌"
+              "transitOrigin": "ホテルモントレエーデルホフ札幌",
+              "riskLevel": null,
+              "riskNote": ""
             },
             {
               "label": "🌊 晴天顺路停钱函海岸（+25 分）",
               "title": "JR 普通车：札幌 → 钱函海岸（09:16~09:42）→ 小樽",
-              "detail": "晴天限定彩蛋！乘普通车 09:16~09:42（或 09:25~09:56）在「銭函駅」下车（比直达仅多 ¥140），出站步行 1 分钟就是雪白海滩与铁道海景，拍照 20–30 分钟后乘下班普通车续往小樽。",
+              "detail": "晴天限定彩蛋！乘普通车 09:16~09:42（或 09:25~09:56）在「銭函駅」下车（比直达仅多 ¥140），出站步行 1 分钟看雪白海滩与铁道海景（⚠️ 下沙滩阶梯冬季易结冰，请套冰爪或仅在上方平路拍），20–30 分钟后乘下班普通车续往小樽。",
               "mapsQuery": "JR札幌駅",
               "mapsLocations": [
                 {
@@ -3792,7 +3772,9 @@
               ],
               "transitPay": "SUICA|现金",
               "transitFromPrev": "🚶 酒店步行至 JR 札幌站 · 约 7 分钟",
-              "transitOrigin": "ホテルモントレエーデルホフ札幌"
+              "transitOrigin": "ホテルモントレエーデルホフ札幌",
+              "riskLevel": "medium",
+              "riskNote": "出钱函站下沙滩的水泥阶梯冬季常被积雪半埋结冰，务必套上冰爪再下阶梯；若雪厚封阶仅在上方平路看海拍照即可。"
             }
           ]
         },
@@ -3912,12 +3894,12 @@
                 "isSight": true
               },
               {
-                "name": "LeTAO 本店（2F 喫茶 + 3F 免费钟楼）",
+                "name": "LeTAO 本店（3F 免费钟楼 + 1F 试吃外带）",
                 "isBackup": false,
                 "tag": "必吃生芝士",
                 "openHours": "09:30–19:00（2F 喫茶 L.O. 17:30）",
-                "whatToOrder": "只吃本店 2F 才有的未冷冻「生双层芝士蛋糕（生ドゥーブルフロマージュ）」奇迹口感套餐（约 ¥1,200–¥1,500），顺便免费登 3F 钟楼俯瞰雪屋顶！",
-                "note": "普通冷冻版新千岁机场就有，本店 2F 未冷冻版口感完全不同。",
+                "whatToOrder": "优先登 3F 免费钟楼俯瞰雪屋顶 + 1F 试吃/外带（2F 堂食「生双层芝士蛋糕」套餐 ¥1,700 且强制每人必点 1 品，设为可选，把坐下堂食胃容量留给北一厅！）。",
+                "note": "刚吃完三角市场且后面还要坐北一厅 + 吃晚饭，避免 2.5 小时连塞 4 顿甜品过饱。",
                 "mapsQuery": "ルタオ本店 小樽",
                 "lat": 43.1912,
                 "lng": 141.0073,
@@ -3940,7 +3922,7 @@
                 "isBackup": false,
                 "tag": "顺路买手信",
                 "openHours": "六花亭 09:30–17:30 / 史努比茶屋 09:30–17:30",
-                "whatToOrder": "六花亭 2F 甜品角（雪融芝士/泡芙配免费咖啡），史努比茶屋买限定小樽玻璃/和风周边。",
+                "whatToOrder": "六花亭 2F 甜品角（雪融芝士/泡芙配免费咖啡，不占正餐胃口，顺路买伴手礼）。",
                 "note": "紧邻北菓楼，几步路顺道逛完。",
                 "mapsQuery": "六花亭 小樽運河店",
                 "lat": 43.1922,
@@ -3954,7 +3936,7 @@
                 "isBackup": false,
                 "tag": "167盏煤油灯",
                 "openHours": "三号馆 10:00–18:00 / 北一厅 09:00–17:30",
-                "whatToOrder": "在 167 盏手工煤油灯摇曳的旧石仓库里喝招牌「皇家奶茶」或吃 8 层彩虹冰淇淋。",
+                "whatToOrder": "在 167 盏手工煤油灯摇曳的旧石仓库里喝招牌「皇家奶茶」(¥780) 或点蛋糕套餐（每人必点 1 品，仅现金/PayPay；注：馆内软冰淇淋已停售，8 层彩虹冰在隔壁三号馆テラス）。",
                 "note": "⚠️ 周三（2/17）北一厅仅提供饮品与甜品（不供餐食），正好喝热茶歇脚。",
                 "mapsQuery": "北一ホール 小樽",
                 "lat": 43.193,
@@ -4564,18 +4546,18 @@
       "friend": true,
       "departTime": "08:30 JR旭川站出发",
       "hotelName": "露樱GRAND酒店旭川站前店 (Day 2/2)",
-      "notes": "美瑛白金线巴士与JR富良野线冬季低频！午间在美瑛站旁吃「ファミリーレストラン だいまる」炸猪排咖喱乌冬；傍晚逛精灵露台可零绕路连逛隔壁 2 月限定「富良野欢寒村（¥500）」，乘 18:00 Evening Shuttle 回富良野站吃「くまげら」晚餐，再搭 20:47 JR 末班返旭川（21:47 到）。",
+      "notes": "09:40 旭川 9 号台乘道北 39 路直坐终点「白金温泉」(11:08) 赏白须瀑布（冬季不动滝林间步道完全不除雪，为保防滑安全与稳赶 12:00 返美瑛巴士，取消提前下车走林道！）；14:52 美瑛駅北侧乘快速薰衣草号（请 14:40 前到站台）直达精灵露台；20:47 末班 JR 富良野线全线无 IC 卡务必提前买纸质票！",
       "timeline": [
         {
           "time": "09:40",
           "transitFromPrev": "🚶 酒店步行至 JR 旭川站 9 号巴士站台 · 约 3 分钟",
           "transitOrigin": "ホテルルートインGrand旭川駅前",
           "transitPay": "非接触式支付|现金·整理券",
-          "title": "道北巴士 39 路白金线直达（旭川 9 号台 → 不動の滝 · 09:40~11:04）",
+          "title": "道北巴士 39 路白金线直达（旭川 9 号台 → 白金温泉终点 · 09:40~11:08）",
           "type": "transit",
           "tag": "硬性节点",
           "isHard": true,
-          "detail": "取消旧版 08:40 JR 折腾换乘！旭川站前 9 号台 09:40 一车直达白金温泉（11:04 抵不動の滝 / 11:08 抵终点白金温泉），支持信用卡触碰或抽整理券付现金（不支持 Suica）。",
+          "detail": "旭川站前 9 号台 09:40 一车直坐终点「白金温泉」（11:08 抵达，支持非接触信用卡或抽整理券付现金，不支持 Suica）。⚠️ 冬季不动滝林间步道完全不除雪（积雪超 1 米、暗冰摔倒风险高），勿在不动滝提前下车！",
           "mapsQuery": "JR旭川駅",
           "mapsLocations": [
             {
@@ -4583,58 +4565,30 @@
               "query": "JR旭川駅"
             },
             {
-              "label": "中途：白金不動の滝",
-              "query": "白金不動の滝"
-            },
-            {
-              "label": "终点：白ひげの滝",
-              "query": "白ひげの滝"
+              "label": "终点：白金温泉 / 白ひげの滝",
+              "query": "白金温泉 美瑛"
             }
           ],
           "lat": 43.7627,
           "lng": 142.3586
         },
         {
-          "time": "11:04",
-          "transitFromPrev": "🚶 不动滝站下车步行进入蓝河林间步道 · 约 2 分钟",
-          "transitOrigin": "白金不動の滝",
-          "title": "不动滝 → 蓝河林间步道 → 白须瀑布（11:55 硬截点）",
+          "time": "11:08",
+          "transitFromPrev": "🚶 白金温泉巴士终点站平路步行至蓝河大桥 · 约 3 分钟",
+          "transitOrigin": "白金温泉 美瑛",
+          "title": "白须瀑布 & 蓝河大桥（直坐终点白金温泉 · 11:55 硬截点）",
           "type": "spot",
           "tag": "免门票",
-          "riskLevel": "medium",
-          "riskNote": "林间雪道约 1km+ 有结冰坡度，务必穿防滑靴/冰爪；若大雪导致巴士晚点，直接熔断坐到终点只看白须瀑布。",
-          "detail": "11:04 不动滝站下车沿蓝河林间雪道漫步约 1km+ 至蓝河大桥赏冰蓝白须瀑布与蒸汽雾凇（删去冬季全被雪封的白天青池与四季彩之丘）。⚠️ 11:55 务必抵达白金温泉站赶 12:00 返美瑛班次！",
+          "detail": "直接坐到终点「白金温泉」站，平路步行 3 分钟上蓝河大桥从容俯瞰不结冰的钴蓝美瑛川与雪崖冰瀑雾凇（删去冬季不除雪的不动滝野雪林道与被雪全埋的白天青池）。桥面注意防滑，冷了可进旁边白金观光中心/温泉酒店大堂暖身！⚠️ 11:55 准时回站赶 12:00 返美瑛巴士（错过下班要等 13:14，会误午饭与下午富良野巴士）。",
           "mapsQuery": "白ひげの滝",
           "mapsLocations": [
             {
-              "label": "白金不動の滝",
-              "query": "白金不動の滝"
-            },
-            {
-              "label": "白须瀑布",
+              "label": "白须瀑布（蓝河大桥）",
               "query": "白ひげの滝"
             }
           ],
           "lat": 43.4754,
-          "lng": 142.6401,
-          "alternatives": [
-            {
-              "label": "🥾 不动滝+林间步道+白须瀑布（晴雪连走）",
-              "title": "不动滝 → 蓝河林间步道 → 白须瀑布（11:55 硬截点）",
-              "detail": "11:04 不动滝站下车走蓝河林间步道（约 1km+，穿防滑靴/冰爪）串联白须瀑布与蒸汽雾凇。⚠️ 11:55 硬截点到白金温泉站赶 12:00 返程车！",
-              "mapsQuery": "白ひげの滝",
-              "transitFromPrev": "🚶 不动滝站下车步行进入蓝河林间步道 · 约 2 分钟",
-              "transitOrigin": "白金不動の滝"
-            },
-            {
-              "label": "❄️ 晚点熔断：直坐终点白须瀑布",
-              "title": "白须瀑布 & 蓝河大桥（雪天巴士晚点熔断方案）",
-              "detail": "若大雪导致 39 路晚点超 10 分钟或林间步道积雪过深，不下不动滝、直接坐到终点「白金温泉」站步行 3 分钟专心拍白须瀑布，确保稳赶 12:00 返美瑛班次。",
-              "mapsQuery": "白ひげの滝",
-              "transitFromPrev": "🚶 白金温泉巴士终点站步行至蓝河大桥 · 约 3 分钟",
-              "transitOrigin": "白金温泉 美瑛"
-            }
-          ]
+          "lng": 142.6401
         },
         {
           "time": "12:40",
@@ -4687,7 +4641,7 @@
           "type": "transit",
           "tag": "硬性节点",
           "isHard": true,
-          "detail": "一车直达精灵露台门口（63 分钟，¥860）！无需在富良野站转车，刚好卡点 16:00 欢寒村开园与精灵露台蓝调亮灯。⚠️ ふらのバス不支持 Suica，请备好现金并上车抽整理券（或提前注册ふらのPASS）。",
+          "detail": "一车直达精灵露台门口（63 分钟，¥860）！官方时刻确认「美瑛(本通) 14:50 → 美瑛駅(JR站北侧) 14:52」，务必 14:40 前到 JR 美瑛站北侧「美瑛駅」站台候车（错过下班为 16:42）。⚠️ ふらのバス不支持 Suica，请备好现金并上车抽整理券（或提前注册ふらのPASS）。",
           "mapsQuery": "JR美瑛駅",
           "mapsLocations": [
             {
@@ -5751,10 +5705,10 @@
       "hotelName": "钏路王子酒店 (Day 1/2)",
       "notes": "⭐ 朋友同行最后一天！08:30 共同流冰漫步（高危防滑注意），11:00 一起在宇登吕吃「らーめん 波飛沫」第一波告别早午餐；下午朋友乘 12:20 知床机场巴士赴女满别机场搭 19:05 ADO80 飞羽田并宿日暮里，你乘 14:30 斜里巴士接 16:06 JR 钏网本线赴钏路。",
       "friendMeta": {
-        "title": "上午流冰漫步 · 19:05飞羽田 & 住日暮里",
+        "title": "上午流冰漫步 · 19:05飞羽田 → 宿成田 T2 9h 胶囊",
         "departTime": "08:00 退房 · 08:30 流冰漫步 · 12:20 机场巴士",
-        "hotelName": "日暮里站周边酒店 (1晚)",
-        "notes": "⭐ 共同行程最后一天！08:30 流冰漫步（高危项目，注意防滑防磕碰），11:00 两人一起在宇登吕吃「らーめん 波飛沫」告别早午餐。⚠️ 12:20 知床机场巴士不停知床第一酒店，饭后步行 3 分钟至宇登吕温泉BT上车；19:05 ADO80 抵羽田 21:00 后乘京急转山手线赴日暮里过夜（末班至 00:05），彻底避免航班晚点风险。",
+        "hotelName": "9h 九小时 成田机场 T2 (1晚·已预付)",
+        "notes": "⭐ 共同行程最后一天！08:30 流冰漫步（高危项目，注意防滑防磕碰），11:00 两人一起在宇登吕吃「らーめん 波飛沫」告别早午餐。⚠️ 12:20 知床机场巴士不停知床第一酒店，饭后步行 3 分钟至宇登吕温泉 BT 上车；19:05 ADO80 21:00 抵羽田后赶 21:23/21:43/21:48 京急→京成线赴成田 T2 入住 9h 胶囊（⚠️ 21:48 为末班死线，若航班晚点超 25 分赶不上，当场改宿日暮里 + 次日 06:05 Skyliner 兜底）。",
         "nearby": [
           "女满别机场 2F 伴手礼与热食",
           "日暮里站前便利店采购次日早餐"
@@ -5828,7 +5782,7 @@
           "scope": "owner",
           "transitFromPrev": "🚶 步行至宇登吕温泉巴士总站",
           "title": "【朋友】知床机场巴士 → 女满别机场 (19:05 ADO80飞羽田)",
-          "detail": "12:20 宇登吕 BT 发（不停知床第一酒店）→ 14:34 抵女满别机场 (MMB)，机场 2F 吃奥芝商店后乘 19:05 AIR DO ADO80 飞羽田（21:00 到）转电车宿日暮里。",
+          "detail": "12:20 宇登吕 BT 发（不停知床第一酒店）→ 14:34 抵女满别机场 (MMB)，机场 2F 吃奥芝商店后乘 19:05 AIR DO ADO80 飞羽田（21:00 到），转末班电车赴成田 T2 宿 9h 胶囊。",
           "type": "friend",
           "tag": "硬性节点",
           "isHard": true,
@@ -6066,12 +6020,12 @@
         {
           "time": "21:23",
           "scope": "friend",
-          "transitFromPrev": "🚆 羽田 T2 B1F 京急线 → 品川换 JR 山手线内回（约 45 分 · ¥590 · SUICA|非接触式支付|现金）",
-          "title": "羽田 T2 → 日暮里电车 & 入住日暮里酒店",
-          "detail": "为防航班晚点错过双机场大巴，今晚住日暮里！平日 21:00 后羽田第1·第2航站楼站京急班次（至品川约15–19分，转 JR 山手线内回约20分到日暮里）：21:07 / 21:23(快特) / 21:30 / 21:43(快特) / 21:48 / 21:59 / 22:13 / 22:25 / 22:35 / 22:50 / 23:06 / 23:16 / 23:25 / 23:42 / 23:49；末班衔接日暮里 00:05(快特)→00:20品川→00:25山手线→00:50到。备选：东京单轨电车→浜松町转山手线（¥730，末班 00:05→00:50）。",
+          "transitFromPrev": "🚆 京急快特/急行 21:23 / 21:43~23:35 / 21:48~23:54 直达或转京成本线赴空港第2ビル（约 1h50m · ¥1,810 · SUICA|非接触式支付|现金）",
+          "title": "羽田 T2 → 成田 T2 末班电车 & 入住 9h 成田 T2",
+          "detail": "已预付成田 T2 第 2 停车场 B1F「9h 九小时胶囊」（CNY 249.23，14:00–次日 05:00 可入住，次日步 3 分钟直达国泰柜台）！21:00 抵羽田取行李后（约 21:20–21:30）立刻下 B1F 乘京急快特/急行：21:23→23:15（京成成田转 1 站约 8 分）或 21:43→23:35（直达快特）/ 21:48→23:54（直达急行）抵「空港第2ビル」。⚠️ 末班死线 21:48：若 ADO80 晚点超 25 分赶不上，立即改乘京急→品川换山手线宿日暮里（末班 00:05），次日 06:05 Skyliner 兜底！",
           "type": "hotel",
           "tag": "现场购票",
-          "mapsQuery": "JR日暮里駅",
+          "mapsQuery": "ナインアワーズ成田空港",
           "mapsLocations": [
             {
               "label": "羽田第1·2T京急站",
@@ -6082,9 +6036,9 @@
               "query": "JR日暮里駅"
             }
           ],
-          "lat": 35.7278,
-          "lng": 139.771,
-          "transitOrigin": "羽田空港 第2ターミナル"
+          "lat": 35.7736,
+          "lng": 140.3868,
+          "transitOrigin": "羽田空港第1・第2ターミナル駅"
         }
       ],
       "nearby": [
@@ -6199,57 +6153,28 @@
       "id": "day-2027-02-25-friend",
       "date": "2027-02-25",
       "weekday": "周四",
-      "title": "日暮里 Skyliner → 成田 T2 返福州 (08:50)",
+      "title": "成田 T2 9h 退房 → 国泰 CX509 + CX990 返福州 (08:50)",
       "cityKey": "Tokyo",
       "friend": false,
       "profiles": [
         "friend"
       ],
-      "departTime": "05:50 退房步行至京成日暮里站（推荐 06:05 Skyliner 5号）",
+      "departTime": "06:40 退房步 3 分钟直达 T2 3F 国泰柜台",
       "hotelName": "温暖的家 (福州)",
-      "notes": "搭乘国泰航空 08:50 成田第2航站楼 (T2 3F) 起飞 → 19:30 抵达福州（1次中转，起飞前 60 分钟 07:50 截止值机）。京成 Skyliner 从日暮里 36 分钟直达「空港第2ビル駅」，请勿坐过站到 T1！",
+      "notes": "✈️ 返程收官日！已住成田 T2 内 9h 胶囊（零车程零换乘），06:40 退房步行约 3 分钟直达 T2 3F 国泰柜台（07:50 截止值机）。CX509 (08:50→13:25 HKG) 转 CX990 (17:45→19:30 福州长乐 T2)，冰爪放托运、凝血因子随身携带！",
       "timeline": [
         {
-          "time": "06:05",
+          "time": "06:40",
           "scope": "friend",
-          "transitFromPrev": "🚶 日暮里酒店步行至京成日暮里站 · 约 3–5 分钟",
-          "title": "京成 Skyliner 5 号 (日暮里 → 成田机场 T2 · 空港第2ビル駅)",
-          "detail": "官方平日下り时刻（全席指定席 ¥2,580，36分钟直达，支持官网提前购票/车站售票机）：Skyliner 1号 05:25→06:01；Skyliner 3号 05:45→06:22；推荐 Skyliner 5号 06:05→06:41（提前2h09m到最稳）；备选 Skyliner 7号 06:25→07:05（Skyliner 9号 06:45→07:23 较紧不建议）。⚠️ 务必在「空港第2ビル駅 (成田T2)」下车！",
-          "type": "transit",
-          "tag": "需预约",
-          "isHard": true,
-          "mapsQuery": "JR日暮里駅",
-          "mapsLocations": [
-            {
-              "label": "出发：京成日暮里駅",
-              "query": "京成日暮里駅"
-            },
-            {
-              "label": "下车：空港第2ビル駅(T2)",
-              "query": "空港第2ビル駅"
-            }
-          ],
-          "lat": 35.7281,
-          "lng": 139.7706,
-          "transitPay": "已预购·eticket|SUICA|现金",
-          "transitOrigin": "JR日暮里駅"
-        },
-        {
-          "time": "06:50",
-          "scope": "friend",
-          "transitFromPrev": "🚶 空港第2ビル駅步行 2 分钟至第2航站楼 3F 出发大厅",
-          "title": "成田机场 T2 国泰航空值机托运 & 早餐",
-          "detail": "07:50 截止值机托运；确认防滑冰爪放托运行李、凝血因子与病情证明随身登机。过安检后在 T2 吃早餐补水。",
+          "transitFromPrev": "🚶 9h 胶囊（第 2 停车场 B1F）航站楼内步行至 T2 3F 出发大厅 · 约 3 分钟",
+          "transitOrigin": "ナインアワーズ成田空港",
+          "title": "9h 成田 T2 退房 → 国泰 CX509 值机托运 & 早餐",
+          "detail": "10:00 前退房，06:40 出门步行 3 分钟直达 T2 3F 国泰柜台（07:50 截止值机与托运，含 23kg 托运）。确认防滑冰爪放托运行李、凝血因子与中英文病情证明随身登机，过安检后吃早餐补水。",
           "type": "food",
           "tag": "硬性节点",
           "isHard": true,
-          "mapsQuery": "成田空港 第2ターミナル",
-          "mapsLocations": [
-            {
-              "label": "成田空港 第2ターミナル",
-              "query": "成田空港 第2ターミナル"
-            }
-          ],
+          "noAiMeal": true,
+          "mapsQuery": "成田国際空港 第2ターミナル",
           "lat": 35.7732,
           "lng": 140.3874
         },
@@ -6257,35 +6182,25 @@
           "time": "08:50",
           "scope": "friend",
           "transitFromPrev": "🛂 登机口候机登机",
-          "title": "国泰航空返程航班 (东京成田 NRT T2 → 福州 FOC)",
-          "detail": "08:50 NRT T2 起飞 → 19:30 抵达福州（1次中转，含免费随身、手提与托运行李）。祝一路平安顺遂！",
+          "title": "国泰航空返程 CX509 + CX990 (成田 NRT T2 → 香港 → 福州 FOC)",
+          "detail": "CX509（08:50 成田 T2 → 13:25 香港 T1，5h35m）→ 香港转机 4h20m → CX990（17:45 香港 T1 → 19:30 福州长乐 T2，1h45m），缺口程免厦门转高铁。祝一路平安顺遂！",
           "type": "flight",
-          "tag": "已订",
+          "tag": "硬性航班",
           "isHard": true,
-          "mapsQuery": "成田空港 第2ターミナル",
-          "mapsLocations": [
-            {
-              "label": "出发：成田 T2",
-              "query": "成田空港 第2ターミナル"
-            },
-            {
-              "label": "到达：福州 FOC",
-              "query": "福州长乐国际机场"
-            }
-          ],
+          "mapsQuery": "成田国際空港 第2ターミナル",
           "lat": 35.7732,
           "lng": 140.3874
         },
         {
-          "time": "13:00",
+          "time": "13:25",
           "scope": "friend",
-          "title": "午餐 · 机上餐食 / 中转候机用餐",
-          "detail": "中转期间注意补充水分与舒展身体，旅途圆满收官。",
+          "transitFromPrev": "✈️ 香港国际机场 T1 中转候机（4h20m）",
+          "title": "午餐 · 机上餐食 / 香港机场 T1 中转用餐",
+          "detail": "13:25 抵香港国际机场 T1，转机间隙充分补水活动下肢，17:45 乘 CX990 直飞福州长乐 T2（19:30 抵达）。",
           "type": "food",
-          "tag": "途中简餐",
-          "mapsQuery": "福州长乐国际机场",
-          "lat": 25.9351,
-          "lng": 119.6633
+          "tag": "中转用餐",
+          "noAiMeal": true,
+          "mapsQuery": "Hong Kong International Airport"
         }
       ],
       "nearby": [
@@ -6615,6 +6530,1419 @@
       "profiles": [
         "owner"
       ]
+    }
+  ],
+  "backupPool": [
+    {
+      "id": "bp-hkd-hasesuto",
+      "name": "ハセガワストア（长谷川商店）やきとり弁当",
+      "cityKey": "Hakodate",
+      "category": "meal",
+      "lat": 41.7664,
+      "lng": 140.7159,
+      "hours": "07:00–22:00",
+      "closedDay": "无休",
+      "tip": "A类夜宵/快餐备选：函馆限定现烤猪肉大葱串便当，小号¥680仅轻食、当正餐选中心/大号(¥800–¥920)。⚠️ 务必跟店员说「塩味・ワインなし（盐味免喷红酒）」。",
+      "payMethod": "刷卡/电子支付/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥680–¥920",
+      "mapsQuery": "ハセガワストア ベイエリア店 函館",
+      "matchKeywords": [
+        "ハセガワストア",
+        "长谷川商店",
+        "やきとり弁当"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-hkd-tsugaruya",
+      "name": "津軽屋食堂（函馆老派昭和食堂）",
+      "cityKey": "Hakodate",
+      "category": "meal",
+      "lat": 41.7712,
+      "lng": 140.7336,
+      "hours": "10:30–16:00",
+      "closedDay": "周三/周四",
+      "tip": "A类周五午餐保底：仅 2/12 周五午市可用（2/11 周四休），自选热菜、炸猪排咖喱与定食分量足、无贝类雷区。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥850–¥1,500",
+      "mapsQuery": "津軽屋食堂 函館",
+      "matchKeywords": [
+        "津軽屋食堂"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-hkd-kantaro",
+      "name": "グルメ回転ずし 函太郎（五棱郭公园店）",
+      "cityKey": "Hakodate",
+      "category": "meal",
+      "lat": 41.7944,
+      "lng": 140.7537,
+      "hours": "11:00–21:00",
+      "closedDay": "无休",
+      "tip": "函馆王牌回转寿司，建议 11:00 开门第一波或 15:00–17:00 错峰避开 90 分长队；点本鲔/鲑鱼籽/松叶蟹避开贝类。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥3,500–¥5,000",
+      "mapsQuery": "グルメ回転ずし 函太郎 五稜郭公園店",
+      "matchKeywords": [
+        "函太郎"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-hkd-clown",
+      "name": "幸运小丑汉堡（函馆站前店）",
+      "cityKey": "Hakodate",
+      "category": "meal",
+      "lat": 41.7728,
+      "lng": 140.7285,
+      "hours": "08:00–22:00",
+      "closedDay": "无休",
+      "tip": "必点中华炸鸡汉堡(¥495) + 芝士肉酱薯条；站前店排队远短于海湾总店。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥800–¥1,200",
+      "mapsQuery": "ラッキーピエロ 函館駅前店",
+      "matchKeywords": [
+        "幸运小丑",
+        "ラッキーピエロ"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-hkd-shinano",
+      "name": "はこだて塩らーめん しなの（信浓盐味拉面）",
+      "cityKey": "Hakodate",
+      "category": "meal",
+      "lat": 41.7731,
+      "lng": 140.7277,
+      "hours": "11:30–14:30 / 17:00–22:00",
+      "closedDay": "周日",
+      "tip": "JR 函馆站步行 2 分钟老牌透明黄金鸡汤盐味拉面，零贝类负担，晚间夜宵极稳。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥900–¥1,200",
+      "mapsQuery": "はこだて塩らーめん しなの",
+      "matchKeywords": [
+        "信浓盐味拉面",
+        "しなの"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-hkd-angelique",
+      "name": "Angelique Voyage（30 分钟可丽饼）",
+      "cityKey": "Hakodate",
+      "category": "dessert",
+      "lat": 41.7669,
+      "lng": 140.7102,
+      "hours": "10:00–17:00",
+      "closedDay": "周一/周二",
+      "tip": "元町必吃 30 分钟赏味期现做可丽饼（草莓千层酥 ¥950），无堂食座且仅现金。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥800–¥950",
+      "mapsQuery": "アンジェリック ヴォヤージュ 函館",
+      "matchKeywords": [
+        "Angelique Voyage"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-hkd-snaffles",
+      "name": "Pastry Snaffle's（函馆轻乳酪蛋糕）",
+      "cityKey": "Hakodate",
+      "category": "dessert",
+      "lat": 41.7659,
+      "lng": 140.7166,
+      "hours": "09:30–19:00",
+      "closedDay": "无休",
+      "tip": "招牌芝士欧姆雷特（原味 4 入 ¥972），金森仓库店与 JR 站店均可顺手买。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥972/4入",
+      "mapsQuery": "ペイストリースナッフルス 金森洋物館店",
+      "matchKeywords": [
+        "Pastry Snaffle"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-hkd-sensyuan",
+      "name": "千秋庵総本家（手作铜锣烧）",
+      "cityKey": "Hakodate",
+      "category": "dessert",
+      "lat": 41.7628,
+      "lng": 140.7192,
+      "hours": "09:30–18:00",
+      "closedDay": "周三",
+      "tip": "百年老铺现烤铜锣烧（¥290 / 黄油款 ¥300），宝来町本店可堂食配抹茶。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥290–¥800",
+      "mapsQuery": "千秋庵総本家 宝来町本店",
+      "matchKeywords": [
+        "千秋庵"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-hkd-tropical",
+      "name": "函馆市热带植物园（猴子泡温泉）",
+      "cityKey": "Hakodate",
+      "category": "spot",
+      "lat": 41.7751,
+      "lng": 140.7859,
+      "hours": "09:30–16:30",
+      "closedDay": "无休",
+      "tip": "冬季限定日本猕猴泡温泉 + 免费足汤，30–45 分钟刚好。⚠️ 门票 ¥300 仅收现金。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥300",
+      "mapsQuery": "函館市熱帯植物園",
+      "matchKeywords": [
+        "热带植物园"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-hkd-goryokaku",
+      "name": "五棱郭塔（冬日雪星俯瞰）",
+      "cityKey": "Hakodate",
+      "category": "spot",
+      "lat": 41.7946,
+      "lng": 140.754,
+      "hours": "09:00–18:00",
+      "closedDay": "无休",
+      "tip": "俯瞰雪白五角星城郭，2027 年 2 月仍为现价 ¥1,200（4 月涨价），20–30 分钟即可。",
+      "payMethod": "刷卡/IC/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,200",
+      "mapsQuery": "五稜郭タワー",
+      "matchKeywords": [
+        "五棱郭塔"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-hkd-mt",
+      "name": "函馆山缆车夜景",
+      "cityKey": "Hakodate",
+      "category": "spot",
+      "lat": 41.7591,
+      "lng": 140.7038,
+      "hours": "10:00–21:00",
+      "closedDay": "无休",
+      "tip": "往返 ¥1,800，上行末班 20:30（20:28 停售），上山前先查山顶实况直播避开浓雾。",
+      "payMethod": "刷卡/IC/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,800",
+      "mapsQuery": "函館山ロープウェイ 山麓駅",
+      "matchKeywords": [
+        "函馆山缆车"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-toya-apekoro",
+      "name": "炭火ダイニング アペコロ（炭烤黄金豚/和牛丼）",
+      "cityKey": "Toya",
+      "category": "meal",
+      "lat": 42.5644,
+      "lng": 140.8245,
+      "hours": "11:00–14:30",
+      "closedDay": "周三/周四",
+      "tip": "A类午餐备选：4.7★ 炭火烤洞爷湖黄金豚/和牛丼 ¥850 起；若周六望羊蹄排队超 35 分钟恐误 12:50 巴士，立刻切换此店！",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,000–¥2,000",
+      "mapsQuery": "炭火ダイニング アペコロ 洞爺湖",
+      "matchKeywords": [
+        "アペコロ"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-toya-ashiyu",
+      "name": "温泉街手汤 & 洞龙之汤足汤",
+      "cityKey": "Toya",
+      "category": "spot",
+      "lat": 42.5651,
+      "lng": 140.8278,
+      "hours": "10:00–16:00",
+      "closedDay": "无休",
+      "tip": "A类顺路弹性：温泉街湖畔免费暖手泡脚（自备小毛巾），14:15–14:45 等车空档极舒服。",
+      "payMethod": "免费",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "免费",
+      "mapsQuery": "洞龍の湯 洞爺湖温泉",
+      "matchKeywords": [
+        "洞龙之汤",
+        "温泉街手汤"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-toya-bonheur",
+      "name": "ガトー・ド・ボヌール（乃之风 1F 甜品咖啡）",
+      "cityKey": "Toya",
+      "category": "dessert",
+      "lat": 42.5649,
+      "lng": 140.8239,
+      "hours": "14:00–18:00",
+      "closedDay": "不定休",
+      "tip": "A类顺路弹性：乃之风酒店 1F 湖景甜品咖啡（咖啡 ¥420–¥460 / 蛋糕套餐 ¥950），仅现金或 PayPay。",
+      "payMethod": "现金/PayPay",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥420–¥950",
+      "mapsQuery": "ガトー・ド・ボヌール 洞爺湖",
+      "matchKeywords": [
+        "ガトー・ド・ボヌール"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-toya-lakehill",
+      "name": "Lake Hill Farm（牧场手工 Gelato）",
+      "cityKey": "Toya",
+      "category": "dessert",
+      "lat": 42.6012,
+      "lng": 140.7885,
+      "hours": "09:00–17:00",
+      "closedDay": "无休",
+      "tip": "A类远距弹性：现做牧场意式冰淇淋（¥400–¥550），距赛罗展望台约 4km，冬季巴士低频仅天气好且班次衔接允许时考虑。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥400–¥550",
+      "mapsQuery": "レークヒル・ファーム 洞爺湖",
+      "matchKeywords": [
+        "Lake Hill Farm",
+        "レークヒル"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-toya-boyotei",
+      "name": "望羊蹄（昭和老牌铁板汉堡排）",
+      "cityKey": "Toya",
+      "category": "meal",
+      "lat": 42.5642,
+      "lng": 140.8229,
+      "hours": "11:00–15:30",
+      "closedDay": "不定休",
+      "tip": "洞爷湖温泉街必吃铁板汉堡排（单点 ¥2,000 + 米饭 ¥350），避开扇贝菜品。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥2,100–¥2,900",
+      "mapsQuery": "レストラン望羊蹄 洞爺湖",
+      "matchKeywords": [
+        "望羊蹄"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-toya-ship",
+      "name": "洞爺湖汽船 冬季游船",
+      "cityKey": "Toya",
+      "category": "spot",
+      "lat": 42.5656,
+      "lng": 140.8249,
+      "hours": "09:00–16:00",
+      "closedDay": "无休",
+      "tip": "冬季每整点一班（45 分钟不停中岛，¥1,800），仅大晴天推荐，风雪天可跳过多睡懒觉。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,800",
+      "mapsQuery": "洞爺湖汽船 駅前桟橋",
+      "matchKeywords": [
+        "洞爺湖汽船",
+        "冬季游船"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-nobo-wasabi",
+      "name": "藤崎わさび園（百年山葵老铺）",
+      "cityKey": "Noboribetsu",
+      "category": "dessert",
+      "lat": 42.4945,
+      "lng": 141.1455,
+      "hours": "10:00–20:00",
+      "closedDay": "不定休",
+      "tip": "A类伴手礼顺路弹性：极乐通百年老铺，札幌买不到的登别限定鬼づけ山葵腌菜(¥1,188)与山葵奶油芝士(¥918，含微量酒糟)。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥918–¥1,188",
+      "mapsQuery": "藤崎わさび園 登別温泉",
+      "matchKeywords": [
+        "藤崎わさび園"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-nobo-onsenichiba",
+      "name": "温泉市场（登别阎魔炒面）",
+      "cityKey": "Noboribetsu",
+      "category": "meal",
+      "lat": 42.494,
+      "lng": 141.145,
+      "hours": "11:30–19:30",
+      "closedDay": "不定休",
+      "tip": "极乐通登别限定辣芝麻酱阎魔炒面 ¥1,280。⚠️ 配料含扇贝与海鲜高汤，忌贝类点餐务必先确认可否去贝。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,280",
+      "mapsQuery": "温泉市場 登別温泉",
+      "matchKeywords": [
+        "温泉市场",
+        "阎魔炒面"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-nobo-ajino",
+      "name": "味の大王 登别温泉店（地狱拉面）",
+      "cityKey": "Noboribetsu",
+      "category": "meal",
+      "lat": 42.4948,
+      "lng": 141.1456,
+      "hours": "11:30–15:00",
+      "closedDay": "周二",
+      "tip": "仅午市营业且仅现金，基础 0 丁目 ¥1,200 仅微辣（可中途加辣），纯肉汤底无贝类雷区。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥1,200",
+      "mapsQuery": "味の大王 登別温泉店",
+      "matchKeywords": [
+        "味の大王",
+        "地狱拉面"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-nobo-konkon",
+      "name": "狐温懇 KONKON（白老鸡蛋布丁/帕菲）",
+      "cityKey": "Noboribetsu",
+      "category": "dessert",
+      "lat": 42.4942,
+      "lng": 141.1453,
+      "hours": "10:00–17:00",
+      "closedDay": "不定休",
+      "tip": "阎魔堂对面现做布丁 ¥450 / 焦糖布蕾帕菲 ¥1,100，避雷含朗姆酒的南瓜蒙布朗款。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥450–¥1,100",
+      "mapsQuery": "登別閻魔堂",
+      "matchKeywords": [
+        "狐温懇",
+        "KONKON"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-spk-hotei",
+      "name": "中国料理 布袋 赤れんがテラス店（大块炸鸡定食）",
+      "cityKey": "Sapporo",
+      "category": "meal",
+      "lat": 43.0641,
+      "lng": 141.3504,
+      "hours": "11:00–15:00 / 17:00–22:00",
+      "closedDay": "无休",
+      "tip": "A类管饱保底：离 miredo 与酒店步 5 分钟，超大块ザンギ炸鸡 6 个定食 ¥940 或炸鸡+麻婆豆腐 ¥930（L.O. 午 14:30）。",
+      "payMethod": "刷卡/电子支付/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥930–¥1,150",
+      "mapsQuery": "中国料理 布袋 赤れんがテラス店",
+      "matchKeywords": [
+        "布袋"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-spk-ippin",
+      "name": "十勝豚丼 いっぴん 札幌ステラプレイス店",
+      "cityKey": "Sapporo",
+      "category": "meal",
+      "lat": 43.0686,
+      "lng": 141.3516,
+      "hours": "11:00–22:00",
+      "closedDay": "无休",
+      "tip": "A类札幌站保底：JR 塔 6F 地下通道直连避风雪，全日无休不午休！炭烤厚切猪里脊盖饭，14:30–16:30 几乎免排。",
+      "payMethod": "刷卡/电子支付/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,150–¥1,820",
+      "mapsQuery": "十勝豚丼 いっぴん 札幌ステラプレイス店",
+      "matchKeywords": [
+        "十勝豚丼",
+        "いっぴん"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-spk-garaku-sitatte",
+      "name": "Soup Curry GARAKU sitatte sapporo店（地下直通）",
+      "cityKey": "Sapporo",
+      "category": "meal",
+      "lat": 43.0649,
+      "lng": 141.3511,
+      "hours": "11:30–15:30 / 17:00–21:00",
+      "closedDay": "不定休",
+      "tip": "A类暴雪平替：地下步行空间チカホ直结（札幌フコク生命越山ビル B1F），支持 EPARK 线上取号，大雪天免走地面 10 分钟！",
+      "payMethod": "刷卡/电子支付/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,500–¥2,000",
+      "mapsQuery": "Soup Curry GARAKU sitatte sapporo店",
+      "matchKeywords": [
+        "GARAKU sitatte"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-spk-treasure",
+      "name": "Soup Curry TREASURE（GARAKU 姐妹店）",
+      "cityKey": "Sapporo",
+      "category": "meal",
+      "lat": 43.0586,
+      "lng": 141.3563,
+      "hours": "11:30–15:30 / 17:00–21:00",
+      "closedDay": "不定休",
+      "tip": "A类汤咖喱备选：GARAKU 姐妹店，距夜帕菲佐藤本店步行仅 2 分钟，本店排长队时绝佳平替。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,500–¥2,000",
+      "mapsQuery": "Soup Curry TREASURE 札幌",
+      "matchKeywords": [
+        "TREASURE"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-spk-suage",
+      "name": "Soup Curry Suage+（薄野本店）",
+      "cityKey": "Sapporo",
+      "category": "meal",
+      "lat": 43.0554,
+      "lng": 141.3531,
+      "hours": "11:30–21:30",
+      "closedDay": "无休",
+      "tip": "距狸小路步 5 分钟，炭烤知床鸡腿与素炸蔬菜，汤底清甜少油，排队通常比 GARAKU 本店略短。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,500–¥2,000",
+      "mapsQuery": "スープカレー Suage+ 札幌",
+      "matchKeywords": [
+        "Suage+"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-spk-garaku-main",
+      "name": "Soup Curry GARAKU 札幌本店（南3条东2丁目）",
+      "cityKey": "Sapporo",
+      "category": "meal",
+      "lat": 43.0584,
+      "lng": 141.359,
+      "hours": "11:30–15:30 / 17:00–21:00",
+      "closedDay": "不定休",
+      "tip": "和风柴鱼高汤系汤咖喱王牌，不可预约，建议 17:00 逛狸小路前先到门口发券机取整理券扫码看进度。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,500–¥2,000",
+      "mapsQuery": "スープカレー GARAKU 札幌本店",
+      "matchKeywords": [
+        "GARAKU 本店",
+        "GARAKU（南3条东2丁目"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-spk-hanamaru-miredo",
+      "name": "根室花丸回转寿司（大同生命 miredo 店）",
+      "cityKey": "Sapporo",
+      "category": "meal",
+      "lat": 43.0648,
+      "lng": 141.3514,
+      "hours": "11:00–22:00",
+      "closedDay": "无休",
+      "tip": "避开 JR 塔 6F 2 小时地狱长队！11:25 提前取号吃三文鱼/本鲔/花咲蟹汤，避开扇贝等贝类。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥2,700–¥4,300",
+      "mapsQuery": "回転寿司 根室花まる 大同生命札幌ビルmiredo店",
+      "matchKeywords": [
+        "miredo"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-spk-hanamaru-stand",
+      "name": "立食い寿司 根室花まる（JR 札幌站店）",
+      "cityKey": "Sapporo",
+      "category": "meal",
+      "lat": 43.0684,
+      "lng": 141.3507,
+      "hours": "11:00–21:00",
+      "closedDay": "无休",
+      "tip": "翻台极快的立食版根室花丸，直连札幌站室内，赶时间时 15 分钟即可开吃。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥2,200–¥3,500",
+      "mapsQuery": "立食い寿司 根室花まる 札幌駅",
+      "matchKeywords": [
+        "札幌駅立食店",
+        "立食い寿司 根室花まる"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-spk-ichigen",
+      "name": "えびそば一幻（薄野总本店 · 鲜虾拉面）",
+      "cityKey": "Sapporo",
+      "category": "meal",
+      "lat": 43.0517,
+      "lng": 141.3489,
+      "hours": "11:00–03:00",
+      "closedDay": "无休",
+      "tip": "红甜虾浓汤（无贝类），单碗 ¥1,090 + 虾饭团 ¥290；21:00 后错峰排更短（建议仍备现金以防现场设备限制）。",
+      "payMethod": "刷卡/PayPay/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,090–¥1,655",
+      "mapsQuery": "えびそば一幻 総本店",
+      "matchKeywords": [
+        "えびそば一幻",
+        "一幻"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-spk-t38",
+      "name": "JR Tower 展望室 T38（室内高空夜景）",
+      "cityKey": "Sapporo",
+      "category": "spot",
+      "lat": 43.0686,
+      "lng": 141.3519,
+      "hours": "10:00–22:00",
+      "closedDay": "无休",
+      "tip": "A类夜景平替：JR 札幌站 38F 全室内暖和零排队（门票 ¥740，最晚入场 21:30），藻岩山大风雪/排长队时秒切此地！",
+      "payMethod": "刷卡/IC/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥740",
+      "mapsQuery": "JRタワー展望室T38",
+      "matchKeywords": [
+        "JR Tower 展望室 T38",
+        "JR 塔 T38"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-spk-buddha",
+      "name": "头大佛殿（真驹内泷野灵园 · 安藤忠雄）",
+      "cityKey": "Sapporo",
+      "category": "spot",
+      "lat": 42.9209,
+      "lng": 141.3627,
+      "hours": "10:00–15:00",
+      "closedDay": "无休",
+      "tip": "A类半日备选：雪埋山丘露佛头 + 摩艾石像，全程平路稳妥；地铁真驹内站换真 108 巴士（单程 ¥500，约 50–60 分），拜观料 ¥1,000（刷卡或千元纸币）。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,000",
+      "mapsQuery": "頭大仏殿 真駒内滝野霊園",
+      "matchKeywords": [
+        "头大佛殿",
+        "頭大仏"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-spk-nanakamado",
+      "name": "夜パフェ専門店 ななかま堂（夜帕菲佐藤备选）",
+      "cityKey": "Sapporo",
+      "category": "dessert",
+      "lat": 43.0558,
+      "lng": 141.3547,
+      "hours": "18:00–24:00",
+      "closedDay": "无休",
+      "tip": "A类夜帕菲备选：若佐藤本店晚间排队超 45 分钟，步行 4 分钟即达的和风精致夜帕菲名店（点单确认无洋酒）。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,800–¥2,400",
+      "mapsQuery": "夜パフェ専門店 ななかま堂 札幌",
+      "matchKeywords": [
+        "ななかま堂"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-spk-queens",
+      "name": "Queen's Soft Cream Cafe（モユクサッポロ 1F）",
+      "cityKey": "Sapporo",
+      "category": "dessert",
+      "lat": 43.0574,
+      "lng": 141.3532,
+      "hours": "10:00–21:00",
+      "closedDay": "无休",
+      "tip": "狸小路旁山中牧场牛奶软冰淇淋（¥500–¥550），⚠️ 仅收现金，避开冬季限定扇贝奶油汤。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥500–¥550",
+      "mapsQuery": "Queen's Soft Cream Cafe 札幌",
+      "matchKeywords": [
+        "Queen's Soft Cream"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-spk-rokkatei",
+      "name": "六花亭 札幌本店（雪こんチーズ & 黄油冰淇淋）",
+      "cityKey": "Sapporo",
+      "category": "dessert",
+      "lat": 43.0667,
+      "lng": 141.3474,
+      "hours": "10:00–17:30",
+      "closedDay": "周三",
+      "tip": "1F 立食限定雪芝士(¥300)/黄油夹心冰淇淋(¥320)，2F 喫茶室 L.O. 16:00（周三定休）。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥300–¥1,000",
+      "mapsQuery": "六花亭 札幌本店",
+      "matchKeywords": [
+        "六花亭札幌本店"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-spk-donguri",
+      "name": "どんぐり (Donguri) 大通店「竹轮面包」",
+      "cityKey": "Sapporo",
+      "category": "dessert",
+      "lat": 43.0598,
+      "lng": 141.3556,
+      "hours": "09:00–20:00",
+      "closedDay": "无休",
+      "tip": "札幌市民灵魂面包店，必买现烤竹轮面包（ちくわパン，约 ¥260）。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥260–¥500",
+      "mapsQuery": "どんぐり 大通店",
+      "matchKeywords": [
+        "どんぐり",
+        "竹轮面包"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-spk-moiwa",
+      "name": "藻岩山缆车夜景",
+      "cityKey": "Sapporo",
+      "category": "spot",
+      "lat": 43.0226,
+      "lng": 141.3228,
+      "hours": "11:00–22:00",
+      "closedDay": "无休",
+      "tip": "往返 ¥2,100（上行末班 21:30），山麓站支持刷卡；2 月晴天往返排队常需 60–90 分钟。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥2,100",
+      "mapsQuery": "札幌もいわ山ロープウェイ 山麓駅",
+      "matchKeywords": [
+        "藻岩山缆车"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-otr-naruto",
+      "name": "若鶏時代 なると 本店（现炸半鸡）",
+      "cityKey": "Otaru",
+      "category": "meal",
+      "lat": 43.1965,
+      "lng": 140.9963,
+      "hours": "11:00–21:00",
+      "closedDay": "无休",
+      "tip": "A类晚餐保底：小樽站步 7 分钟，纯鸡肉无贝类（炸半鸡 ¥1,190，支持刷卡），若桂苑 18:30 赶不上或不定休立即切此店！",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,190–¥1,500",
+      "mapsQuery": "若鶏時代 なると 本店 小樽",
+      "matchKeywords": [
+        "若鶏時代",
+        "なると"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-otr-keien",
+      "name": "中華食堂 桂苑（小樽浇汁炒面）",
+      "cityKey": "Otaru",
+      "category": "meal",
+      "lat": 43.1972,
+      "lng": 140.9969,
+      "hours": "11:00–19:00",
+      "closedDay": "周四",
+      "tip": "都通商店街本地名物浇汁炒面（¥920–¥1,000），19:00 关门须 18:30 前到、仅现金，点单务必说「ホタテ抜き（去扇贝）」。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥920–¥1,175",
+      "mapsQuery": "中華食堂 桂苑 小樽",
+      "matchKeywords": [
+        "桂苑"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-otr-niikuraya",
+      "name": "小樽新倉屋（百年花园团子）",
+      "cityKey": "Otaru",
+      "category": "dessert",
+      "lat": 43.1973,
+      "lng": 140.9951,
+      "hours": "07:45–17:30",
+      "closedDay": "无休",
+      "tip": "A类顺路小吃：站前店返程顺手买黑芝麻/酱油花园团子（¥120–¥150/串），不占时间。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥120–¥300",
+      "mapsQuery": "小樽新倉屋 駅前店",
+      "matchKeywords": [
+        "新倉屋",
+        "花园团子"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-otr-temiya",
+      "name": "手宫线旧铁道雪道（旧国铁手宫线迹地）",
+      "cityKey": "Otaru",
+      "category": "spot",
+      "lat": 43.1986,
+      "lng": 140.999,
+      "hours": "全天开放",
+      "closedDay": "无休",
+      "tip": "A类顺路拍照：JR 小樽站去运河必经，2/17 雪灯已结束，积雪复古铁轨顺路拍 5 分钟即可。",
+      "payMethod": "免费",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "免费",
+      "mapsQuery": "旧国鉄手宮線 小樽",
+      "matchKeywords": [
+        "手宫线",
+        "手宮線"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-otr-denuki",
+      "name": "出拔小路（复古木楼雪巷）",
+      "cityKey": "Otaru",
+      "category": "spot",
+      "lat": 43.1977,
+      "lng": 141.0024,
+      "hours": "全天开放",
+      "closedDay": "无休",
+      "tip": "A类顺路拍照：小樽运河浅草桥正对面复古木造小巷，傍晚点灯顺路拍外观 3 分钟（巷内海鲜店偏游客向不推荐正餐）。",
+      "payMethod": "免费",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "免费",
+      "mapsQuery": "小樽出抜小路",
+      "matchKeywords": [
+        "出拔小路",
+        "出抜小路"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-otr-musicbox",
+      "name": "小樽音乐盒堂本馆 & 蒸汽钟",
+      "cityKey": "Otaru",
+      "category": "spot",
+      "lat": 43.1903,
+      "lng": 141.008,
+      "hours": "09:00–18:00",
+      "closedDay": "无休",
+      "tip": "A类顺路打卡：LeTAO 斜对面，门口蒸汽钟每 15 分钟喷汽奏乐，拍 5 分钟即可。",
+      "payMethod": "免费",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "免费",
+      "mapsQuery": "小樽オルゴール堂 本館",
+      "matchKeywords": [
+        "音乐盒堂",
+        "蒸汽钟"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-otr-cruise",
+      "name": "小樽运河 冬季暖气游船",
+      "cityKey": "Otaru",
+      "category": "spot",
+      "lat": 43.1984,
+      "lng": 141.0017,
+      "hours": "09:30–18:00",
+      "closedDay": "无休",
+      "tip": "A类风雪平替：40 分钟暖气船棚游运河（日间 ¥1,800 / 夜间 ¥2,000），大风雪不上天狗山时的轻松平替，建议提前官网约。",
+      "payMethod": "刷卡/现金",
+      "noReserve": false,
+      "cardOk": true,
+      "price": "¥1,800–¥2,000",
+      "mapsQuery": "小樽運河クルーズ",
+      "matchKeywords": [
+        "暖气游船",
+        "小樽運河クルーズ"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-otr-tengu",
+      "name": "小樽天狗山缆车夜景",
+      "cityKey": "Otaru",
+      "category": "spot",
+      "lat": 43.182,
+      "lng": 140.9765,
+      "hours": "09:00–20:00",
+      "closedDay": "无休",
+      "tip": "北海道三大夜景 + 2 月限定雪地爱心，往返 ¥2,000（上行末班 19:48/下行 20:00），2/17 日落 17:09。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥2,000",
+      "mapsQuery": "小樽天狗山ロープウェイ",
+      "matchKeywords": [
+        "天狗山缆车"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-otr-zenibako",
+      "name": "钱函海岸（晴天铁道雪海）",
+      "cityKey": "Otaru",
+      "category": "spot",
+      "lat": 43.1444,
+      "lng": 141.161,
+      "hours": "全天开放",
+      "closedDay": "无休",
+      "tip": "札幌→小樽顺路晴天彩蛋（出站仅多 ¥140），⚠️ 下沙滩水泥阶梯冬季结冰，务必套冰爪或在上方平路拍。",
+      "payMethod": "免费",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "免费",
+      "mapsQuery": "銭函駅",
+      "matchKeywords": [
+        "钱函海岸",
+        "銭函"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-asah-ginneko",
+      "name": "烧鸟专门 ぎんねこ（旭川名物新子烧）",
+      "cityKey": "Asahikawa",
+      "category": "meal",
+      "lat": 43.7686,
+      "lng": 142.3612,
+      "hours": "13:00–22:00",
+      "closedDay": "周一",
+      "tip": "A类 2/19 晚备选：5·7 小路复古雪巷炭烤嫩半鸡（¥2,000），不可预约且烤制需 30 分；强制每人 ¥1,000 低消（软饮+小菜），亦可外带。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥2,900–¥3,400",
+      "mapsQuery": "焼鳥専門 ぎんねこ 旭川",
+      "matchKeywords": [
+        "ぎんねこ",
+        "新子烧"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-asah-jiyuken",
+      "name": "自由軒（旭川《孤独的美食家》洋食定食）",
+      "cityKey": "Asahikawa",
+      "category": "meal",
+      "lat": 43.7704,
+      "lng": 142.3614,
+      "hours": "11:30–14:00 / 17:00–20:30",
+      "closedDay": "周日",
+      "tip": "A类晚餐保底：距露樱酒店步 10 分，五郎同款炸多线鱼排+奶油可乐饼定食 ¥1,380（仅现金；午市 14:00 关门，适合 2/18–19 晚市保底）。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥1,380–¥2,030",
+      "mapsQuery": "自由軒 旭川",
+      "matchKeywords": [
+        "自由軒"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-asah-kitasaito",
+      "name": "あさひかわ北彩都花园（JR 站南口雪原）",
+      "cityKey": "Asahikawa",
+      "category": "spot",
+      "lat": 43.7595,
+      "lng": 142.3575,
+      "hours": "全天开放",
+      "closedDay": "无休",
+      "tip": "A类站旁散步：JR 旭川站南口直结步 2 分钟，紧邻忠别川，晴天远眺大雪山，免费安静雪原走 15 分钟即回。",
+      "payMethod": "免费",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "免费",
+      "mapsQuery": "あさひかわ北彩都ガーデン",
+      "matchKeywords": [
+        "北彩都"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-asah-jundog",
+      "name": "北海道四季彩馆 旭川西店（旭川限定 Jun Dog）",
+      "cityKey": "Asahikawa",
+      "category": "dessert",
+      "lat": 43.7629,
+      "lng": 142.3585,
+      "hours": "07:30–21:00",
+      "closedDay": "无休",
+      "tip": "A类车上早餐：JR 旭川站内免跑郊区！选炸鸡排(チキンカツ)米饭热狗让店员微波加热，适合赶动物园巴士或 2/19 去美瑛当早饭。",
+      "payMethod": "刷卡/IC/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥500–¥650",
+      "mapsQuery": "北海道四季彩館 旭川西店",
+      "matchKeywords": [
+        "Jun Dog",
+        "四季彩馆"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-asah-tenkin",
+      "name": "らーめんや天金 四条店（旭川百名店酱油拉面）",
+      "cityKey": "Asahikawa",
+      "category": "meal",
+      "lat": 43.7676,
+      "lng": 142.3627,
+      "hours": "11:00–20:30",
+      "closedDay": "周二",
+      "tip": "2026 百名店旭川第 1（常规 ¥1,100 / 半碗 ¥700 仅现金，L.O. 20:00），有半碗选项不占晚饭肚子。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥700–¥1,100",
+      "mapsQuery": "らーめんや天金 四条店",
+      "matchKeywords": [
+        "らーめんや天金",
+        "天金"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-asah-daikokuya",
+      "name": "旭川成吉思汗 大黒屋（五丁目本店）",
+      "cityKey": "Asahikawa",
+      "category": "meal",
+      "lat": 43.7689,
+      "lng": 142.3578,
+      "hours": "17:00–23:30",
+      "closedDay": "无休",
+      "tip": "鲜嫩羔羊肉无膻味，务必提前 Toreta 预约 17:00 开门首轮或 EPARK 取号。",
+      "payMethod": "刷卡/现金",
+      "noReserve": false,
+      "cardOk": true,
+      "price": "¥3,000–¥4,500",
+      "mapsQuery": "成吉思汗 大黒屋 五丁目支店",
+      "matchKeywords": [
+        "大黒屋",
+        "大黑屋"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-furano-marche",
+      "name": "フラノマルシェ（Furano Marche 富良野市集）",
+      "cityKey": "BieiFurano",
+      "category": "dessert",
+      "lat": 43.3446,
+      "lng": 142.3879,
+      "hours": "10:00–18:00",
+      "closedDay": "无休",
+      "tip": "A类富良野暖身逛吃：距富良野站步 7 分钟，等车可逛 20–30 分钟买牛奶冰淇淋、玉米浓汤与富良野芝士零食。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥400–¥800",
+      "mapsQuery": "フラノマルシェ",
+      "matchKeywords": [
+        "フラノマルシェ",
+        "Furano Marche"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-furano-morinotokei",
+      "name": "珈琲 森の時計（森林手磨咖啡屋）",
+      "cityKey": "BieiFurano",
+      "category": "dessert",
+      "lat": 43.3252,
+      "lng": 142.3563,
+      "hours": "12:00–20:00",
+      "closedDay": "无休",
+      "tip": "A类极寒歇脚：距精灵露台步 5 分钟，坐吧台亲手磨咖啡豆看窗外落雪（咖啡 ¥900 起 / 蛋糕套餐 ¥1,800，L.O. 19:00，免预约可刷卡）。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥900–¥1,800",
+      "mapsQuery": "珈琲 森の時計 富良野",
+      "matchKeywords": [
+        "森の時計"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-furano-yuiga",
+      "name": "唯我独尊（富良野黑咖喱）",
+      "cityKey": "BieiFurano",
+      "category": "meal",
+      "lat": 43.3469,
+      "lng": 142.3905,
+      "hours": "11:00–15:00 / 17:00–20:15",
+      "closedDay": "周一",
+      "tip": "A类富良野晚餐保底：JR 富良野站步 3 分钟，招牌蛋包烟熏香肠黑咖喱 ¥2,000（纯肉无贝类，喊「ルールルル」无限续酱），⚠️ 仅现金。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥1,700–¥2,000",
+      "mapsQuery": "唯我独尊 富良野",
+      "matchKeywords": [
+        "唯我独尊"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-furano-kumagera",
+      "name": "くまげら（富良野生和牛刺身盖饭）",
+      "cityKey": "BieiFurano",
+      "category": "meal",
+      "lat": 43.3465,
+      "lng": 142.3887,
+      "hours": "11:30–21:30",
+      "closedDay": "周三",
+      "tip": "富良野站步 5 分钟，招牌生和牛刺身盖饭 ¥2,500 / 蛋包咖喱 ¥1,600（支持 Visa/Master 刷卡，建议提前 1 天发邮件预约）。",
+      "payMethod": "刷卡/现金",
+      "noReserve": false,
+      "cardOk": true,
+      "price": "¥1,600–¥2,500",
+      "mapsQuery": "くまげら 富良野",
+      "matchKeywords": [
+        "くまげら"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-biei-daimaru",
+      "name": "ファミリーレストラン だいまる（美瑛炸猪排咖喱乌冬）",
+      "cityKey": "BieiFurano",
+      "category": "meal",
+      "lat": 43.5882,
+      "lng": 142.466,
+      "hours": "11:00–15:00",
+      "closedDay": "周三",
+      "tip": "JR 美瑛站步 6 分钟，仅午市营业，招牌美瑛豚炸猪排咖喱乌冬 ¥1,200，14:00 前到店防售罄。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,200–¥1,500",
+      "mapsQuery": "ファミリーレストラン だいまる 美瑛",
+      "matchKeywords": [
+        "だいまる"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-akan-bokke",
+      "name": "ボッケ（Bokke 泥火山雪林步栈道）",
+      "cityKey": "Akan",
+      "category": "spot",
+      "lat": 43.4375,
+      "lng": 144.1066,
+      "hours": "全天开放",
+      "closedDay": "无休",
+      "tip": "A类机动步栈道：距温泉街步 10–15 分钟，平缓环线 30–45 分钟看 100°C 冒泡泥火山融雪冒白烟；优先保 14:30 冰钓，时间充裕再去。",
+      "payMethod": "免费",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "免费",
+      "mapsQuery": "ボッケ自然探勝路 阿寒湖",
+      "matchKeywords": [
+        "ボッケ",
+        "Bokke"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-akan-nabekyu",
+      "name": "郷土料理 奈辺久（阿寒湖公鱼天妇罗/三文鱼午餐）",
+      "cityKey": "Akan",
+      "category": "meal",
+      "lat": 43.4337,
+      "lng": 144.0958,
+      "hours": "11:00–14:00",
+      "closedDay": "周二/周三",
+      "tip": "A类午餐备选：若 ポロンノ 临时不定休，14:00 前可切此店吃公鱼天妇罗定食(¥1,390)或阿寒三文鱼刺身(¥1,550)，仅午市且仅现金。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥1,390–¥2,400",
+      "mapsQuery": "郷土料理 奈辺久 阿寒湖",
+      "matchKeywords": [
+        "奈辺久"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-akan-poronno",
+      "name": "民芸喫茶 ポロンノ（阿伊努传统料理）",
+      "cityKey": "Akan",
+      "category": "meal",
+      "lat": 43.4326,
+      "lng": 144.0919,
+      "hours": "12:30–20:30",
+      "closedDay": "周二",
+      "tip": "阿伊努村内招牌鹿肉盖饭(¥1,200)与发酵土豆饼，无贝类，仅支持现金或 PayPay。",
+      "payMethod": "现金/PayPay",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥1,400–¥1,900",
+      "mapsQuery": "民芸喫茶ポロンノ 阿寒湖",
+      "matchKeywords": [
+        "ポロンノ"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-aba-whitehouse",
+      "name": "レストラン ホワイトハウス（网走铁板牛排/汉堡排）",
+      "cityKey": "Abashiri",
+      "category": "meal",
+      "lat": 44.0205,
+      "lng": 144.2738,
+      "hours": "11:30–14:00 / 17:00–18:00",
+      "closedDay": "周四",
+      "tip": "A类晚餐备选：老牌铁板牛排+汉堡排 ¥1,480（避扇贝菜品），⚠️ 距网走站步 20 分、仅现金且周日晚间易 18:00 早闭售罄。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥1,450–¥1,680",
+      "mapsQuery": "レストラン ホワイトハウス 網走",
+      "matchKeywords": [
+        "ホワイトハウス"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-aba-gohantei",
+      "name": "ごはん亭（网走潮见平价定食屋）",
+      "cityKey": "Abashiri",
+      "category": "meal",
+      "lat": 44.0065,
+      "lng": 144.2798,
+      "hours": "11:00–20:00",
+      "closedDay": "周三",
+      "tip": "A类定食保底：招牌综合定食 ¥1,090 分量扎实（点肉类炸物避贝类），位于潮见坡顶需打车/公交，不支持 IC 卡建议备现金。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥950–¥1,200",
+      "mapsQuery": "ごはん亭 網走",
+      "matchKeywords": [
+        "ごはん亭"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-aba-victoria",
+      "name": "ヴィクトリアステーション 網走駅前店（牛排汉堡排）",
+      "cityKey": "Abashiri",
+      "category": "meal",
+      "lat": 44.0191,
+      "lng": 144.2528,
+      "hours": "10:00–02:00",
+      "closedDay": "无休",
+      "tip": "东横 INN 步行 3–5 分钟，营业至凌晨 2 点，纯牛排汉堡排无贝类，暴雪夜最稳晚餐。",
+      "payMethod": "刷卡/电子支付/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,200–¥2,000",
+      "mapsQuery": "ヴィクトリアステーション 網走駅前店",
+      "matchKeywords": [
+        "ヴィクトリアステーション"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-aba-akari",
+      "name": "炉ばた 燈（網走番屋 · 海景炉端烧/釜饭）",
+      "cityKey": "Abashiri",
+      "category": "meal",
+      "lat": 44.0226,
+      "lng": 144.2768,
+      "hours": "11:00–15:00 / 17:00–21:00",
+      "closedDay": "周二",
+      "tip": "破冰船码头步 5 分钟，点多线鱼/银鲽釜饭控预算（避扇贝/毛蟹），饭后需步 8 分至网走 BT 搭公交或打车回站。",
+      "payMethod": "刷卡/现金",
+      "noReserve": false,
+      "cardOk": true,
+      "price": "¥2,500–¥4,500",
+      "mapsQuery": "炉ばた 燈 網走",
+      "matchKeywords": [
+        "炉ばた 燈"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-shr-heritage",
+      "name": "知床世界遗产中心（宇登吕免费生态馆）",
+      "cityKey": "Shiretoko",
+      "category": "spot",
+      "lat": 44.0725,
+      "lng": 144.9922,
+      "hours": "09:00–16:30",
+      "closedDay": "周二",
+      "tip": "A类流冰漫步备选：紧邻道の駅うとろ，周三 2/24 正常免费开馆！看棕熊/流冰生态实景展并室内避寒。",
+      "payMethod": "免费",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "免费",
+      "mapsQuery": "知床世界遺産センター",
+      "matchKeywords": [
+        "知床世界遗产中心",
+        "知床世界遺産センター"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-shr-soranowa",
+      "name": "レストラン そらのわ（女满别机场 2F 新店）",
+      "cityKey": "Shiretoko",
+      "category": "meal",
+      "lat": 43.8806,
+      "lng": 144.1641,
+      "hours": "10:00–20:00",
+      "closedDay": "无休",
+      "tip": "A类女满别机场备选：原ピリカ旧址 2025/12 新开（餐 L.O. 19:00），若奥芝商店排队或提前售罄可切此店（⚠️ 避开蚬贝拉面，选多线鱼定食或牛丼）。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,600–¥2,200",
+      "mapsQuery": "女満別空港 そらのわ",
+      "matchKeywords": [
+        "そらのわ"
+      ],
+      "tier": "A"
+    },
+    {
+      "id": "bp-shr-okushiba",
+      "name": "奥芝商店 女満飛行店（女满别机场 2F 汤咖喱）",
+      "cityKey": "Shiretoko",
+      "category": "meal",
+      "lat": 43.8806,
+      "lng": 144.1641,
+      "hours": "11:00–20:00",
+      "closedDay": "不定休",
+      "tip": "女满别机场 2F 人气汤咖喱（L.O. 19:30，忙时可能提前 L.O.），点鸡肉/汉堡排避贝类。",
+      "payMethod": "刷卡/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥1,400–¥1,900",
+      "mapsQuery": "奥芝商店 女満飛行店",
+      "matchKeywords": [
+        "奥芝商店"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-shr-namishibuki",
+      "name": "らーめん 波飛沫（宇登吕豚骨白汤拉面）",
+      "cityKey": "Shiretoko",
+      "category": "meal",
+      "lat": 44.0706,
+      "lng": 144.9911,
+      "hours": "11:00–14:30",
+      "closedDay": "周日",
+      "tip": "距宇登吕温泉 BT 步 3 分钟，山头火系豚骨白汤（无贝类、支持刷卡/扫码），周三 2/24 正常营业。",
+      "payMethod": "刷卡/电子支付/现金",
+      "noReserve": true,
+      "cardOk": true,
+      "price": "¥970–¥1,420",
+      "mapsQuery": "らーめん 波飛沫 ウトロ",
+      "matchKeywords": [
+        "波飛沫"
+      ],
+      "tier": "master"
+    },
+    {
+      "id": "bp-shr-rairaiken",
+      "name": "しれとこ 来々軒（知床斜里站前町中华）",
+      "cityKey": "Shiretoko",
+      "category": "meal",
+      "lat": 43.9114,
+      "lng": 144.6634,
+      "hours": "11:00–14:30",
+      "closedDay": "周一",
+      "tip": "JR 知床斜里站步 4 分钟，拉面/炒饭/咖喱出餐快，仅收现金，2/23 公休日行前再确认营业。",
+      "payMethod": "仅现金",
+      "noReserve": true,
+      "cardOk": false,
+      "price": "¥800–¥1,200",
+      "mapsQuery": "しれとこ 来々軒 知床斜里",
+      "matchKeywords": [
+        "来々軒"
+      ],
+      "tier": "master"
     }
   ]
 }

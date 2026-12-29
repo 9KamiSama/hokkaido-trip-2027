@@ -34,6 +34,7 @@ let HOTELS = [];
 let TICKETS = [];
 let DAYS = [];
 let CORRIDORS = [];
+let BACKUP_POOL = [];
 let TRIP_START = IS_FRIEND_APP ? "2027-02-10" : "2027-02-07";
 let TRIP_END = IS_FRIEND_APP ? "2027-02-25" : "2027-02-28";
 
@@ -93,6 +94,14 @@ function resolvePresetsForProfile(rawPresets, profile) {
   CORRIDORS = (rawPresets.corridors || [])
     .filter((c) => matchProfile(c.profiles))
     .map((c) => Object.assign({}, c));
+
+  BACKUP_POOL = Array.isArray(rawPresets.backupPool)
+    ? rawPresets.backupPool.map((b) => {
+        const copy = Object.assign({}, b);
+        if (copy.cityKey === "Biei") copy.cityKey = "BieiFurano";
+        return copy;
+      })
+    : [];
 
   DAYS = (rawPresets.days || [])
     .filter((d) => matchProfile(d.profiles))
@@ -209,6 +218,15 @@ let state = {
   simTimeEnabled: false,
   simTimeMinutes: null,
   tlNowPillOpen: false,
+  backupCategory: "all",
+  backupOpenNow: false,
+  backupNoReserve: false,
+  backupCardOk: false,
+  backupScope: "all",
+  backupShowScheduled: false,
+  backupGeo: null,
+  backupGeoStatus: "",
+  backupAnchorKey: "auto",
 };
 
 let walkGuideMapInst = null;
@@ -4437,11 +4455,11 @@ function renderFlightSummaryCard() {
           </div>
           <div class="bg-white/85 rounded-xl px-2.5 py-1.5 border border-indigo-100">
             <div class="font-bold text-slate-900">AIR DO ADO80 · 2027-02-24 (周三) · 直航</div>
-            <div>女满别 MMB 19:05 → 羽田 HND T2 21:00 · 当晚京急转山手线宿日暮里（末班 00:05）</div>
+            <div>女满别 MMB 19:05 → 羽田 HND T2 21:00 · 抢 21:48 京急→浅草→京成接续直奔成田 T2 宿 9h 胶囊（若误点则改宿日暮里保底）</div>
           </div>
           <div class="bg-white/85 rounded-xl px-2.5 py-1.5 border border-indigo-100">
-            <div class="font-bold text-slate-900">国泰航空 · 2027-02-25 (周四)</div>
-            <div>成田 NRT T2 08:50 → 福州 FOC 19:30（推荐 06:05 日暮里 Skyliner 5号 → 06:41 空港第2ビル駅）</div>
+            <div class="font-bold text-slate-900">国泰航空 CX509 + CX990 · 2027-02-25 (周四)</div>
+            <div>成田 NRT T2 08:50 → 香港转机 → 福州 FOC 19:30（宿 T2 航站楼内 9h 胶囊，步行约 3 分钟直达值机柜台）</div>
           </div>
         </div>
       </section>
@@ -4995,6 +5013,7 @@ function renderBookings(container) {
   const filtered = unified.filter((item) => state.bookingFilter === "all" || item.kind === state.bookingFilter);
   const cadTotal = HOTELS.reduce((acc, h) => acc + (Number(h.cad) || 0), 0);
   const usdTotal = HOTELS.reduce((acc, h) => acc + (Number(h.usd) || 0), 0);
+  const cnyTotal = HOTELS.reduce((acc, h) => acc + (Number(h.cny) || 0), 0);
 
   const authBannerHtml = IS_FRIEND_APP
     ? ""
@@ -5018,7 +5037,8 @@ function renderBookings(container) {
         <div class="text-right">
           <div class="text-[10px] text-slate-400">${IS_FRIEND_APP ? "共同酒店总计" : "酒店总计 (表格核算)"}</div>
           <div class="text-sm font-bold text-[#1b365d]">$${cadTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} CAD</div>
-          ${usdTotal > 0 ? `<div class="text-[10px] font-semibold text-sky-700">+ $${usdTotal.toFixed(2)} USD (SFO)</div>` : IS_FRIEND_APP ? '<div class="text-[10px] font-semibold text-sky-700">+ 2/24 日暮里待定</div>' : ""}
+          ${usdTotal > 0 ? `<div class="text-[10px] font-semibold text-sky-700">+ $${usdTotal.toFixed(2)} USD (SFO)</div>` : ""}
+          ${cnyTotal > 0 ? `<div class="text-[10px] font-semibold text-sky-700">+ ¥${cnyTotal.toFixed(2)} CNY (成田9h)</div>` : ""}
         </div>
       </div>
 
@@ -5059,6 +5079,8 @@ function renderBookings(container) {
             const showWarning = !IS_FRIEND_APP && !!h.warningNote;
             const priceHtml = h.usd
               ? `$${h.usd.toFixed(2)} USD`
+              : h.cny
+              ? `¥${Number(h.cny).toFixed(2)} CNY`
               : h.cad != null
               ? `$${h.cad.toFixed(2)} CAD`
               : "待定";
@@ -5662,6 +5684,550 @@ function resetAiTimeline(dateStr) {
   render();
 }
 
+// =========================================================================
+// PR-3: Global Backup Pool & Floating "📍 附近备选" Drawer
+// =========================================================================
+
+const BACKUP_CATEGORY_META = {
+  all: { label: "全部", icon: "✨" },
+  meal: { label: "正餐", icon: "🍽️" },
+  dessert: { label: "甜品咖啡", icon: "☕" },
+  spot: { label: "景点", icon: "⛄" },
+};
+
+function haversineKm(lat1, lng1, lat2, lng2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function formatDistanceKm(km) {
+  if (!Number.isFinite(km)) return "";
+  if (km < 1) return `${Math.max(10, Math.round((km * 1000) / 10) * 10)}m`;
+  if (km < 10) return `${km.toFixed(1)}km`;
+  return `${Math.round(km)}km`;
+}
+
+function normalizeBackupCityKey(cityKey) {
+  if (cityKey === "Biei") return "BieiFurano";
+  return cityKey || "Sapporo";
+}
+
+function collectActiveItineraryCorpus() {
+  const parts = [];
+  for (const d of DAYS) {
+    const tl = getEffectiveTimelineInfo(d.date).timeline || [];
+    for (const item of tl) {
+      if (!item) continue;
+      if (item.title) parts.push(item.title);
+      if (item.mapsQuery) parts.push(item.mapsQuery);
+      if (item.aiMealDetail && item.aiMealDetail.name) parts.push(item.aiMealDetail.name);
+      if (item.walkFoodGuide && Array.isArray(item.walkFoodGuide.stops)) {
+        for (const stop of item.walkFoodGuide.stops) {
+          if (!stop || stop.isBackup) continue;
+          if (stop.name) parts.push(stop.name);
+          if (stop.mapsQuery) parts.push(stop.mapsQuery);
+        }
+      }
+    }
+  }
+  return parts.join("\n").toLowerCase();
+}
+
+function isBackupInActiveSchedule(item, corpusLower) {
+  if (!item || !corpusLower) return false;
+  const keywords =
+    Array.isArray(item.matchKeywords) && item.matchKeywords.length > 0
+      ? item.matchKeywords
+      : [item.name];
+  return keywords.some((kw) => {
+    const needle = String(kw || "").trim().toLowerCase();
+    return needle.length >= 2 && corpusLower.includes(needle);
+  });
+}
+
+function getBackupEvalClock() {
+  const weekMap = { Sun: "周日", Mon: "周一", Tue: "周二", Wed: "周三", Thu: "周四", Fri: "周五", Sat: "周六" };
+  const idxMap = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  const dayObj = DAYS.find((d) => d.date === state.selectedDate) || DAYS[0];
+  if (state.simTimeEnabled && typeof state.simTimeMinutes === "number" && dayObj) {
+    const dt = new Date(`${dayObj.date}T12:00:00Z`);
+    const weekdayZh = idxMap[dt.getUTCDay()] || (dayObj.weekday || "周一").replace(/（.*）/, "");
+    return {
+      minutes: state.simTimeMinutes,
+      weekdayZh,
+      isSim: true,
+      label: `模拟 ${weekdayZh} ${formatMinutesToHHMM(state.simTimeMinutes)}`,
+    };
+  }
+  try {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Tokyo",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).formatToParts(now);
+    const getPart = (t) => (parts.find((p) => p.type === t) || {}).value || "";
+    const hh = parseInt(getPart("hour"), 10) % 24;
+    const mm = parseInt(getPart("minute"), 10) || 0;
+    const weekdayZh = weekMap[getPart("weekday")] || "周一";
+    const mins = hh * 60 + mm;
+    return {
+      minutes: mins,
+      weekdayZh,
+      isSim: false,
+      label: `日本 ${weekdayZh} ${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`,
+    };
+  } catch (e) {
+    const now = new Date();
+    const mins = now.getHours() * 60 + now.getMinutes();
+    const weekdayZh = idxMap[now.getDay()] || "周一";
+    return {
+      minutes: mins,
+      weekdayZh,
+      isSim: false,
+      label: `${weekdayZh} ${formatMinutesToHHMM(mins)}`,
+    };
+  }
+}
+
+function evaluateBackupOpenState(item, clock) {
+  const closedStr = String(item.closedDay || "");
+  if (closedStr && clock && clock.weekdayZh && closedStr.includes(clock.weekdayZh)) {
+    return { open: false, badge: `今日定休 (${closedStr})`, tone: "closed" };
+  }
+  const hoursStr = String(item.hours || "").trim();
+  if (!hoursStr || /全天|24小时|24H/i.test(hoursStr)) {
+    return { open: true, badge: "全天开放", tone: "open" };
+  }
+  const re = /(\d{1,2}):(\d{2})\s*[–—\-~～]\s*(\d{1,2}):(\d{2})/g;
+  let match;
+  let foundRange = false;
+  let inRange = false;
+  while ((match = re.exec(hoursStr)) !== null) {
+    foundRange = true;
+    const sM = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+    const eM = parseInt(match[3], 10) * 60 + parseInt(match[4], 10);
+    if (eM > sM) {
+      if (clock.minutes >= sM && clock.minutes < eM) inRange = true;
+    } else {
+      if (clock.minutes >= sM || clock.minutes < eM) inRange = true;
+    }
+  }
+  if (!foundRange) {
+    return { open: true, badge: hoursStr, tone: "neutral" };
+  }
+  if (inRange) {
+    return {
+      open: true,
+      badge: closedStr === "不定休" ? "营业时段内 (不定休)" : "此刻营业中",
+      tone: "open",
+    };
+  }
+  return { open: false, badge: "非营业时段", tone: "closed" };
+}
+
+function getBackupDaySpotsWithCoords(dayObj) {
+  if (!dayObj) return [];
+  const tl = getEffectiveTimelineInfo(dayObj.date).timeline || [];
+  const out = [];
+  tl.forEach((it, idx) => {
+    if (it && typeof it.lat === "number" && typeof it.lng === "number") {
+      out.push({
+        key: `spot:${idx}`,
+        idx,
+        time: it.time || "",
+        title: it.title || `节点 ${idx + 1}`,
+        lat: it.lat,
+        lng: it.lng,
+      });
+    }
+  });
+  return out;
+}
+
+function resolveBackupAnchor() {
+  const dayObj = DAYS.find((d) => d.date === state.selectedDate) || DAYS[0];
+  const dayCityKey = normalizeBackupCityKey(dayObj && dayObj.cityKey);
+  const dayCity = CITIES[dayCityKey] || CITIES.Sapporo || { name: "札幌", lat: 43.0618, lon: 141.3545 };
+  const spots = getBackupDaySpotsWithCoords(dayObj);
+
+  if (state.backupAnchorKey && state.backupAnchorKey.startsWith("spot:")) {
+    const found = spots.find((s) => s.key === state.backupAnchorKey);
+    if (found) {
+      return {
+        lat: found.lat,
+        lng: found.lng,
+        cityKey: dayCityKey,
+        label: `景点基准：${found.title}`,
+        source: "spot",
+      };
+    }
+  }
+  if (state.backupAnchorKey && state.backupAnchorKey.startsWith("city:")) {
+    const ck = state.backupAnchorKey.slice(5);
+    const c = CITIES[ck];
+    if (c && typeof c.lat === "number" && typeof c.lon === "number") {
+      return {
+        lat: c.lat,
+        lng: c.lon,
+        cityKey: ck,
+        label: `城市中心：${c.name}`,
+        source: "city",
+      };
+    }
+  }
+  if (state.backupGeo && typeof state.backupGeo.lat === "number" && typeof state.backupGeo.lng === "number") {
+    return {
+      lat: state.backupGeo.lat,
+      lng: state.backupGeo.lng,
+      cityKey: dayCityKey,
+      label: "GPS 实时定位",
+      source: "gps",
+    };
+  }
+  if (spots.length > 0) {
+    const clock = getBackupEvalClock();
+    let best = spots[0];
+    let bestDiff = Infinity;
+    for (const sp of spots) {
+      const m = String(sp.time || "").match(/^(\d{1,2}):(\d{2})/);
+      if (m) {
+        const spMins = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+        const diff = Math.abs(spMins - clock.minutes);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          best = sp;
+        }
+      }
+    }
+    return {
+      lat: best.lat,
+      lng: best.lng,
+      cityKey: dayCityKey,
+      label: `当日节点回退：${best.title}`,
+      source: "spot-fallback",
+    };
+  }
+  return {
+    lat: dayCity.lat,
+    lng: dayCity.lon,
+    cityKey: dayCityKey,
+    label: `当日城市回退：${dayCity.name}`,
+    source: "city-fallback",
+  };
+}
+
+function locateBackupDrawer(forceGps) {
+  if (forceGps) state.backupAnchorKey = "auto";
+  if (typeof navigator === "undefined" || !navigator.geolocation) {
+    state.backupGeoStatus = "浏览器不支持定位，已自动回退当日点位/城市";
+    renderBackupDrawer();
+    return;
+  }
+  if (forceGps || !state.backupGeo) {
+    state.backupGeoStatus = "正在请求浏览器定位...";
+    renderBackupDrawer();
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        state.backupGeo = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          acc: Math.round(pos.coords.accuracy || 0),
+        };
+        state.backupGeoStatus = "";
+        renderBackupDrawer();
+        if (forceGps) showToast("📡 已更新 GPS 实时定位");
+      },
+      () => {
+        state.backupGeoStatus = "未获定位权限，已回退当日点位/城市";
+        renderBackupDrawer();
+        if (forceGps) showToast("无法获取 GPS，已使用当日点位排序");
+      },
+      { enableHighAccuracy: false, timeout: 6000, maximumAge: 180000 }
+    );
+  }
+}
+
+function openBackupDrawer() {
+  const drawer = document.getElementById("backup-pool-drawer");
+  if (!drawer) return;
+  drawer.classList.remove("hidden");
+  renderBackupDrawer();
+  if (!state.backupGeo && state.backupAnchorKey === "auto") {
+    locateBackupDrawer(false);
+  }
+}
+
+function closeBackupDrawer() {
+  const drawer = document.getElementById("backup-pool-drawer");
+  if (drawer) drawer.classList.add("hidden");
+}
+
+function setBackupFilter(key, val) {
+  state[key] = val;
+  renderBackupDrawer();
+}
+
+function toggleBackupFilter(key) {
+  state[key] = !state[key];
+  renderBackupDrawer();
+}
+
+function setBackupAnchor(val) {
+  state.backupAnchorKey = val || "auto";
+  renderBackupDrawer();
+}
+
+function insertBackupIntoReplan(backupId) {
+  const item = BACKUP_POOL.find((b) => b.id === backupId);
+  if (!item) return;
+  closeBackupDrawer();
+  if (state.activeTab !== "itinerary") {
+    state.activeTab = "itinerary";
+    render({ preserveScroll: false });
+  }
+  openReplanModal();
+  const extraInput = document.getElementById("replan-extra-spots");
+  if (extraInput) {
+    const cityName = (CITIES[normalizeBackupCityKey(item.cityKey)] || {}).name || "";
+    const snippet = `${item.name}（${cityName ? cityName + " · " : ""}${item.hours}${item.payMethod ? " · " + item.payMethod : ""}）`;
+    const prev = extraInput.value.trim();
+    if (!prev) {
+      extraInput.value = `想临时插入备选：${snippet}`;
+    } else if (!prev.includes(item.name)) {
+      extraInput.value = `${prev}；另加 ${snippet}`;
+    }
+    try {
+      extraInput.focus();
+    } catch (e) {}
+  }
+  showToast(`已填入「${item.name.split("（")[0]}」，点击生成即可重排融入今日行程`);
+}
+
+function renderBackupDrawer() {
+  const subtitleEl = document.getElementById("backup-drawer-subtitle");
+  const controlsEl = document.getElementById("backup-drawer-controls");
+  const listEl = document.getElementById("backup-drawer-list");
+  if (!controlsEl || !listEl) return;
+
+  const dayObj = DAYS.find((d) => d.date === state.selectedDate) || DAYS[0];
+  const anchor = resolveBackupAnchor();
+  const clock = getBackupEvalClock();
+  const corpusLower = collectActiveItineraryCorpus();
+  const spots = getBackupDaySpotsWithCoords(dayObj);
+
+  const cityKeysInPool = [];
+  BACKUP_POOL.forEach((b) => {
+    const ck = normalizeBackupCityKey(b.cityKey);
+    if (!cityKeysInPool.includes(ck)) cityKeysInPool.push(ck);
+  });
+
+  if (subtitleEl) {
+    const geoNote = state.backupGeoStatus ? ` · ${state.backupGeoStatus}` : "";
+    subtitleEl.textContent = `${anchor.label} · ${clock.label}${geoNote}`;
+  }
+
+  const anchorOptions = [
+    `<option value="auto" ${state.backupAnchorKey === "auto" ? "selected" : ""}>📡 自动（GPS 优先 → 当日点位）</option>`,
+    spots.length
+      ? `<optgroup label="今日行程节点 (${escapeHtml(dayObj ? dayObj.date : "")})">${spots
+          .map(
+            (s) =>
+              `<option value="${escapeHtml(s.key)}" ${state.backupAnchorKey === s.key ? "selected" : ""}>📍 ${escapeHtml(
+                (s.time ? s.time + " " : "") + s.title.slice(0, 26)
+              )}</option>`
+          )
+          .join("")}</optgroup>`
+      : "",
+    `<optgroup label="切换城市基准">${cityKeysInPool
+      .map((ck) => {
+        const c = CITIES[ck];
+        const cname = c ? c.name : ck;
+        return `<option value="city:${escapeHtml(ck)}" ${state.backupAnchorKey === "city:" + ck ? "selected" : ""}>🏙️ ${escapeHtml(cname)}</option>`;
+      })
+      .join("")}</optgroup>`,
+  ].join("");
+
+  const catPills = ["all", "meal", "dessert", "spot"]
+    .map((cat) => {
+      const m = BACKUP_CATEGORY_META[cat];
+      const active = state.backupCategory === cat;
+      return `<button type="button" onclick="setBackupFilter('backupCategory','${cat}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition whitespace-nowrap ${
+        active ? "bg-[#1b365d] text-white border-[#1b365d]" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+      }">${m.icon} ${m.label}</button>`;
+    })
+    .join("");
+
+  const toggleBtn = (key, label, activeCls) => {
+    const on = !!state[key];
+    return `<button type="button" onclick="toggleBackupFilter('${key}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border transition whitespace-nowrap ${
+      on ? activeCls : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+    }">${label}</button>`;
+  };
+
+  controlsEl.innerHTML = `
+    <div class="flex items-center gap-1.5">
+      <select onchange="setBackupAnchor(this.value)" class="flex-1 min-w-0 text-[11px] font-medium bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1b365d]">
+        ${anchorOptions}
+      </select>
+      <button type="button" onclick="setBackupFilter('backupScope','${state.backupScope === "city" ? "all" : "city"}')" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition ${
+        state.backupScope === "city"
+          ? "bg-sky-600 text-white border-sky-600"
+          : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
+      }">${state.backupScope === "city" ? "仅当前城市" : "全道按距"}</button>
+    </div>
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+      ${catPills}
+    </div>
+    <div class="flex items-center gap-1.5 flex-wrap">
+      ${toggleBtn("backupOpenNow", "🟢 此刻可能营业", "bg-emerald-600 text-white border-emerald-600")}
+      ${toggleBtn("backupNoReserve", "⚡ 免预约", "bg-amber-500 text-white border-amber-500")}
+      ${toggleBtn("backupCardOk", "💳 刷卡可", "bg-indigo-600 text-white border-indigo-600")}
+    </div>
+  `;
+
+  let scheduledHiddenCount = 0;
+  const enriched = [];
+  for (const item of BACKUP_POOL) {
+    const inSchedule = isBackupInActiveSchedule(item, corpusLower);
+    if (inSchedule) {
+      scheduledHiddenCount++;
+      if (!state.backupShowScheduled) continue;
+    }
+    const ck = normalizeBackupCityKey(item.cityKey);
+    if (state.backupScope === "city" && ck !== anchor.cityKey) continue;
+    if (state.backupCategory !== "all" && item.category !== state.backupCategory) continue;
+    const openInfo = evaluateBackupOpenState(item, clock);
+    if (state.backupOpenNow && !openInfo.open) continue;
+    const noReserve = typeof item.noReserve === "boolean" ? item.noReserve : true;
+    if (state.backupNoReserve && !noReserve) continue;
+    const cardOk =
+      typeof item.cardOk === "boolean"
+        ? item.cardOk
+        : /刷卡|Visa|Master|IC|SUICA|免费/i.test(item.payMethod || "");
+    if (state.backupCardOk && !cardOk) continue;
+
+    const distKm =
+      typeof item.lat === "number" && typeof item.lng === "number"
+        ? haversineKm(anchor.lat, anchor.lng, item.lat, item.lng)
+        : Infinity;
+
+    enriched.push({ item, ck, inSchedule, openInfo, noReserve, cardOk, distKm });
+  }
+
+  enriched.sort((a, b) => a.distKm - b.distKm);
+
+  const cardsHtml = enriched.length
+    ? enriched
+        .map(({ item, ck, inSchedule, openInfo, noReserve, distKm }) => {
+          const cityName = (CITIES[ck] && CITIES[ck].name) || ck;
+          const catMeta = BACKUP_CATEGORY_META[item.category] || { label: "备选", icon: "📍" };
+          const distLabel = formatDistanceKm(distKm);
+          const distBadgeCls =
+            distKm <= 1.2
+              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+              : distKm <= 5
+              ? "bg-sky-50 text-sky-800 border-sky-200"
+              : "bg-slate-100 text-slate-600 border-slate-200";
+          const openBadgeCls =
+            openInfo.tone === "open"
+              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+              : openInfo.tone === "closed"
+              ? "bg-rose-50 text-rose-700 border-rose-200"
+              : "bg-slate-100 text-slate-600 border-slate-200";
+          const isCashOnly = String(item.payMethod || "").includes("仅现金");
+          const payBadgeCls = isCashOnly
+            ? "bg-rose-50 text-rose-700 border-rose-200 font-bold"
+            : "bg-slate-50 text-slate-600 border-slate-200";
+          const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+            item.mapsQuery || item.name
+          )}`;
+
+          return `
+            <div class="bg-white rounded-2xl p-3 border ${
+              inSchedule ? "border-indigo-200 bg-indigo-50/30" : "border-slate-200"
+            } shadow-sm space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1 flex-wrap mb-1">
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${catMeta.icon} ${catMeta.label}</span>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-[#1b365d]">${escapeHtml(cityName)}</span>
+                    ${
+                      item.tier === "A"
+                        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">A类优选</span>'
+                        : ""
+                    }
+                    ${
+                      inSchedule
+                        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white">已在正式行程</span>'
+                        : ""
+                    }
+                  </div>
+                  <div class="text-[13px] font-bold text-slate-900 leading-snug">${escapeHtml(item.name)}</div>
+                </div>
+                ${
+                  distLabel
+                    ? `<span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full border ${distBadgeCls}">📏 ${distLabel}</span>`
+                    : ""
+                }
+              </div>
+
+              <div class="flex items-center gap-1.5 flex-wrap text-[10px]">
+                <span class="px-1.5 py-0.5 rounded-md border font-semibold ${openBadgeCls}">${escapeHtml(openInfo.badge)}</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-600">🕒 ${escapeHtml(item.hours)} · ${escapeHtml(item.closedDay || "无休")}</span>
+                <span class="px-1.5 py-0.5 rounded-md border ${payBadgeCls}">${isCashOnly ? "💴 " : "💳 "}${escapeHtml(item.payMethod || "")}</span>
+                ${
+                  !noReserve
+                    ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-semibold">📅 建议预约</span>'
+                    : ""
+                }
+                ${
+                  item.price
+                    ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-600">${escapeHtml(item.price)}</span>`
+                    : ""
+                }
+              </div>
+
+              <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(item.tip || "")}</p>
+
+              <div class="flex items-center gap-2 pt-0.5">
+                <a href="${navUrl}" target="_blank" rel="noopener" class="flex-1 text-center text-[11px] font-semibold py-1.5 px-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition">🗺️ Google Maps 导航 ↗</a>
+                <button type="button" onclick="insertBackupIntoReplan('${escapeHtml(item.id)}')" class="flex-1 text-[11px] font-semibold py-1.5 px-2.5 rounded-xl bg-[#1b365d] hover:bg-[#152a49] text-white transition">➕ 插入今日行程</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("")
+    : `<div class="py-10 text-center text-slate-400 space-y-2">
+        <div class="text-2xl">🧭</div>
+        <div class="text-xs font-semibold text-slate-600">当前筛选条件下暂无符合的弹性备选</div>
+        <div class="text-[11px]">试试关闭「此刻可能营业 / 仅当前城市」或放宽支付条件</div>
+      </div>`;
+
+  const footerHtml = `
+    <div class="pt-1 pb-2 flex items-center justify-between gap-2 text-[11px] text-slate-500 border-t border-slate-200">
+      <span>显示 <b>${enriched.length}</b> 项 · 已动态屏蔽 <b>${scheduledHiddenCount}</b> 项正式行程点位</span>
+      ${
+        scheduledHiddenCount > 0
+          ? `<button type="button" onclick="toggleBackupFilter('backupShowScheduled')" class="text-[#1b365d] font-semibold hover:underline shrink-0">${
+              state.backupShowScheduled ? "隐藏已安排项" : "查看已安排项"
+            }</button>`
+          : ""
+      }
+    </div>
+  `;
+
+  listEl.innerHTML = cardsHtml + footerHtml;
+  if (window.lucide) lucide.createIcons();
+}
+
 window.selectDate = function (dateStr) {
   state.selectedDate = dateStr;
   render();
@@ -5689,7 +6255,17 @@ window.applyAiReplan = applyAiReplan;
 window.toggleReplanFollowup = toggleReplanFollowup;
 window.cancelAiReplan = cancelAiReplan;
 window.resetAiTimeline = resetAiTimeline;
+window.openBackupDrawer = openBackupDrawer;
+window.closeBackupDrawer = closeBackupDrawer;
+window.locateBackupDrawer = locateBackupDrawer;
+window.setBackupFilter = setBackupFilter;
+window.toggleBackupFilter = toggleBackupFilter;
+window.setBackupAnchor = setBackupAnchor;
+window.insertBackupIntoReplan = insertBackupIntoReplan;
 
+document.getElementById("backup-pool-drawer")?.addEventListener("click", (ev) => {
+  if (ev.target && ev.target.id === "backup-pool-drawer") closeBackupDrawer();
+});
 document.getElementById("btn-close-replan-modal")?.addEventListener("click", closeReplanModal);
 document.getElementById("btn-ai-settings")?.addEventListener("click", () => openAiSettingsModal());
 document.getElementById("btn-close-ai-modal")?.addEventListener("click", closeAiSettingsModal);
