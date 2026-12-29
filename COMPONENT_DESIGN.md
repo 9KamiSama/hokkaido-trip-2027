@@ -1,6 +1,6 @@
 # 网页各组件与系统设计文档（COMPONENT_DESIGN）
 
-本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`149` 个函数）及双端产物 `index.html`（`565,406` 字节）/ `friend.html`（`563,042` 字节，预设版本 `2027.02.v21`）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
+本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`150` 个函数）及双端产物 `index.html`（`567,354` 字节）/ `friend.html`（`564,990` 字节，预设版本 `2027.02.v22`）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
 
 ## 1. 总体布局壳层与 3 个主 Tab
 
@@ -69,8 +69,9 @@
 
 ## 7. 票务与酒店管理页（`bookings` Tab）
 
-- **主页面（`index.html`）**：内置 `#bookings-deadline-advisor-slot`（完整酒店最晚退订日天气检查器）+ **19 项 `TICKETS`**（仅保留需提前预订/抢票或已购航班、JR、预约制巴士与体验活动，排除现场购票/刷 Suica 项；每张卡均带 **`🚉 日文站名` 一键复制胶囊**（`t.stationJp`）、**`📌 购票/乘车指南`**（`t.buyGuide`）以及需要换票或另买乘车券时的彩色提示 tag `t.actionTags`：`🎟️ 需换票/需柜台换票/需扫码换票` 玫红、`🎫 需买乘车券/必买乘车券/需买纸质乘车券` 紫色）+ 10 家 `HOTELS`（总计 `$2,822.70 CAD` + `$153.58 USD (SFO)`）+ 登录解锁横幅与按钮 + **`📥 导出 Google Maps (.kml)`** 卡片（`renderKmlExportCard()` / `generateTripKml()` / `exportGoogleMapsKml()`，按类别分 7 个图层含 Google 原生图标、`<address>`/`<ExtendedData>` 地点信息；每日路线均从酒店起至酒店止、保留 JR/巴士地面跨城连线且仅在航班处断开、跳过酒店早晚餐重复打点，亦在每日行程页底部展示）。
-- **朋友专属页（`friend.html`）**：**16 项 `TICKETS`**（朋友 4 段航班 + 日暮里 Skyliner + 11 项共同预约制 JR/巴士/活动，排除现场购票项；均附日文站名一键复制、`actionTags` 与购票指南）+ 9 家 `HOTELS`（8 家共同北海道酒店总计 `$2,695.39 CAD` + `02/24` 日暮里过夜占位）+ 朋友版 `📥 导出 Google Maps (.kml)`。**显示价格与实用备注，隐藏退改截止日、缩短天数警告、退改天气检查器及登录解锁按钮**。
+- **5 栏分类筛选**：顶部提供 `全部` / `酒店` / `机票` / `车票` / `活动` 五栏筛选（由 `getTicketCategory(t)` 按 `category` 分为 `flight` ✈️ / `transit` 🚆 / `activity` 🎯，三类使用不同色系日期徽章）。
+- **主页面（`index.html`）**：内置 `#bookings-deadline-advisor-slot`（完整酒店最晚退订日天气检查器）+ **19 项 `TICKETS`**（5 机票 / 10 车票 / 4 活动；仅保留需提前预订/抢票或已购项目，排除现场购票/刷 Suica 项；每张卡均带 **`🚉 日文站名` 一键复制胶囊**（`t.stationJp`）、**`📌 购票/乘车指南`**（`t.buyGuide`）以及需要换票或另买乘车券时的彩色提示 tag `t.actionTags`：`🎟️ 需换票/需柜台换票/需扫码换票` 玫红、`🎫 需买乘车券/必买乘车券/需买纸质乘车券` 紫色）+ 10 家 `HOTELS`（总计 `$2,822.70 CAD` + `$153.58 USD (SFO)`）+ 登录解锁横幅与按钮 + **`📥 导出 Google Maps (.kml)`** 卡片（`renderKmlExportCard()` / `generateTripKml()` / `exportGoogleMapsKml()`，按类别分 7 个图层含 Google 原生图标、`<address>`/`<ExtendedData>` 地点信息；每日路线均从酒店起至酒店止、保留 JR/巴士地面跨城连线且仅在航班处断开、跳过酒店早晚餐重复打点，亦在每日行程页底部展示）。
+- **朋友专属页（`friend.html`）**：**16 项 `TICKETS`**（4 机票 / 9 车票 / 3 活动，排除现场购票项；均附日文站名一键复制、`actionTags` 与购票指南）+ 9 家 `HOTELS`（8 家共同北海道酒店总计 `$2,695.39 CAD` + `02/24` 日暮里过夜占位）+ 朋友版 `📥 导出 Google Maps (.kml)`。**显示价格与实用备注，隐藏退改截止日、缩短天数警告、退改天气检查器及登录解锁按钮**。
 
 ## 8. 全部弹窗组件
 
@@ -86,7 +87,7 @@
 
 - **默认配置**：`DEFAULT_FIREBASE_CONFIG = { databaseURL: "https://hokkaido-trip-2fcb8-default-rtdb.asia-southeast1.firebasedatabase.app", roomId: "hokkaido-2027" }`。
 - **共享路径**：
-  - `presets`：全量脱敏预设（当前 `2027.02.v21`，由 `tools/build_and_sync.mjs --sync-firebase` 上传，前端内嵌基线离线兜底，云端有更新时热刷新）
+  - `presets`：全量脱敏预设（当前 `2027.02.v22`，由 `tools/build_and_sync.mjs --sync-firebase` 上传，前端内嵌基线离线兜底，云端有更新时热刷新）
   - `timelines/{date}`：纯共同日（`02/12–02/23`）及衔接日（`02/11`、`02/24`）的共同行程段
   - `altChoices/{date}_{idx}`：13 处二选一方案切换状态（两端实时同步）
   - `driftIce`：4 日流冰 AI 情报

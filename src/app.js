@@ -4967,11 +4967,31 @@ function renderKmlExportCard() {
   `;
 }
 
+function getTicketCategory(t) {
+  if (t && (t.category === "flight" || t.category === "transit" || t.category === "activity")) {
+    return t.category;
+  }
+  const id = String((t && t.id) || "");
+  const title = String((t && t.title) || "");
+  if (id.includes("flight") || /ado\d|cx-|航班|航空|AIR DO|ZIPAIR|AC \d|UA \d/i.test(id + " " + title)) {
+    return "flight";
+  }
+  if (/aurora|icewalk|canoe|snowshoe|picchio|破冰船|漫步|独木舟|雪鞋|徒步/i.test(id + " " + title)) {
+    return "activity";
+  }
+  return "transit";
+}
+
 function renderBookings(container) {
   const unified = [
     ...HOTELS.map((h) => ({ kind: "hotel", sortDate: h.checkIn, data: h })),
-    ...TICKETS.map((t) => ({ kind: "ticket", sortDate: t.date, data: t })),
+    ...TICKETS.map((t) => ({ kind: getTicketCategory(t), sortDate: t.date, data: t })),
   ].sort((a, b) => a.sortDate.localeCompare(b.sortDate));
+  const flightCount = unified.filter((x) => x.kind === "flight").length;
+  const transitCount = unified.filter((x) => x.kind === "transit").length;
+  const activityCount = unified.filter((x) => x.kind === "activity").length;
+  const validFilters = ["all", "hotel", "flight", "transit", "activity"];
+  if (!validFilters.includes(state.bookingFilter)) state.bookingFilter = "all";
   const filtered = unified.filter((item) => state.bookingFilter === "all" || item.kind === state.bookingFilter);
   const cadTotal = HOTELS.reduce((acc, h) => acc + (Number(h.cad) || 0), 0);
   const usdTotal = HOTELS.reduce((acc, h) => acc + (Number(h.usd) || 0), 0);
@@ -4993,7 +5013,7 @@ function renderBookings(container) {
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold text-slate-900">${IS_FRIEND_APP ? "共同住宿与个人票务" : "票务与酒店管理"}</h2>
-          <p class="text-[11px] text-slate-500 mt-0.5">${IS_FRIEND_APP ? "仅含你的机票交通与共同北海道住宿/活动" : "按日期排序 · 点击编号可一键复制"}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${IS_FRIEND_APP ? "仅含你的机票交通与共同北海道住宿/活动" : "按日期排序 · 点击编号或日文站名一键复制"}</p>
         </div>
         <div class="text-right">
           <div class="text-[10px] text-slate-400">${IS_FRIEND_APP ? "共同酒店总计" : "酒店总计 (表格核算)"}</div>
@@ -5008,15 +5028,17 @@ function renderBookings(container) {
         <b>💴 北海道住宿税提醒（2026/04 起施行）：</b>北海道全道及札幌/函馆/洞爷湖/旭川/钏路/网走等市町村均开征住宿税，即使房费已全额预付，<b>前台入住仍需另付每人每晚约 ¥200–¥500 住宿税</b>（温泉酒店另加 ¥100–¥150 入汤税）。
       </div>
 
-      <div class="mt-3 flex gap-2">
+      <div class="mt-3 grid grid-cols-5 gap-1.5">
         ${[
-          { key: "all", label: `全部 (${unified.length})` },
-          { key: "hotel", label: `酒店 (${HOTELS.length})` },
-          { key: "ticket", label: `车票/活动 (${TICKETS.length})` },
+          { key: "all", label: `全部 ${unified.length}` },
+          { key: "hotel", label: `酒店 ${HOTELS.length}` },
+          { key: "flight", label: `机票 ${flightCount}` },
+          { key: "transit", label: `车票 ${transitCount}` },
+          { key: "activity", label: `活动 ${activityCount}` },
         ]
           .map(
             (f) =>
-              `<button onclick="setBookingFilter('${f.key}')" class="flex-1 text-xs font-semibold py-2 rounded-xl border transition ${state.bookingFilter === f.key ? "bg-[#1b365d] text-white border-[#1b365d]" : "bg-slate-50 text-slate-600 border-slate-200"}">${f.label}</button>`
+              `<button onclick="setBookingFilter('${f.key}')" class="text-[11px] font-semibold py-2 px-1 rounded-xl border transition whitespace-nowrap ${state.bookingFilter === f.key ? "bg-[#1b365d] text-white border-[#1b365d]" : "bg-slate-50 text-slate-600 border-slate-200"}">${f.label}</button>`
           )
           .join("")}
       </div>
@@ -5158,12 +5180,20 @@ function renderBookings(container) {
                 .join("")
             : "";
 
+          const catIcon = entry.kind === "flight" ? "✈️" : entry.kind === "activity" ? "🎯" : "🚆";
+          const catBadgeCls =
+            entry.kind === "flight"
+              ? "bg-sky-50 text-sky-800"
+              : entry.kind === "activity"
+              ? "bg-teal-50 text-teal-800"
+              : "bg-amber-50 text-amber-800";
+
           return `
             <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 ${checked ? "opacity-75" : ""}">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex items-center flex-wrap gap-1.5">
                   <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCheck('${t.id}')" class="w-4 h-4 accent-[#1b365d] rounded cursor-pointer" />
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800">🎫 ${t.date} ${t.time}</span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded ${catBadgeCls}">${catIcon} ${t.date} ${t.time}</span>
                   <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${ticketStatusCls}">${t.status}</span>
                   ${actionTagsHtml}
                 </div>
