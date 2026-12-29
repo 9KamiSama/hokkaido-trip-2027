@@ -5096,8 +5096,39 @@ function renderBookings(container) {
           const ticketPriceHtml = t.cny
             ? `<div class="text-right"><div class="text-sm font-bold text-slate-900">¥${t.cny.toLocaleString()} CNY</div>${t.priceNote ? `<div class="text-[10px] text-slate-500">${escapeHtml(t.priceNote)}</div>` : ""}</div>`
             : t.jpy
-            ? `<div class="text-sm font-bold text-slate-900">¥${t.jpy.toLocaleString()}</div>`
-            : '<div class="text-xs text-slate-400">待定/自购</div>';
+            ? `<div class="text-right"><div class="text-sm font-bold text-slate-900">¥${t.jpy.toLocaleString()}</div>${t.priceNote ? `<div class="text-[10px] text-slate-500">${escapeHtml(t.priceNote)}</div>` : ""}</div>`
+            : `<div class="text-right"><div class="text-xs text-slate-400">待定/自购</div>${t.priceNote ? `<div class="text-[10px] text-slate-500">${escapeHtml(t.priceNote)}</div>` : ""}</div>`;
+          const ticketStatusCls =
+            t.status === "已预付" || t.status === "已订"
+              ? "bg-emerald-100 text-emerald-800"
+              : t.status === "待开售" || t.status === "待预订"
+              ? "bg-amber-100 text-amber-800"
+              : "bg-sky-100 text-sky-800";
+          const stationJpHtml = t.stationJp
+            ? (() => {
+                const legsHtml = String(t.stationJp)
+                  .split(/\s*\/\s*/)
+                  .map((leg) => {
+                    const tokens = leg.split(/(\s*(?:→|⇄)\s*)/);
+                    return tokens
+                      .map((tok) => {
+                        const trimmed = tok.trim();
+                        if (!trimmed) return "";
+                        if (trimmed === "→" || trimmed === "⇄") {
+                          return `<span class="text-slate-400 font-bold mx-0.5">${trimmed}</span>`;
+                        }
+                        const copyVal = trimmed.replace(/\s*[（(][^）)]*[）)]\s*$/g, "").trim() || trimmed;
+                        return `<button type="button" data-copy="${escapeHtml(copyVal)}" onclick="copyText(this.dataset.copy)" title="点击复制日文站名" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 border border-indigo-200/90 text-[11px] font-semibold text-indigo-950 transition active:scale-95">${escapeHtml(trimmed)}<span class="text-[9px] text-indigo-400 ml-0.5">📋</span></button>`;
+                      })
+                      .join("");
+                  })
+                  .join('<span class="text-slate-300 mx-1">|</span>');
+                return `<div class="mt-1.5 flex flex-wrap items-center gap-1 bg-indigo-50/60 border border-indigo-100 rounded-lg px-2 py-1.5"><span class="text-[10px] font-bold text-indigo-700 shrink-0">🚉 日文站名：</span><span class="flex flex-wrap items-center gap-1">${legsHtml}</span></div>`;
+              })()
+            : "";
+          const buyGuideHtml = t.buyGuide
+            ? `<div class="mt-2 px-2.5 py-2 rounded-lg bg-sky-50/80 border border-sky-200/80 text-[11px] text-slate-700 leading-relaxed"><span class="font-bold text-sky-900">📌 购票/乘车指南：</span>${escapeHtml(t.buyGuide)}</div>`
+            : "";
           const ticketSecretHtml = IS_FRIEND_APP
             ? ""
             : (() => {
@@ -5114,15 +5145,17 @@ function renderBookings(container) {
           return `
             <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 ${checked ? "opacity-75" : ""}">
               <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center flex-wrap gap-1.5">
                   <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCheck('${t.id}')" class="w-4 h-4 accent-[#1b365d] rounded cursor-pointer" />
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800">🎫 ${t.date} ${t.time}</span>
-                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${t.status === "已预付" || t.status === "已订" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}">${t.status}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${ticketStatusCls}">${t.status}</span>
                 </div>
                 ${ticketPriceHtml}
               </div>
 
               <div class="mt-2 font-bold text-sm text-slate-900">${t.title}</div>
+
+              ${stationJpHtml}
 
               <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100">
                 <div class="space-x-2">
@@ -5137,6 +5170,7 @@ function renderBookings(container) {
               </div>
 
               ${ticketSecretHtml}
+              ${buyGuideHtml}
               ${t.note ? `<p class="mt-2 text-[11px] text-slate-500 leading-relaxed">${t.note}</p>` : ""}
             </div>
           `;

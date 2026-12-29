@@ -1,6 +1,6 @@
 # 网页各组件与系统设计文档（COMPONENT_DESIGN）
 
-本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`149` 个函数）及双端产物 `index.html`（`549,767` 字节）/ `friend.html`（`547,403` 字节，预设版本 `2027.02.v19`）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
+本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`149` 个函数）及双端产物 `index.html`（`574,007` 字节）/ `friend.html`（`571,643` 字节，预设版本 `2027.02.v20`）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
 
 ## 1. 总体布局壳层与 3 个主 Tab
 
@@ -69,8 +69,8 @@
 
 ## 7. 票务与酒店管理页（`bookings` Tab）
 
-- **主页面（`index.html`）**：内置 `#bookings-deadline-advisor-slot`（完整酒店最晚退订日天气检查器）+ 15 项 `TICKETS`（含 `t-hakodate-tram-pass` 函馆市电 24h 电子券，SUNRISE 实价 `¥11,800`）+ 10 家 `HOTELS`（总计 `$2,822.70 CAD` + `$153.58 USD (SFO)`）+ 登录解锁横幅与按钮 + **`📥 导出 Google Maps (.kml)`** 卡片（`renderKmlExportCard()` / `generateTripKml()` / `exportGoogleMapsKml()`，按类别分 7 个图层含 Google 原生图标、`<address>`/`<ExtendedData>` 地点信息；每日路线均从酒店起至酒店止、保留 JR/巴士地面跨城连线且仅在航班处断开、跳过酒店早晚餐重复打点，亦在每日行程页底部展示）。
-- **朋友专属页（`friend.html`）**：14 项 `TICKETS`（朋友 4 段航班 + 知床机场巴士 + 9 项共同交通/活动）+ 9 家 `HOTELS`（8 家共同北海道酒店总计 `$2,695.39 CAD` + `02/24` 日暮里过夜占位）+ 朋友版 `📥 导出 Google Maps (.kml)`。**显示价格与实用备注，隐藏退改截止日、缩短天数警告、退改天气检查器及登录解锁按钮**。
+- **主页面（`index.html`）**：内置 `#bookings-deadline-advisor-slot`（完整酒店最晚退订日天气检查器）+ **26 项 `TICKETS`**（覆盖全行程航班、JR 特急/流冰物语号/SL 湿原号、机场巴士、道南/富良野/斜里/阿寒巴士与体验活动，每张卡均带 **`🚉 日文站名` 一键复制胶囊**（`t.stationJp`，点选单个站名直接复制用于えきねっと/站内机器）与 **`📌 购票/乘车指南`** 提示框（`t.buyGuide`，标注 `事前受付`/开售日、是否勾选 `乗車券（紙のきっぷ）`、IC 卡覆盖与现金提醒），状态标签按 `已预付/已订`（绿）、`待开售/待预订`（琥珀）、`现场购票/刷Suica`（蓝）区分）+ 10 家 `HOTELS`（总计 `$2,822.70 CAD` + `$153.58 USD (SFO)`）+ 登录解锁横幅与按钮 + **`📥 导出 Google Maps (.kml)`** 卡片（`renderKmlExportCard()` / `generateTripKml()` / `exportGoogleMapsKml()`，按类别分 7 个图层含 Google 原生图标、`<address>`/`<ExtendedData>` 地点信息；每日路线均从酒店起至酒店止、保留 JR/巴士地面跨城连线且仅在航班处断开、跳过酒店早晚餐重复打点，亦在每日行程页底部展示）。
+- **朋友专属页（`friend.html`）**：**23 项 `TICKETS`**（朋友 4 段航班 + 成田→羽田跨机场交通 + 日暮里 Skyliner + 知床机场巴士 + 16 项共同 JR/巴士/活动，均附日文站名一键复制与购票指南）+ 9 家 `HOTELS`（8 家共同北海道酒店总计 `$2,695.39 CAD` + `02/24` 日暮里过夜占位）+ 朋友版 `📥 导出 Google Maps (.kml)`。**显示价格与实用备注，隐藏退改截止日、缩短天数警告、退改天气检查器及登录解锁按钮**。
 
 ## 8. 全部弹窗组件
 
@@ -86,7 +86,7 @@
 
 - **默认配置**：`DEFAULT_FIREBASE_CONFIG = { databaseURL: "https://hokkaido-trip-2fcb8-default-rtdb.asia-southeast1.firebasedatabase.app", roomId: "hokkaido-2027" }`。
 - **共享路径**：
-  - `presets`：全量脱敏预设（当前 `2027.02.v19`，由 `tools/build_and_sync.mjs --sync-firebase` 上传，前端内嵌基线离线兜底，云端有更新时热刷新）
+  - `presets`：全量脱敏预设（当前 `2027.02.v20`，由 `tools/build_and_sync.mjs --sync-firebase` 上传，前端内嵌基线离线兜底，云端有更新时热刷新）
   - `timelines/{date}`：纯共同日（`02/12–02/23`）及衔接日（`02/11`、`02/24`）的共同行程段
   - `altChoices/{date}_{idx}`：13 处二选一方案切换状态（两端实时同步）
   - `driftIce`：4 日流冰 AI 情报
