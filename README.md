@@ -23,7 +23,7 @@
 - **全量联网 Gemini AI 管家（默认 `gemini-helium` 氦）**：主调用点默认开启 `tools: [{ google_search: {} }]`，采用 SSE 流式传输与轻量化 `thinkingLevel` 降低移动端联网超时断流风险，覆盖交通预警、流冰监测、餐厅推荐（仅正餐餐厅显示，排除酒店自助/小吃/下午茶/景点）、退改建议（仅主页面）、行程重排、当日贴士与明日提醒。
 - **26 家预设餐厅详情、11 处逛吃攻略地图模式 & Google Maps KML 导出**：通过 `ja/en.wikipedia.org` 词条主图 API（`prop=pageimages`）+ `DISH_JA_MAP` 拉取高清菜品图（`referrerpolicy="no-referrer"`）；11 处逛吃攻略（51 点位，含 6 处 `💴 现金Only` 标注）支持列表/Leaflet 免费底图切换；支持导出分层 KML（酒店起止含地面跨城连线）。
 - **AI 行程重排新旧对比弹窗**：提供“替换 / 追问重新生成 / 取消”三按钮流程，衔接日（`02/11`、`02/24`）按节点 `scope` 拆分同步，仅共同段双向同步、个人段严格隔离。
-- **多端实时云同步与本地加密**：Firebase RTDB（`asia-southeast1`）45 秒轮询 + `JSON.stringify` diff 防抖；支持从 Firebase `/presets`（当前 `2027.02.v23`）热更新预设；敏感预约号/会员号采用 Web Crypto `PBKDF2` + `AES-GCM 256-bit` 加密（`ENCRYPTED_ACCOUNTS`）。
+- **多端实时云同步与本地加密**：Firebase RTDB（`asia-southeast1`）45 秒轮询 + `JSON.stringify` diff 防抖；支持从 Firebase `/presets`（当前 `2027.02.v24`）热更新预设；敏感预约号/会员号采用 Web Crypto `PBKDF2` + `AES-GCM 256-bit` 加密（`ENCRYPTED_ACCOUNTS`）。
 
 ## 仓库目录结构
 

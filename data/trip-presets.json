@@ -1,5 +1,5 @@
 {
-  "version": "2027.02.v23",
+  "version": "2027.02.v24",
   "updatedAt": "2026-12-28T03:00:59.972Z",
   "cities": {
     "Tokyo": {
@@ -409,11 +409,11 @@
       "jpy": 36576,
       "cad": 332.51,
       "status": "已预付",
-      "cancelDeadline": "2027-02-20",
+      "cancelDeadline": "2027-02-01",
       "link": "https://shiretoko-1.com?tripla_booking_widget_open=%2Fmy-account%2Freservations",
       "linkLabel": "知床第一官网订单",
-      "warningNote": "注意24日的也定了，如果行程未被影响需要缩短",
-      "note": "⚠️ 注意24日的也定了，如果行程未被影响需要缩短！2/24 朋友乘 12:20 知床机场巴士（需至宇登吕温泉BT上车，14:34 抵女满别机场，搭 19:05 ADO80 飞羽田）。",
+      "warningNote": "注意24日的也定了，最晚 2027-02-01 前需决定是否缩短",
+      "note": "⚠️ 注意24日的也定了，最晚免费退订日为 2027-02-01！若行程未被影响务必在 2/1 前操作缩短多余房晚。2/24 朋友乘 12:20 知床机场巴士（需至宇登吕温泉BT上车，14:34 抵女满别机场，搭 19:05 ADO80 飞羽田）。",
       "profiles": [
         "owner",
         "friend"
