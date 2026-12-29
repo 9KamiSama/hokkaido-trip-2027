@@ -4256,8 +4256,6 @@ function renderItinerary(container, dayObj) {
         `
         : `<section class="bg-slate-800 text-white rounded-2xl p-4 text-center"><div class="text-sm font-bold">🎉 旅程圆满收官！</div><p class="text-xs text-slate-300 mt-1">${farewellText}</p></section>`
     }
-
-    ${renderKmlExportCard()}
   `;
 
   getWeatherForCityDate(dayObj.cityKey, dayObj.date).then((w) => {
@@ -5066,10 +5064,6 @@ function renderBookings(container) {
       </div>
     </section>
 
-    ${renderKmlExportCard()}
-
-    ${IS_FRIEND_APP ? "" : '<section id="bookings-deadline-advisor-slot"></section>'}
-
     ${renderFlightSummaryCard()}
 
     <section class="space-y-3">
@@ -5248,6 +5242,10 @@ function renderBookings(container) {
         })
         .join("")}
     </section>
+
+    ${IS_FRIEND_APP ? "" : '<section id="bookings-deadline-advisor-slot"></section>'}
+
+    ${renderKmlExportCard()}
   `;
   if (!IS_FRIEND_APP) renderBookingsDeadlineChecker();
 }
