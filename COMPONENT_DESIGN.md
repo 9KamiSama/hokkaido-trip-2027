@@ -1,6 +1,6 @@
 # 网页各组件与系统设计文档（COMPONENT_DESIGN）
 
-本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`167` 个函数）及双端产物 `index.html`（`629,079` 字节）/ `friend.html`（`626,715` 字节，预设版本 `2027.02.v25`）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
+本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`167` 个函数）及双端产物 `index.html`（`691,174` 字节）/ `friend.html`（`688,810` 字节，预设版本 `2027.02.v26`）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
 
 ## 1. 总体布局壳层与 3 个主 Tab
 
@@ -71,13 +71,13 @@
 
 - **5 栏分类筛选**：顶部提供 `全部` / `酒店` / `机票` / `车票` / `活动` 五栏筛选（由 `getTicketCategory(t)` 按 `category` 分为 `flight` ✈️ / `transit` 🚆 / `activity` 🎯，三类使用不同色系日期徽章）。
 - **主页面（`index.html`）**：内置 `#bookings-deadline-advisor-slot`（完整酒店最晚退订日天气检查器）+ **19 项 `TICKETS`**（5 机票 / 10 车票 / 4 活动；仅保留需提前预订/抢票或已购项目，排除现场购票/刷 Suica 项；每张卡均带 **`🚉 日文站名` 一键复制胶囊**（`t.stationJp`）、**`📌 购票/乘车指南`**（`t.buyGuide`，明确北海道除 `札幌 → 旭川` 丁香 5 号直刷 Suica 不勾外，其余 JR 均在线勾选 `乗車券（紙のきっぷ）を申込む`）以及需换票时的玫红提示 tag `t.actionTags`：`🎟️ 需换票 / 需柜台换票 / 需扫码换票`）+ 10 家 `HOTELS`（总计 `$2,822.70 CAD` + `$153.58 USD (SFO)`）+ 登录解锁横幅与按钮 + **`📥 导出 Google Maps (.kml)`** 卡片（`renderKmlExportCard()` / `generateTripKml()` / `exportGoogleMapsKml()`，按类别分 7 个图层含 Google 原生图标、`<address>`/`<ExtendedData>` 地点信息；每日路线均从酒店起至酒店止、保留 JR/巴士地面跨城连线且仅在航班处断开、跳过酒店早晚餐重复打点，亦在每日行程页底部展示）。
-- **朋友专属页（`friend.html`）**：**15 项 `TICKETS`**（4 机票含 `CX509 + CX990` / 8 车票[已删 Skyliner] / 3 活动，排除现场购票项；均附日文站名一键复制、`actionTags` 与购票指南）+ 9 家 `HOTELS`（8 家共同北海道酒店总计 `$2,695.39 CAD` + **`9h 九小时 成田机场 T2` `¥249.23 CNY` 已预付**）+ 朋友版 `📥 导出 Google Maps (.kml)`。**显示价格与实用备注，隐藏退改截止日、缩短天数警告、退改天气检查器及登录解锁按钮**。
+- **朋友专属页（`friend.html`）**：**15 项 `TICKETS`**（4 机票含去程 `CX979 + CX524`、返程 `CX509 + CX990` / 8 车票[已删 Skyliner] / 3 活动含知床 Picchio 雪鞋徒步，排除现场购票项；均附日文站名一键复制、`actionTags` 与购票指南）+ 9 家 `HOTELS`（8 家共同北海道酒店总计 `$2,695.39 CAD` + **`9h 九小时 成田机场 T2` `¥249.23 CNY` 已预付**）+ 朋友版 `📥 导出 Google Maps (.kml)`。**显示价格与实用备注，隐藏退改截止日、缩短天数警告、退改天气检查器及登录解锁按钮**。
 
 ## 8. 全部弹窗与抽屉组件
 
 | 弹窗 DOM ID | 关键子元素与函数 | 核心设计说明 |
 |---|---|---|
-| `#backup-pool-drawer` | `#btn-nearby-backups`、`#backup-drawer-subtitle`、`#backup-drawer-controls`、`#backup-drawer-list`；`openBackupDrawer()` / `closeBackupDrawer()` / `locateBackupDrawer()` / `resolveBackupAnchor()` / `collectActiveItineraryCorpus()` / `isBackupInActiveSchedule()` / `getBackupEvalClock()` / `evaluateBackupOpenState()` / `setBackupFilter()` / `toggleBackupFilter()` / `setBackupAnchor()` / `insertBackupIntoReplan()` / `renderBackupDrawer()` | **PR-3 全局弹性备选定位抽屉**：消费 `BACKUP_POOL`（69 项，零 B 类硬排除），优先 GPS 定位（无权限回退当日活跃节点/城市坐标，支持下拉切换任意今日节点或城市基准），Haversine 直线距离由近及远排序（无 500m 半径上限）；运行时动态屏蔽已在正式行程（含当前二选一与 AI 重排）中的点位；顶部提供 `全部/正餐/甜品咖啡/景点`、`🟢 此刻可能营业`（联动 JST 或模拟时间检验营业时段+定休日）、`⚡ 免预约`、`💳 刷卡可` 及 `仅当前城市/全道按距` 筛选；卡片一键跳 Google Maps 导航或复用 `#replan-modal` 预填 `#replan-extra-spots` 插入今日行程 |
+| `#backup-pool-drawer` | `#btn-nearby-backups`、`#backup-drawer-subtitle`、`#backup-drawer-controls`、`#backup-drawer-list`；`openBackupDrawer()` / `closeBackupDrawer()` / `locateBackupDrawer()` / `resolveBackupAnchor()` / `collectActiveItineraryCorpus()` / `isBackupInActiveSchedule()` / `getBackupEvalClock()` / `evaluateBackupOpenState()` / `setBackupFilter()` / `toggleBackupFilter()` / `setBackupAnchor()` / `insertBackupIntoReplan()` / `renderBackupDrawer()` | **PR-3 全局弹性备选定位抽屉（`v26` 扩充版，不做 PR-2）**：消费 `BACKUP_POOL`（**123 项**，全量收录底稿并仅剔除 3 家已永久闭店；12 项 `jiangIntent === "砍掉"` 的已排除底稿默认折叠并由底栏 `显示已排除项` 开关按需展开），优先 GPS 定位（无权限回退当日活跃节点/城市坐标，支持下拉切换任意今日节点或城市基准），Haversine 直线距离由近及远排序（无 500m 半径上限）；运行时动态屏蔽已在正式行程（含当前二选一与 AI 重排）中的点位；顶部提供 `全部/正餐/甜品咖啡/景点`、`🟢 此刻可能营业`（联动 JST 或模拟时间检验营业时段+定休日）、`❤️ 双方都感兴趣`、`⚡ 免预约`、`💳 刷卡可` 及 `仅当前城市/全道按距` 筛选；卡片渲染 `🚫 含贝类注意`、`🍷 含酒注意`、`❤️ 双方感兴趣`、片区与 `已排除底稿` 徽章，支持一键跳 Google Maps 导航或复用 `#replan-modal` 预填 `#replan-extra-spots` 插入今日行程 |
 | `#restaurant-modal` | `#meal-modal-icon`、`#meal-modal-title`、`#meal-modal-subtitle`、`#meal-modal-body`、`#walk-guide-map`、`#walk-guide-pin-card`；`openMealModal()` / `openSavedMealDetail()` / `openWalkFoodGuide()` / `switchWalkGuideMode()` / `selectWalkGuidePin()` / `initWalkGuideMap()` / `destroyWalkGuideMap()` / `buildWalkRouteUrl()` / `runAiMealRecommend()` / `renderMealModal()` / `applySelectedMeal()` | 复用为 **AI 餐厅推荐**、**26 家预设/已选餐厅详情**与 **11 处逛吃攻略（51 点位含顺路景点，6 处标 `💴 现金Only`，新增 2/15 狸小路商店街含 Queen's Soft Cream Cafe）**三合一弹窗。餐厅详情含 `16` 个 `MEAL_TAGS`、维基菜图（`prop=pageimages&gsrnamespace=0` + `DISH_JA_MAP` + `referrerpolicy="no-referrer"`）与预约排队卡；逛吃攻略支持 **`📋 列表模式` ↔ `🗺️ 地图模式`**（Leaflet 1.9.4 + 免费免 Key OpenStreetMap / 日本国土地理院 GSI 兜底瓦片、蓝景点/橙推荐/灰备选编号标点、虚线步行路线、底部详情卡与 `🧭 在 Google Maps 打开串联步行路线`） |
 | `#replan-modal` | `#replan-spots-list`、`#replan-result`、`#replan-followup-box`、`#replan-followup-input`、`#replan-hard-box`、`#replan-extra-spots`、`#btn-run-replan`；`openReplanModal()` / `runAiReplan()` / `applyAiReplan()` / `toggleReplanFollowup()` / `cancelAiReplan()` | 强制展示新旧时间轴对比预览 + 3 个操作按钮（替换 / 追问重新生成 / 取消），含 `riskLevel` / `riskNote` 展示；按 `scope` 拆分同步，禁止静默覆盖；支持从 `#backup-pool-drawer` 一键带入备选点位 |
 | `#auth-modal` | `#auth-modal-body`、`#input-auth-user`、`#input-auth-pass`、`#btn-auth-unlock`、`#auth-error-msg`；`openAuthModal()` / `submitAuthLogin()` / `logoutAuth()` | 仅注入 `index.html`；Web Crypto `PBKDF2`（`120000` 次）+ `AES-GCM 256-bit` 前端解密 |
@@ -88,7 +88,7 @@
 
 - **默认配置**：`DEFAULT_FIREBASE_CONFIG = { databaseURL: "https://hokkaido-trip-2fcb8-default-rtdb.asia-southeast1.firebasedatabase.app", roomId: "hokkaido-2027" }`。
 - **共享路径**：
-  - `presets`：全量脱敏预设（当前 `2027.02.v25`，含 `backupPool`，由 `tools/build_and_sync.mjs --sync-firebase` 上传，前端内嵌基线离线兜底，云端有更新时热刷新）
+  - `presets`：全量脱敏预设（当前 `2027.02.v26`，含 123 项 `backupPool`，由 `tools/build_and_sync.mjs --sync-firebase` 上传，前端内嵌基线离线兜底，云端有更新时热刷新）
   - `timelines/{date}`：纯共同日（`02/12–02/23`）及衔接日（`02/11`、`02/24`）的共同行程段
   - `altChoices/{date}_{idx}`：13 处二选一方案切换状态（两端实时同步）
   - `driftIce`：4 日流冰 AI 情报
@@ -106,7 +106,7 @@
   - 默认注入 `tools: [{ google_search: {} }]`；全文件 **`0` 处** `responseMimeType` / `responseSchema`。
   - 主通道采用 `:streamGenerateContent?alt=sse` 流式传输（过滤 `part.thought` 思考片段并去重汇总 `groundingChunks`），避免移动端 Safari/代理在联网检索长时间无首包时断开抛出 `Load failed`；遇瞬断或流不可用时自动保留 `google_search` 回退重试一次 `:generateContent`。
   - 对 Gemini Helium / 3.x / 4.x 按场景设置 `generationConfig.thinkingConfig.thinkingLevel`（查询/提醒用 `low`，行程重排用 `medium`），大幅降低默认 `high` 深度思考带来的联网检索延迟。
-- **朋友端个性化 Prompt**：`friend.html` 的 `runAiDailyNotes` 与 `runAiTomorrowNotes` 自动注入轻度血友病出行安全上下文、当日/明日气温风雪与中高危节点，针对性提醒佩戴防滑冰爪、药物保温随身携带与防摔节奏控制；`runAiReplan` 同样支持中高危活动风险评估与标注。
+- **朋友端个性化 Prompt**：`friend.html` 的 `runAiDailyNotes` 与 `runAiTomorrowNotes` 自动注入轻度血友病出行安全上下文、当日/明日气温风雪与中高危节点，针对性提醒佩戴防滑冰爪与防摔防磕碰节奏控制（不提示携药或医疗证明）；`runAiReplan` 同样支持中高危活动风险评估与标注。
 
 ## 11. 前端加密模块
 

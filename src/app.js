@@ -224,6 +224,8 @@ let state = {
   backupCardOk: false,
   backupScope: "all",
   backupShowScheduled: false,
+  backupTeammateOnly: false,
+  backupShowExcluded: false,
   backupGeo: null,
   backupGeoStatus: "",
   backupAnchorKey: "auto",
@@ -2191,7 +2193,7 @@ async function runAiDailyNotes(dateStr) {
     const w = await getWeatherForCityDate(targetDay.cityKey, targetDay.date);
     const ctx = await buildDayContextForAi(targetDay, w);
     const prompt = IS_FRIEND_APP
-      ? `你是一位体贴、专业的日本冬季旅行安全与健康管家，服务对象是一位**轻度血友病患者**。请根据以下**今天**的实时天气、路面结冰/降雪/风速、当日中高危活动、流冰与交通预警及预设提醒，生成 **4–5 条精炼、实用、温和、可直接执行的中文行动提醒**（用无序列表 - 开头，每条控制在 42 字以内，重点加粗）。\n\n必须包含以下个性化关怀维度：\n1. **防滑冰爪与装备**：结合今日气温（尤其接近0°C冻融结冰或降雪）以及坡道/雪地/中高危节点，明确告知今日是否需要**随身带并佩戴防滑冰爪鞋套**、穿防滑保暖鞋；\n2. **防摔防磕碰与节奏**：针对今日中高危活动给出具体防滑防撞提醒，强调预留充足缓冲、**绝不在雪地急跑赶车**；\n3. **药物与保温**：提醒凝血因子/应急药物贴身保温随身携带（防零下结冻，飞行日勿托运）及中英文病情卡；\n4. **核心航班/交通/预约固定事实**：务必保留预设里的关键发车/登机/晚餐时间与停运应对。\n\n${ctx.summary}`
+      ? `你是一位体贴、专业的日本冬季旅行安全管家，服务对象是一位**轻度血友病患者**（仅携带防滑冰爪，不涉及随身药物播报）。请根据以下**今天**的实时天气、路面结冰/降雪/风速、当日中高危活动、流冰与交通预警及预设提醒，生成 **4–5 条精炼、实用、温和、可直接执行的中文行动提醒**（用无序列表 - 开头，每条控制在 42 字以内，重点加粗）。\n\n必须包含以下个性化关怀维度：\n1. **防滑冰爪与保暖装备**：结合今日气温（尤其接近0°C冻融结冰或降雪）以及坡道/雪地/中高危节点，明确告知今日是否需要**随身带并佩戴防滑冰爪鞋套**、穿防滑保暖鞋（若今日乘机提醒将冰爪放入托运行李）；\n2. **防摔防磕碰与从容节奏**：针对今日中高危活动给出具体防滑防撞提醒，强调预留充足缓冲、**绝不在雪地急跑赶车**；\n3. **核心航班/交通/预约固定事实**：务必保留预设里的关键发车/登机/晚餐时间与停运应对。\n\n${ctx.summary}`
       : `你是一位专业的日本冬季（东京/北海道）旅行管家。请根据以下**今天**的实时天气、流冰状态、交通预警、硬性时间节点和预设提醒，生成 **3–5 条精炼、高优先级、可直接执行的中文行动提醒**（用无序列表 - 开头，每条控制在 35 字以内，重点加粗）。\n\n请重点覆盖：穿衣/防滑鞋具/保暖装备、出发缓冲时间、天气/流冰/JR与巴士停运应对、重要预约或酒店晚餐时间（务必保留预设中的关键固定事实）。\n\n${ctx.summary}`;
     let res;
     let usedSearch = true;
@@ -2249,7 +2251,7 @@ async function runAiTomorrowNotes(tomorrowDateStr) {
             .join("；") || "无"
         : "无";
     const prompt = IS_FRIEND_APP
-      ? `你是一位体贴、专业的日本冬季旅行安全与健康管家，服务对象是一位**轻度血友病患者**。请根据以下**明天**的天气预报、中高危防滑节点、流冰与交通预警、早班车/航班与预设提示，生成 **4–5 条精炼的「今晚准备 & 明日提醒」**（用无序列表 - 开头，每条控制在 42 字以内，重点加粗）。\n\n必须包含：\n1. **今晚打包冰爪与防滑装备**：结合明日气温、降雪与坡道/中高危节点，明确提醒今晚把**防滑冰爪鞋套**放入明日随身包（若明日乘飞机则提醒放托运行李）；\n2. **药物检查与防冻存放**：提醒检查凝血因子/应急药与中英文病情卡随身保温存放；\n3. **作息与早起缓冲**：结合明日早班车/航班/天气风险给出充足出门提前量，避免雪地急赶车摔倒；\n4. **明日关键交通/预约核对**：保留预设中的车次、站点或航班截止时间要点。\n\n${ctx.summary}`
+      ? `你是一位体贴、专业的日本冬季旅行安全管家，服务对象是一位**轻度血友病患者**（仅携带防滑冰爪，不涉及随身药物播报）。请根据以下**明天**的天气预报、中高危防滑节点、流冰与交通预警、早班车/航班与预设提示，生成 **4–5 条精炼的「今晚准备 & 明日提醒」**（用无序列表 - 开头，每条控制在 42 字以内，重点加粗）。\n\n必须包含：\n1. **今晚打包防滑冰爪与保暖装备**：结合明日气温、降雪与坡道/中高危节点，明确提醒今晚把**防滑冰爪鞋套**放入明日随身包（若明日乘飞机则提醒放入托运行李）；\n2. **作息与早起缓冲**：结合明日早班车/航班/天气风险给出充足出门提前量，避免雪地急赶车摔倒；\n3. **明日关键交通/预约核对**：保留预设中的车次、站点或航班截止时间要点。\n\n${ctx.summary}`
       : `你是一位专业的日本冬季（东京/北海道）旅行管家。请根据以下**明天**的天气预报、流冰状态、交通预警、早班车/巴士/预约与预设提示，为游客生成 **3–5 条精炼的「今晚准备 & 明日提醒」**（用无序列表 - 开头，每条控制在 35 字以内，重点加粗）。\n\n请重点覆盖：若天气/交通有风险是否需要提前起床/出发缓冲、今晚需打包或充电的装备、需提前核对的车票/预约/早餐安排、以及今晚酒店退订截止提醒（如有：${deadlineHint}）。\n\n${ctx.summary}`;
     let res;
     let usedSearch = true;
@@ -4446,8 +4448,8 @@ function renderFlightSummaryCard() {
         </div>
         <div class="mt-2 space-y-1.5 text-[11px] text-slate-700">
           <div class="bg-white/85 rounded-xl px-2.5 py-1.5 border border-sky-100">
-            <div class="font-bold text-slate-900">国泰航空 · 2027-02-10 (周三) → 02-11 (周四)</div>
-            <div>厦门 XMN 20:40 → 东京成田 NRT T2 06:30+1（1次中转 · 往返 CNY 2,688）</div>
+            <div class="font-bold text-slate-900">国泰航空 CX979 + CX524 · 2027-02-10 (周三) → 02-11 (周四)</div>
+            <div>厦门 T3 20:40 → 香港 T1 22:25（转机 3h）→ 01:25 起飞 → 成田 NRT T2 06:30+1（含 23kg 托运）</div>
           </div>
           <div class="bg-white/85 rounded-xl px-2.5 py-1.5 border border-sky-100">
             <div class="font-bold text-slate-900">AIR DO ADO59 · 2027-02-11 (周四) · 直航</div>
@@ -4455,11 +4457,11 @@ function renderFlightSummaryCard() {
           </div>
           <div class="bg-white/85 rounded-xl px-2.5 py-1.5 border border-indigo-100">
             <div class="font-bold text-slate-900">AIR DO ADO80 · 2027-02-24 (周三) · 直航</div>
-            <div>女满别 MMB 19:05 → 羽田 HND T2 21:00 · 抢 21:48 京急→浅草→京成接续直奔成田 T2 宿 9h 胶囊（若误点则改宿日暮里保底）</div>
+            <div>女满别 MMB 19:05 → 羽田 HND T2 21:00 · 乘 21:43 快特 / 21:48 急行直达成田 T2 宿 9h（延误超 21:55 改宿羽田/品川/日暮里）</div>
           </div>
           <div class="bg-white/85 rounded-xl px-2.5 py-1.5 border border-indigo-100">
             <div class="font-bold text-slate-900">国泰航空 CX509 + CX990 · 2027-02-25 (周四)</div>
-            <div>成田 NRT T2 08:50 → 香港转机 → 福州 FOC 19:30（宿 T2 航站楼内 9h 胶囊，步行约 3 分钟直达值机柜台）</div>
+            <div>成田 NRT T2 08:50 → 香港 T1 13:25（转机 4h20m）→ 福州 FOC 19:30（宿 T2 内 9h 胶囊，步行 3–5 分钟直达值机）</div>
           </div>
         </div>
       </section>
@@ -6090,16 +6092,22 @@ function renderBackupDrawer() {
       ${toggleBtn("backupOpenNow", "🟢 此刻可能营业", "bg-emerald-600 text-white border-emerald-600")}
       ${toggleBtn("backupNoReserve", "⚡ 免预约", "bg-amber-500 text-white border-amber-500")}
       ${toggleBtn("backupCardOk", "💳 刷卡可", "bg-indigo-600 text-white border-indigo-600")}
+      ${toggleBtn("backupTeammateOnly", "❤️ 双方都感兴趣", "bg-rose-500 text-white border-rose-500")}
     </div>
   `;
 
   let scheduledHiddenCount = 0;
+  let excludedHiddenCount = 0;
   const enriched = [];
   for (const item of BACKUP_POOL) {
     const inSchedule = isBackupInActiveSchedule(item, corpusLower);
+    const isExcluded = item.jiangIntent === "砍掉" || item.tier === "excluded";
     if (inSchedule) {
       scheduledHiddenCount++;
       if (!state.backupShowScheduled) continue;
+    } else if (isExcluded) {
+      excludedHiddenCount++;
+      if (!state.backupShowExcluded) continue;
     }
     const ck = normalizeBackupCityKey(item.cityKey);
     if (state.backupScope === "city" && ck !== anchor.cityKey) continue;
@@ -6113,20 +6121,21 @@ function renderBackupDrawer() {
         ? item.cardOk
         : /刷卡|Visa|Master|IC|SUICA|免费/i.test(item.payMethod || "");
     if (state.backupCardOk && !cardOk) continue;
+    if (state.backupTeammateOnly && !item.teammateInterested) continue;
 
     const distKm =
       typeof item.lat === "number" && typeof item.lng === "number"
         ? haversineKm(anchor.lat, anchor.lng, item.lat, item.lng)
         : Infinity;
 
-    enriched.push({ item, ck, inSchedule, openInfo, noReserve, cardOk, distKm });
+    enriched.push({ item, ck, inSchedule, isExcluded, openInfo, noReserve, cardOk, distKm });
   }
 
   enriched.sort((a, b) => a.distKm - b.distKm);
 
   const cardsHtml = enriched.length
     ? enriched
-        .map(({ item, ck, inSchedule, openInfo, noReserve, distKm }) => {
+        .map(({ item, ck, inSchedule, isExcluded, openInfo, noReserve, distKm }) => {
           const cityName = (CITIES[ck] && CITIES[ck].name) || ck;
           const catMeta = BACKUP_CATEGORY_META[item.category] || { label: "备选", icon: "📍" };
           const distLabel = formatDistanceKm(distKm);
@@ -6152,21 +6161,37 @@ function renderBackupDrawer() {
 
           return `
             <div class="bg-white rounded-2xl p-3 border ${
-              inSchedule ? "border-indigo-200 bg-indigo-50/30" : "border-slate-200"
+              inSchedule
+                ? "border-indigo-200 bg-indigo-50/30"
+                : isExcluded
+                ? "border-slate-200 bg-slate-50/70 opacity-85"
+                : "border-slate-200"
             } shadow-sm space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1 flex-wrap mb-1">
                     <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${catMeta.icon} ${catMeta.label}</span>
-                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-[#1b365d]">${escapeHtml(cityName)}</span>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-50 text-[#1b365d]">${escapeHtml(cityName)}${
+                      item.area ? " · " + escapeHtml(item.area.replace(/^[①②③④⑤a-z+\s]+/i, "")) : ""
+                    }</span>
                     ${
                       item.tier === "A"
                         ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">A类优选</span>'
                         : ""
                     }
                     ${
+                      item.teammateInterested && !isExcluded
+                        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">❤️ 双方感兴趣</span>'
+                        : ""
+                    }
+                    ${
                       inSchedule
                         ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white">已在正式行程</span>'
+                        : ""
+                    }
+                    ${
+                      isExcluded && !inSchedule
+                        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">已排除底稿</span>'
                         : ""
                     }
                   </div>
@@ -6183,6 +6208,16 @@ function renderBackupDrawer() {
                 <span class="px-1.5 py-0.5 rounded-md border font-semibold ${openBadgeCls}">${escapeHtml(openInfo.badge)}</span>
                 <span class="px-1.5 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-600">🕒 ${escapeHtml(item.hours)} · ${escapeHtml(item.closedDay || "无休")}</span>
                 <span class="px-1.5 py-0.5 rounded-md border ${payBadgeCls}">${isCashOnly ? "💴 " : "💳 "}${escapeHtml(item.payMethod || "")}</span>
+                ${
+                  item.shellfishWarn
+                    ? '<span class="px-1.5 py-0.5 rounded-md bg-orange-50 border border-orange-200 text-orange-800 font-bold">🚫 含贝类注意</span>'
+                    : ""
+                }
+                ${
+                  item.alcoholWarn
+                    ? '<span class="px-1.5 py-0.5 rounded-md bg-purple-50 border border-purple-200 text-purple-800 font-bold">🍷 含酒注意</span>'
+                    : ""
+                }
                 ${
                   !noReserve
                     ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-semibold">📅 建议预约</span>'
@@ -6208,19 +6243,30 @@ function renderBackupDrawer() {
     : `<div class="py-10 text-center text-slate-400 space-y-2">
         <div class="text-2xl">🧭</div>
         <div class="text-xs font-semibold text-slate-600">当前筛选条件下暂无符合的弹性备选</div>
-        <div class="text-[11px]">试试关闭「此刻可能营业 / 仅当前城市」或放宽支付条件</div>
+        <div class="text-[11px]">试试关闭「此刻可能营业 / 仅当前城市 / 双方都感兴趣」或放宽支付条件</div>
       </div>`;
 
   const footerHtml = `
-    <div class="pt-1 pb-2 flex items-center justify-between gap-2 text-[11px] text-slate-500 border-t border-slate-200">
-      <span>显示 <b>${enriched.length}</b> 项 · 已动态屏蔽 <b>${scheduledHiddenCount}</b> 项正式行程点位</span>
-      ${
-        scheduledHiddenCount > 0
-          ? `<button type="button" onclick="toggleBackupFilter('backupShowScheduled')" class="text-[#1b365d] font-semibold hover:underline shrink-0">${
-              state.backupShowScheduled ? "隐藏已安排项" : "查看已安排项"
-            }</button>`
-          : ""
-      }
+    <div class="pt-1.5 pb-2 space-y-1.5 text-[11px] text-slate-500 border-t border-slate-200">
+      <div>显示 <b>${enriched.length}</b> 项 · 已动态屏蔽 <b>${scheduledHiddenCount}</b> 项正式行程点位${
+        excludedHiddenCount > 0 ? ` · 折叠 <b>${excludedHiddenCount}</b> 项已排除底稿` : ""
+      }</div>
+      <div class="flex items-center gap-3 flex-wrap">
+        ${
+          scheduledHiddenCount > 0
+            ? `<button type="button" onclick="toggleBackupFilter('backupShowScheduled')" class="text-[#1b365d] font-semibold hover:underline">${
+                state.backupShowScheduled ? "隐藏已安排项" : "查看已安排项 (" + scheduledHiddenCount + ")"
+              }</button>`
+            : ""
+        }
+        ${
+          excludedHiddenCount > 0
+            ? `<button type="button" onclick="toggleBackupFilter('backupShowExcluded')" class="text-slate-600 font-semibold hover:underline">${
+                state.backupShowExcluded ? "隐藏已排除项" : "显示已排除项 (" + excludedHiddenCount + ")"
+              }</button>`
+            : ""
+        }
+      </div>
     </div>
   `;
 
