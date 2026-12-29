@@ -1,6 +1,6 @@
 # 网页各组件与系统设计文档（COMPONENT_DESIGN）
 
-本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`167` 个函数）及双端产物 `index.html`（`691,802` 字节）/ `friend.html`（`689,438` 字节，预设版本 `2027.02.v26.1`）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
+本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`167` 个函数）及双端产物 `index.html`（`692,982` 字节）/ `friend.html`（`690,618` 字节，预设版本 `2027.02.v26.2`）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
 
 ## 1. 总体布局壳层与 3 个主 Tab
 
@@ -88,7 +88,7 @@
 
 - **默认配置**：`DEFAULT_FIREBASE_CONFIG = { databaseURL: "https://hokkaido-trip-2fcb8-default-rtdb.asia-southeast1.firebasedatabase.app", roomId: "hokkaido-2027" }`。
 - **共享路径**：
-  - `presets`：全量脱敏预设（当前 `2027.02.v26.1`，含 123 项 `backupPool`，由 `tools/build_and_sync.mjs --sync-firebase` 上传，前端内嵌基线离线兜底，云端有更新时热刷新）
+  - `presets`：全量脱敏预设（当前 `2027.02.v26.2`，含 123 项 `backupPool`，由 `tools/build_and_sync.mjs --sync-firebase` 上传，前端内嵌基线离线兜底，云端有更新时热刷新）
   - `timelines/{date}`：纯共同日（`02/12–02/23`）及衔接日（`02/11`、`02/24`）的共同行程段
   - `altChoices/{date}_{idx}`：13 处二选一方案切换状态（两端实时同步）
   - `driftIce`：4 日流冰 AI 情报
