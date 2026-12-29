@@ -1,6 +1,6 @@
 # 2027冬·东京北海道行程助手 — Antigravity 交接文档（HANDOVER）
 
-> 面向 **Antigravity**（AI 编程 Agent）的总入口交接文档。所有数据均基于最新版 [`src/app.js`](./src/app.js)（`149` 个函数）与双端产物 `index.html`（`574,007` 字节）/ `friend.html`（`571,643` 字节，预设 `2027.02.v20`）**实测核查**。
+> 面向 **Antigravity**（AI 编程 Agent）的总入口交接文档。所有数据均基于最新版 [`src/app.js`](./src/app.js)（`149` 个函数）与双端产物 `index.html`（`565,406` 字节）/ `friend.html`（`563,042` 字节，预设 `2027.02.v21`）**实测核查**。
 
 ## 1. 文档索引（配套 4 件套）
 

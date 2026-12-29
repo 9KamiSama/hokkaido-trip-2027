@@ -5142,6 +5142,22 @@ function renderBookings(container) {
                 return "";
               })();
 
+          const actionTagsHtml = Array.isArray(t.actionTags) && t.actionTags.length
+            ? t.actionTags
+                .map((tag) => {
+                  const isExchange = /换票/.test(tag);
+                  const isBaseFare = /乘车券/.test(tag);
+                  const cls = isExchange
+                    ? "bg-rose-100 text-rose-800 border-rose-200"
+                    : isBaseFare
+                    ? "bg-violet-100 text-violet-800 border-violet-200"
+                    : "bg-amber-100 text-amber-800 border-amber-200";
+                  const icon = isExchange ? "🎟️" : isBaseFare ? "🎫" : "🏷️";
+                  return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${cls}">${icon} ${escapeHtml(tag)}</span>`;
+                })
+                .join("")
+            : "";
+
           return `
             <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 ${checked ? "opacity-75" : ""}">
               <div class="flex items-start justify-between gap-2">
@@ -5149,6 +5165,7 @@ function renderBookings(container) {
                   <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCheck('${t.id}')" class="w-4 h-4 accent-[#1b365d] rounded cursor-pointer" />
                   <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800">🎫 ${t.date} ${t.time}</span>
                   <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${ticketStatusCls}">${t.status}</span>
+                  ${actionTagsHtml}
                 </div>
                 ${ticketPriceHtml}
               </div>
