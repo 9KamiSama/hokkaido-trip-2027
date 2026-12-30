@@ -1,6 +1,6 @@
 # 2027冬·东京北海道行程助手 — Antigravity 交接文档（HANDOVER）
 
-> 面向 **Antigravity**（AI 编程 Agent）的总入口交接文档。所有数据均基于最新版 [`src/app.js`](./src/app.js)（`167` 个函数）与双端产物 `index.html`（`692,982` 字节）/ `friend.html`（`690,618` 字节，预设 `2027.02.v26.2`）**实测核查**。
+> 面向 **Antigravity**（AI 编程 Agent）的总入口交接文档。所有数据均基于最新版 [`src/app.js`](./src/app.js)（`167` 个函数）与双端产物 `index.html`（`703,322` 字节）/ `friend.html`（`700,958` 字节，预设 `2027.02.v26.3`）**实测核查**。
 
 ## 1. 文档索引（配套 4 件套）
 
@@ -20,7 +20,7 @@
 3. **滚动跳顶坑点**：严禁在任何地方恢复 `scrollIntoView()`；日期条必须使用纯横向 `strip.scrollTo()`；背景 `pullAllFromCloud()` 必须保留 `JSON.stringify` diff 判断。
 4. **Gemini 联网与氦模型坑点**：启用 `tools: [{ google_search: {} }]` 时**严禁同时传 `responseMimeType` 或 `responseSchema`**（会直接报 HTTP 400）；默认模型为 `gemini-helium`（API 默认 `thinkingLevel=high`），需维持 `:streamGenerateContent?alt=sse` 流式传输 + `thinkingLevel: "low"/"medium"` + 过滤 `part.thought` + `Load failed` 自动重试，防止移动端 Safari 联网长等待断流。
 5. **维基菜图坑点**：英文维基 `gsrnamespace=6` 文件搜索对 `jingisukan`/`kaisendon` 返回 0 图；必须维持 `prop=pageimages&gsrnamespace=0` + `DISH_JA_MAP` + `referrerpolicy="no-referrer"`，且不永久缓存失败结果。
-6. **双端同步隔离坑点**：朋友端的 AI 当日贴士/明日提醒、勾选状态与个人日程写入 `friend/` 子路径；衔接日（`02/11`、`02/24`）仅共同段写入 `timelines/{date}`，绝不覆盖对方个人航班段；13 处二选一方案切换状态统一写入共享路径 `altChoices/{date}_{idx}`。
+6. **双端同步隔离坑点**：朋友端的 AI 当日贴士/明日提醒、勾选状态与个人日程写入 `friend/` 子路径；衔接日（`02/11`、`02/24`）仅共同段写入 `timelines/{date}`，绝不覆盖对方个人航班段；14 处二选一方案切换状态统一写入共享路径 `altChoices/{date}_{idx}`。
 7. **二选一连续节点与重绘坑点**：`selectTimelineAlternative()` 必须调用顶层 `render()`（不可直接无参调 `renderItinerary()`）；当相邻两个节点均为二选一时（如 `2/17` `[5]→[6]`），须在后一节点的 `alternatives[j].transitByPrevAlt[prevAltIdx]` 中定义全部 `2×2` 组合的中间交通。
 8. **Google Maps 路线跳转坑点**：官方 `maps/dir/?api=1` 不支持 `departure_time`（勿拼接非官方 `data=` 参数以免手机端失效）；`buildTransitRouteUrl()` 中须优先判定公交关键词（且用 `巴士(?!站|总站|停)` 防止“步行至巴士站”误判为 `transit`）。
 9. **PR-3 动态屏蔽语料坑点**：`collectActiveItineraryCorpus()` 严禁把 `item.detail` 纳入匹配语料（`detail` 常在备注中提及 `Suage+`、`旭川拉面村` 等平替，纳入会导致误屏蔽真正未入排程的备选）；仅扫描活跃时间轴的 `title`、`mapsQuery`、`aiMealDetail.name` 及 `walkFoodGuide.stops` 中 `!s.isBackup` 的主点位。`CITIES` 经度字段名为 `lon` 而非 `lng`，且美瑛富良野的 `cityKey` 为 `BieiFurano`。
@@ -61,9 +61,8 @@
    - `2027-01-06~08 14:00` 事前受付 / `01-13~15 10:00` 正式：`2/13` 北斗 5 号、`2/14` 北斗 7 号、`2/15` 铃兰 5 号（线上勾选 `乗車券（紙のきっぷ）を申込む`，JR 函馆站一次取齐）；
    - `2027-01-11 14:00` 事前受付 / `01-18 10:00` 正式：`2/18` 丁香 5 号（北海道唯一例外：不勾纸质乗車券，买 `在来線チケットレス特急券（トク割）` + 直刷 Suica，免取票免绑 IC 卡）；
    - `2027-01-16 14:00` 事前受付 / `01-23 10:00` 正式：`2/23`（天皇诞生日公休）流冰物语号 1 号全车指定席（强推事前受付保底，一并勾选 `乗車券（紙のきっぷ）を申込む` 并提前在函馆/札幌/旭川站换取纸质乗車券）；
-   - `2027-01-19 14:00` 事前受付 / `01-26 10:00` 正式：`2/26` SL 冬季湿原号去/返程（强推事前受付，一并勾选 `乗車券（紙のきっぷ）を申込む` 并提前在 JR 站换取往返纸质乗車券）；
    - `2027-02-01` 前：确认退掉知床第一酒店多订的 `2/24` 房晚；
-   - `2027-02-22` 前：视流冰接岸情况确认 `2/24` 知床流冰漫步及 `2/25` 钏路湿原独木舟预约。
+   - `2027-02-22` 前：视流冰接岸情况确认 `2/24` 知床流冰漫步（`2/25` 已改阿寒巴士 20 路串湿原展望台+伊藤丹顶鹤保护区，`2/26` 暂定早班机 `AIR DO ADO72` `09:50~11:40` 飞羽田，随时可订）。
 2. **东京段细化（可选）**：按需对 `2/07–2/10` 及 `2/27–2/28` 东京段补齐精确支付标签与餐厅/二选一方案。
 3. **工程化自动化**：添加 GitHub Actions CI 工作流，在推送 `main` 分支时自动运行 `node --check`、`<!DOCTYPE html>` 断言与敏感词扫描。
 4. **多账号加密预设**：按需使用 [`tools/encryptor.html`](./tools/encryptor.html) 新增朋友专属的 `ENCRYPTED_ACCOUNTS` 条目。
