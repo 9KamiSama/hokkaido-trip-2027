@@ -1,6 +1,6 @@
 # 网页各组件与系统设计文档（COMPONENT_DESIGN）
 
-本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`167` 个函数）及双端产物 `index.html`（`703,234` 字节）/ `friend.html`（`700,870` 字节，预设版本 `2027.02.v26.4`）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
+本文档直接对照当前最新版 [`src/app.js`](./src/app.js)（`167` 个函数）及双端产物 `index.html`（`703,264` 字节）/ `friend.html`（`700,900` 字节，预设版本 `2027.02.v26.5`）源码编写，提供所有 DOM ID、常量 Schema、状态字段与关键函数索引。
 
 ## 1. 总体布局壳层与 3 个主 Tab
 
@@ -70,7 +70,7 @@
 ## 7. 票务与酒店管理页（`bookings` Tab）
 
 - **5 栏分类筛选**：顶部提供 `全部` / `酒店` / `机票` / `车票` / `活动` 五栏筛选（由 `getTicketCategory(t)` 按 `category` 分为 `flight` ✈️ / `transit` 🚆 / `activity` 🎯，三类使用不同色系日期徽章）。
-- **主页面（`index.html`）**：**17 项 `TICKETS`**（5 机票 / 9 车票 / 3 活动；仅保留需提前预订/抢票或已购项目，排除现场购票/刷 Suica 项；每张卡均带 **`🚉 日文站名` 一键复制胶囊**（`t.stationJp`）、**`📌 购票/乘车指南`**（`t.buyGuide`，明确北海道除 `札幌 → 旭川` 丁香 5 号直刷 Suica 不勾外，其余 JR 均在线勾选 `乗車券（紙のきっぷ）を申込む`）以及需换票时的玫红提示 tag `t.actionTags`：`🎟️ 需换票 / 需柜台换票 / 需扫码换票`）+ 10 家 `HOTELS`（总计 `$2,822.70 CAD` + `$153.58 USD (SFO)`）+ 登录解锁横幅与按钮；页面**底部**依次放置 **`#bookings-deadline-advisor-slot`（完整酒店最晚退订日天气检查器）** 与 **`🗺️ 批量导入 Google Maps（我的地图）`（`renderKmlExportCard()` / `generateTripKml()` / `exportGoogleMapsKml()`**，按类别分 7 个图层含 Google 原生图标、`<address>`/`<ExtendedData>` 地点信息；每日路线均从酒店起至酒店止、保留 JR/巴士地面跨城连线且仅在航班处断开、跳过酒店早晚餐重复打点；每日行程页已移除该卡片）。
+- **主页面（`index.html`）**：**17 项 `TICKETS`**（5 机票 / 9 车票 / 3 活动；仅保留需提前预订/抢票或已购项目，排除现场购票/刷 Suica 项；每张卡均带 **`🚉 日文站名` 一键复制胶囊**（`t.stationJp`）、**`📌 购票/乘车指南`**（`t.buyGuide`，北海道全部 JR 均提前换取纸质票：`札幌 → 旭川` 丁香 5 号优先抢纸质「トクだ値 45%OFF」`¥2,980` 含乘车券+特急券套票，其余 JR 早鸟套票或勾选 `乗車券（紙のきっぷ）を申込む`）以及需换票时的玫红提示 tag `t.actionTags`：`🎟️ 需换票 / 需柜台换票 / 需扫码换票`）+ 10 家 `HOTELS`（总计 `$2,822.70 CAD` + `$153.58 USD (SFO)`）+ 登录解锁横幅与按钮；页面**底部**依次放置 **`#bookings-deadline-advisor-slot`（完整酒店最晚退订日天气检查器）** 与 **`🗺️ 批量导入 Google Maps（我的地图）`（`renderKmlExportCard()` / `generateTripKml()` / `exportGoogleMapsKml()`**，按类别分 7 个图层含 Google 原生图标、`<address>`/`<ExtendedData>` 地点信息；每日路线均从酒店起至酒店止、保留 JR/巴士地面跨城连线且仅在航班处断开、跳过酒店早晚餐重复打点；每日行程页已移除该卡片）。
 - **朋友专属页（`friend.html`）**：**15 项 `TICKETS`**（4 机票含去程 `CX979 + CX524`、返程 `CX509 + CX990` / 8 车票[已删 Skyliner] / 3 活动含知床 Picchio 雪鞋徒步，排除现场购票项；均附日文站名一键复制、`actionTags` 与购票指南）+ 9 家 `HOTELS`（8 家共同北海道酒店总计 `$2,695.39 CAD` + **`9h 九小时 成田机场 T2` `¥249.23 CNY` 已预付**），页面**底部**放置朋友版 `🗺️ 批量导入 Google Maps（我的地图）`。**显示价格与实用备注，隐藏退改截止日、缩短天数警告、退改天气检查器及登录解锁按钮**。
 
 ## 8. 全部弹窗与抽屉组件
@@ -88,7 +88,7 @@
 
 - **默认配置**：`DEFAULT_FIREBASE_CONFIG = { databaseURL: "https://hokkaido-trip-2fcb8-default-rtdb.asia-southeast1.firebasedatabase.app", roomId: "hokkaido-2027" }`。
 - **共享路径**：
-  - `presets`：全量脱敏预设（当前 `2027.02.v26.4`，含 123 项 `backupPool`，由 `tools/build_and_sync.mjs --sync-firebase` 上传，前端内嵌基线离线兜底，云端有更新时热刷新）
+  - `presets`：全量脱敏预设（当前 `2027.02.v26.5`，含 123 项 `backupPool`，由 `tools/build_and_sync.mjs --sync-firebase` 上传，前端内嵌基线离线兜底，云端有更新时热刷新）
   - `timelines/{date}`：纯共同日（`02/12–02/23`）及衔接日（`02/11`、`02/24`）的共同行程段
   - `altChoices/{date}_{idx}`：14 处二选一方案切换状态（两端实时同步）
   - `driftIce`：4 日流冰 AI 情报
